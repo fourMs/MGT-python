@@ -28,6 +28,14 @@ The unreleased features below were developed for and are exercised end to end by
   `build_pyramid` first. It now builds the levels on first use.
 
 ### Added
+- **Masks per object** (#388) — new `_masks` module. `track_masks` follows each person (YOLO
+  prompts) or each given box through a video with SAM 2 at 2 fps in one-minute chunks, with
+  re-detection at chunk starts, and saves a `MaskTrack` (bit-packed `.npz`). `mask_holding` counts
+  lost, jumping, merged and drifting masks and the longest clean run; `mask_motion` gives the
+  frame difference inside each mask beside the whole frame. `MgVideo.motion(mask=, mask_object=)`
+  restricts quantity, centroid and area of motion, the motiongrams and the motion video to one
+  mask. SAM 2 is installed from its repository, not as an extra, since it is not on PyPI under
+  its own name.
 - **People on stage** — new `_performers` module. `detect_people` runs a YOLO person detector
   (`ultralytics` extra) at a low frame rate through an ffmpeg pipe; `on_stage` keeps the boxes
   whose heads are in the upper part of the frame and drops the audience cut off by the bottom

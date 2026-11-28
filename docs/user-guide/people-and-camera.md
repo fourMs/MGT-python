@@ -20,6 +20,44 @@ operated camera rarely shows everyone at once, the span statistic is a high perc
 the per-frame counts (the wide shots), reported with the median and maximum so the
 variation in framing stays visible.
 
+## One mask per person
+
+The motion analyses look at the whole frame. With two dancers, or a performer and an
+instrument, they cannot say whose motion they measure. `track_masks` follows each person
+with SAM 2 (Segment Anything Model 2) and gives one mask per person per sample; the motion
+analyses can then be restricted to one of them.
+
+```python
+import musicalgestures as mg
+
+track = mg.track_masks("duo.mp4")                  # people found by YOLO, followed by SAM 2 at 2 fps
+mg.mask_holding(track)["longest_clean_s"]          # where each mask can be trusted
+m = mg.mask_motion("duo.mp4", track)               # motion inside each mask, 25 fps, beside the whole frame
+mg.MgVideo("duo.mp4").motion(mask=track, mask_object=1)   # the usual motion outputs, for person 1 alone
+```
+
+Without boxes, people are detected at 20, 40, 60 and 80 s and the frame with most
+detections prompts SAM 2; give `boxes` (normalised `x1, y1, x2, y2`) to choose the objects
+yourself, an instrument for example. Tracking runs in one-minute chunks, forward and backward
+from the prompt frame, and with `redetect=True` each chunk starts from new detections matched
+to the carried masks, which keeps a mask from sliding onto the floor or a foot over a long
+recording. The track is saved beside the video as `<video>_masks.npz` and read back with
+`MaskTrack.load`.
+
+`mask_holding` counts, per person, the samples where the mask is empty (lost), where its
+centre jumps, where it shares half its pixels with another mask (merged, where identities
+can swap) and where its area has drifted far from the prompt box, and gives the longest run
+without any of them. Dancers apart are held for an hour; dancers in contact are not, and the
+merged share says how much of the recording that affects. Look at the masks drawn over the
+video as well before trusting a series.
+
+SAM 2 needs PyTorch with CUDA and is installed from its repository, since it is not on PyPI
+under its own name: `pip install huggingface_hub "git+https://github.com/facebookresearch/sam2.git"`.
+Detection needs the `yolo` extra. On a laptop GPU the tracking takes about 20 seconds per
+minute of video. Check the number of objects it reports against the people present: in a
+dark room with stage lights a detector misses some, or boxes one person twice, and `boxes`
+sets the prompts by hand.
+
 ## Camera cuts and pan/tilt/zoom
 
 ```python

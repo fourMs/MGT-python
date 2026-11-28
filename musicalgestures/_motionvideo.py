@@ -64,11 +64,17 @@ import librosa
 import numpy as np
 import pandas as pd
 import subprocess, re
+import warnings
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from musicalgestures._motionanalysis import centroid, area
 from musicalgestures._utils import extract_wav, embed_audio_in_video, frame2ms, ffmpeg_cmd, MgProgressbar, MgFigure, MgImage, motionvideo_ffmpeg, generate_outfilename
 from musicalgestures._filter import filter_frame_ffmpeg
 from musicalgestures._mglist import MgList
+
+if TYPE_CHECKING:
+    from musicalgestures._masks import MaskTrack
 
 
 
@@ -98,7 +104,9 @@ def mg_motion(
         target_name_mgx: str | None = None,
         target_name_mgy: str | None = None,
         overwrite: bool = True,
-        normalize: bool | None = None) -> "musicalgestures.MgVideo":
+        normalize: bool | None = None,
+        mask: "MaskTrack | None" = None,
+        mask_object: int = 0) -> "musicalgestures.MgVideo":
     """
     Finds the difference in pixel value from one frame to the next in an input video, and saves the frames into a new video. 
     Describes the motion in the recording. Outputs: a motion video, a plot describing the centroid of motion and the 
@@ -137,10 +145,22 @@ def mg_motion(
         target_name_mgx (str, optional): Target output name for the x-motiongram (the tall picture). Defaults to None (which assumes that the input filename with the suffix "_mgv" should be used).
         target_name_mgy (str, optional): Target output name for the y-motiongram (the wide picture). Defaults to None (which assumes that the input filename with the suffix "_mgh" should be used).
         overwrite (bool, optional): Whether to allow overwriting existing files or to automatically increment target filenames to avoid overwriting. Defaults to True.
+        mask (MaskTrack, optional): Per-object masks from `track_masks`, made from this video file.
+            Every motion frame is set to zero outside the mask of `mask_object` (the mask sample
+            nearest in time), so quantity, centroid and area of motion, the motiongrams and the
+            motion video describe that object alone. Defaults to None, the whole frame.
+        mask_object (int, optional): Which object of `mask` to keep. Defaults to 0.
 
     Returns:
         MgVideo: A new MgVideo pointing to the output video file. If `save_video=False`, it returns an MgVideo pointing to the input video file.
     """
+
+    if mask is not None:
+        if not 0 <= mask_object < mask.n_objects:
+            raise ValueError(f"mask_object {mask_object} is not among the {mask.n_objects} objects of the mask track")
+        if mask.source and Path(mask.source).resolve() != Path(self.filename).resolve():
+            warnings.warn(f"the masks were tracked on {mask.source}, not on {self.filename}; "
+                          "their times are read as times in this file", stacklevel=2)
 
     if save_plot | save_data | save_motiongrams | save_video:
         # ignore runtime warnings when dividing by 0
@@ -206,6 +226,8 @@ def mg_motion(
 
             # Transform the bytes read into a numpy array
             motion_frame = np.frombuffer(out, dtype=np.uint8).reshape([self.height, self.width, 3]) # height, width, channels
+            if mask is not None:
+                motion_frame = motion_frame * mask.at(i / self.fps, mask_object, self.height, self.width)[..., None]
 
             if save_data | save_plot:
                 if motion_analysis.lower() == 'aom':

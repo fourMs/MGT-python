@@ -68,6 +68,7 @@ nav:
           - Tracks: musicalgestures/_tracks.md
           - Room and occupancy: musicalgestures/_plate.md
           - People on stage: musicalgestures/_performers.md
+          - Masks per object: musicalgestures/_masks.md
           - Camera cuts and PTZ: musicalgestures/_camera.md
       - Annotating & interpreting:
           - Annotate: musicalgestures/_annotate.md
