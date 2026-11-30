@@ -1,7 +1,7 @@
 # Spacetime
 
-Pictures of a person in space and time made from silhouettes: the silhouette waterfall, the
-space-time volume, the motion history image, and a plate of silhouette panels.
+Pictures of a person in space and time: the silhouette waterfall, the space-time volume, the
+motion history image, the time-coloured composite, and a plate of silhouette panels.
 
 ```python
 import musicalgestures as mg
@@ -11,6 +11,36 @@ video.silhouette_panels(n_panels=12)                 # a plate of panels, evenly
 video.silhouette_panels(start=65, step=0.5, n_panels=24, cols=12, landmarks=True)
 video.silhouette_waterfall(held=True)                # the profile with the instrument in it
 ```
+
+## Time-coloured composite
+
+`time_composite()` answers the spatial question, where in the frame the motion was, and adds
+time as colour. Each moment of the recording has a hue, early to late, and every pixel that
+moved is painted in the hue of the moment it moved, as bright as it moved strongly, over the
+dimmed average frame or on black. A colour bar gives the time axis.
+
+![time_composite of the bundled dancer example](../images/examples/dancer_time_composite.png)
+
+*The bundled `dancer.avi`: the arm sweeps of the first 20 seconds in purple, those of the end
+in yellow.*
+
+```python
+video.time_composite()                              # the strongest moment wins
+video.time_composite(combine='latest')              # the last moment wins
+video.time_composite(mask=track, mask_object=1)     # one tracked person only
+```
+
+Where a pixel moved more than once, the strongest moment wins by default. A performer who
+stays in one place moves the same pixels throughout, and with `combine='latest'` the end of
+the recording paints over everything before it. Choose `'latest'` when the path matters more
+than the events, as for somebody crossing the room once. `motionhistory()` is the related
+picture in which brightness is recency and fades; `heatmap()` shows where and how much
+without when.
+
+Motion is the absolute difference between consecutive frames above `threshold`. `mask` takes
+a `MaskTrack` or a function from an RGB frame to a mask, so that only one person's motion is
+coloured. At most `max_frames` (20,000) frames are read, evenly spread, so an hour is read
+at about 5 frames a second. `motion_time_map(frames, times)` is the computation on arrays.
 
 ## Silhouette panels
 

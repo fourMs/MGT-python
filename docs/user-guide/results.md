@@ -70,6 +70,10 @@ Every analysis method returns its result and also stores it on the video it was 
 | `spacetime_volume()` | `spacetime_volume_figure` |
 | `silhouette_waterfall()` | `silhouette_waterfall_figure` |
 | `silhouette_panels()` | `silhouette_panels_image` |
+| `time_composite()` | `time_composite_figure` |
+| `activity_raster()` | `activity_raster_figure` |
+| `folded()` | `folded_figure` |
+| `slitscan()` | `slitscan_figure` |
 | `pixelarray()` | `frameaverage_image` |
 | `pixelarray_cv2()` | `frameaverage_cv2_image` |
 | `ssm()` | `ssm_figure`, `ssm_combined_image` |

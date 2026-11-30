@@ -36,6 +36,20 @@ The unreleased features below were developed for and are exercised end to end by
   `build_pyramid` first. It now builds the levels on first use.
 
 ### Added
+- **Four pictures of where, when, and both.** Spatial: `time_composite` and
+  `MgVideo.time_composite()` paint every pixel that moved in the hue of the moment it moved,
+  over the average frame, with a colour bar for time; the strongest moment wins where a pixel
+  moved more than once (`combine='latest'` for the last), and `mask=` takes a `MaskTrack` or a
+  silhouette function. Temporal: `_raster.activity_raster` draws one labelled row per person
+  (`mask_activity`, from a `MaskTrack`) or per body region (`region_activity`, from pose
+  landmarks), scaled per row by default, with missing values drawn as missing; and
+  `_fold.fold_signal`, `folded_view` and `MgVideo.folded()` stack a motion signal with one
+  period per row, the period given or estimated by `estimate_period`, which raises when the
+  dominant frequency is not a peak. Spatial-temporal: `_videograms.slitscan` and
+  `MgVideo.slitscan()` keep one pixel column or row of every frame, at a given position, at the
+  strongest motion or following a tracked point. All read in one pass with constant memory and
+  sample long recordings. `_motiontempo.quantity_of_motion` is the signal `motiontempo()` already
+  computed, now callable.
 - **Silhouette panels and held objects** — `_spacetime.silhouette_panels` and
   `MgVideo.silhouette_panels()` lay one person out as numbered, timed panels at regular intervals
   or given times, all under one crop, as a dark silhouette on a paper-coloured ground with an

@@ -215,6 +215,10 @@ class MgVideo(MgAudio):
     pose_video: "musicalgestures.MgVideo"
     pose_waterfall_figure: MgFigure
     silhouette_panels_image: MgImage
+    time_composite_figure: MgFigure
+    slitscan_figure: MgFigure
+    activity_raster_figure: MgFigure
+    folded_figure: MgFigure
     silhouette_waterfall_figure: MgFigure
     sonomotiongram_audio: MgAudio
     spacetime_volume_figure: MgFigure
@@ -338,6 +342,9 @@ class MgVideo(MgAudio):
     from musicalgestures._posetimeline import (  # type: ignore[misc]
         mg_pose_timeline as pose_timeline,
     )
+    from musicalgestures._raster import mg_activity_raster as activity_raster  # type: ignore[misc]
+    from musicalgestures._fold import mg_folded as folded  # type: ignore[misc]
+    from musicalgestures._videograms import mg_slitscan as slitscan  # type: ignore[misc]
     from musicalgestures._multishot import (  # type: ignore[misc]
         mg_multishot as multishot,
         mg_plate as plate,
@@ -349,6 +356,7 @@ class MgVideo(MgAudio):
         mg_stroboscope as stroboscope,
         mg_silhouette_waterfall as silhouette_waterfall,
         mg_silhouette_panels as silhouette_panels,
+        mg_time_composite as time_composite,
         mg_motionhistory as motionhistory,
         mg_spacetime_volume as spacetime_volume,
     )

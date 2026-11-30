@@ -28,10 +28,54 @@ Several methods have overlapping or similar-sounding names. This table disambigu
 | `pose_waterfall()` | pose **markers** flowing through `(x, time, y)` space (needs pose data). |
 | `silhouette_waterfall()` | the **silhouette** profile cascading over a time axis (no pose needed). |
 | `silhouette_panels()` | the person as a **silhouette in a row of panels** at regular intervals, with what they hold. |
+| `time_composite()` | one image of **where** motion was, coloured by **when** (spatial). |
+| `activity_raster()` | **when** each person or body region was active, one row each (temporal). |
+| `folded()` | whether motion **repeats**: the signal stacked with one period per row (temporal). |
+| `slitscan()` | **one pixel line** of every frame over time, sharp and in colour (spatial-temporal). |
 | `motiontempo()` | the dominant **motion** tempo (from the quantity-of-motion signal). |
 | `motiondescriptors()` | scalar summaries of *how* something moves: motion energy, smoothness (SPARC), entropy, and spectral descriptors. |
 | audio `tempo()` / `tempogram()` | the **audio** tempo / rhythmic periodicity. |
 | `tempo_similarity()` | to **compare** motion tempo against audio tempo. |
+
+## Where, when, or both
+
+A picture of motion answers one of three questions, and it helps to know which before
+choosing:
+
+| Question | Pictures | What they leave out |
+|---|---|---|
+| **Spatial**: where in the frame was the motion? | `heatmap()`, `motionhistory()`, `time_composite()` | the course of events; `time_composite()` keeps it as colour |
+| **Temporal**: when was there motion, and does it repeat? | `motion()` plots, `activity_raster()`, `folded()`, `motiontempo()` | where in the frame it was |
+| **Spatial-temporal**: where along one axis, at each moment? | `motiongrams()`, `videograms()`, `slitscan()` | the other spatial axis |
+
+```python
+mv.time_composite()                        # spatial: where, coloured by when (MgFigure)
+mv.activity_raster()                       # temporal: body regions over time (MgFigure)
+mv.folded(period=2.18)                     # temporal: one period per row (MgFigure)
+mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column over time (MgFigure)
+```
+
+![Time-coloured composite of dance.avi](../images/examples/dancer_time_composite.png)
+*`time_composite()`: every pixel that moved, in the colour of the moment it moved most.*
+
+`time_composite()` paints each moving pixel in the hue of its moment, early to late, over the dimmed average frame, with a colour bar for time. Where a pixel moved more than once the strongest moment wins; `combine='latest'` lets the last one win. `mask=` restricts it to one tracked person. See [`_spacetime`](../musicalgestures/_spacetime.md).
+
+![Activity raster of dance.avi](../images/examples/dancer_activity_raster.png)
+*`activity_raster()`: one row per body region, each scaled to its own range; grey is missing.*
+
+`activity_raster()` draws one row per body region from pose landmarks, or one row per person when you pass a `MaskTrack` as `track`. Rows are scaled each to its own range by default, since hands move faster than a torso; `scale='shared'` compares amounts. A missing measurement is grey and not zero. See [`_raster`](../musicalgestures/_raster.md).
+
+![Folded view of pianist.avi](../images/examples/pianist_folded.png)
+*`folded(period=2.18)`: the pianist's quantity of motion with one bar per row.*
+
+`folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated; when the signal has no clear period, an error says so and no period is guessed. See [`_fold`](../musicalgestures/_fold.md).
+
+![Slit-scan of dance.avi](../images/examples/dancer_slitscan.png)
+*`slitscan(axis='x', position='motion')`: one pixel column of every frame, side by side.*
+
+`slitscan()` keeps one pixel column (`axis='x'`) or row (`axis='y'`) of every frame, in colour, with time along the long side. A videogram averages across the frame; the slit keeps one line sharp. Put the line at a pixel, at the strongest motion (`position='motion'`), or on a tracked point (`follow=`). See [`_videograms`](../musicalgestures/_videograms.md).
+
+All four read the video in one pass with constant memory and sample a long recording, so they work from a few seconds to an hour.
 
 ## AVI conversion (`convert`)
 

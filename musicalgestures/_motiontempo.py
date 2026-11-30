@@ -5,6 +5,48 @@ import matplotlib.pyplot as plt
 from musicalgestures._utils import MgFigure, MgProgressbar, generate_outfilename, resolve_filename
 
 
+def quantity_of_motion(filename: str):
+    """The quantity of motion of a video: the mean absolute frame difference, per frame.
+
+    One value per pair of consecutive frames, as a fraction of the 8-bit range (0 to 1),
+    read in one pass with constant memory. This is the signal `motiontempo()` analyses
+    and `folded()` stacks.
+
+    Returns:
+        tuple: `(qom, fps)`.
+
+    Raises:
+        RuntimeError: when the video has fewer than five frames.
+    """
+    cap = cv2.VideoCapture(filename)
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+
+    qom = []
+    prev_gray = None
+    pb = MgProgressbar(total=total_frames, prefix='Computing quantity of motion:')
+    n = 0
+    try:
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
+            if prev_gray is not None:
+                qom.append(float(np.abs(gray - prev_gray).mean()))
+            prev_gray = gray
+            n += 1
+            pb.progress(n)
+    finally:
+        cap.release()
+    pb.progress(total_frames)
+
+    if len(qom) < 4:
+        raise RuntimeError(f"Not enough frames in {filename} to estimate motion tempo.")
+    # Normalise QoM to [0, 1] by pixel value range (mean abs frame difference / 255)
+    return np.asarray(qom, dtype=float) / 255.0, float(fps)
+
+
 def mg_motiontempo(self, fmin=0.2, fmax=8.0, dpi=300, autoshow=True, title=None, target_name=None, overwrite=True) -> "MgFigure":
     """
     Estimates the dominant motion tempo of a video from its quantity of motion.
@@ -33,35 +75,7 @@ def mg_motiontempo(self, fmin=0.2, fmax=8.0, dpi=300, autoshow=True, title=None,
 
     target_name = resolve_filename(self.of, '_motiontempo.png', target_name, overwrite)
 
-    cap = cv2.VideoCapture(self.filename)
-    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    fps = cap.get(cv2.CAP_PROP_FPS) or self.fps
-
-    qom = []
-    prev_gray = None
-    pb = MgProgressbar(total=total_frames, prefix='Computing motion tempo:')
-    n = 0
-    try:
-        while True:
-            ret, frame = cap.read()
-            if not ret:
-                break
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
-            if prev_gray is not None:
-                qom.append(float(np.abs(gray - prev_gray).mean()))
-            prev_gray = gray
-            n += 1
-            pb.progress(n)
-    finally:
-        cap.release()
-    pb.progress(total_frames)
-
-    qom = np.asarray(qom, dtype=float)
-    if len(qom) < 4:
-        raise RuntimeError(f"Not enough frames in {self.filename} to estimate motion tempo.")
-
-    # Normalise QoM to [0, 1] by pixel value range (mean abs frame difference / 255)
-    qom = qom / 255.0
+    qom, fps = quantity_of_motion(self.filename)
     mean_qom = float(qom.mean())
 
     times = np.arange(len(qom)) / fps

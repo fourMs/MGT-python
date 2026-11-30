@@ -1,6 +1,7 @@
 """
 Space-time visualisations of a person in a video: stroboscope (chronophotography),
-silhouette waterfall, motion history image (MHI), and a 3D space-time silhouette volume.
+silhouette waterfall, motion history image (MHI), time-coloured composite, and a 3D
+space-time silhouette volume.
 
 Silhouettes are extracted with MediaPipe selfie segmentation when available, falling back
 to background subtraction against the average frame (good for static-camera recordings).
@@ -1024,6 +1025,252 @@ def mg_motionhistory(self: "musicalgestures.MgVideo", threshold: float = 0.05, d
 
     self.mhi_image = MgImage(target_name)
     return self.mhi_image
+
+
+# ---------------------------------------------------------------------------
+# 3b. Time-coloured composite
+# ---------------------------------------------------------------------------
+
+def motion_time_map(frames, times, threshold: float = 0.05, combine: str = "strongest",
+                    masks=None):
+    """When each pixel moved, and how strongly: the data of the time-coloured composite.
+
+    Motion is the absolute difference between consecutive frames, kept where it exceeds
+    `threshold`. Each pixel ends up with one time and one strength.
+
+    Args:
+        frames: Greyscale frames, `(n, h, w)` or any iterable of `(h, w)` arrays, 8-bit.
+            They are read one at a time, so a generator keeps memory constant.
+        times: Seconds per frame, same length.
+        threshold (float): Smallest difference counted as motion, as a fraction of the
+            8-bit range. Defaults to 0.05, above sensor and compression noise on most
+            recordings.
+        combine (str): What a pixel keeps when it moved more than once. `'strongest'`
+            (default) keeps the time of its largest difference; `'latest'` keeps the time
+            of its last one. See `time_composite` for the reasoning.
+        masks (optional): One boolean `(h, w)` mask per frame, or None. Motion outside
+            the mask is ignored.
+
+    Returns:
+        tuple: `(when, strength)`. `when` is `(h, w)` seconds, **NaN where nothing
+        moved**; `strength` is `(h, w)` in 0..1, the difference that set the time.
+
+    Raises:
+        ValueError: when `combine` is not one of the two, or fewer than two frames come.
+    """
+    if combine not in ("strongest", "latest"):
+        raise ValueError(f"combine must be 'strongest' or 'latest', not {combine!r}")
+    level = float(threshold) * 255.0
+    mask_iter = iter(masks) if masks is not None else None
+    previous = None
+    when: np.ndarray = np.zeros((0, 0))
+    strength: np.ndarray = np.zeros((0, 0), np.float32)
+    count = 0
+    for frame, t in zip(frames, times):
+        grey = np.asarray(frame).astype(np.int16)
+        mask = next(mask_iter) if mask_iter is not None else None
+        count += 1
+        if previous is None:
+            previous = grey
+            when = np.full(grey.shape, np.nan)
+            strength = np.zeros(grey.shape, np.float32)
+            continue
+        difference = np.abs(grey - previous).astype(np.float32)
+        previous = grey
+        moved = difference > level
+        if mask is not None:
+            moved &= np.asarray(mask).astype(bool)
+        if combine == "strongest":
+            moved &= difference > strength
+        when[moved] = t
+        strength[moved] = difference[moved]
+    if count < 2:
+        raise ValueError("a time map needs at least two frames to take a difference of")
+    return when, strength / 255.0
+
+
+def time_composite(video, combine: str = "strongest", threshold: float = 0.05,
+                   background: str = "average", cmap: str = "plasma", width: int = 640,
+                   max_frames: int = 20000, start: float | None = None,
+                   end: float | None = None, mask=None, mask_object: int = 0,
+                   gamma: float = 0.5, background_dim: float = 0.4) -> dict:
+    """A time-coloured composite: where motion was, and by colour when.
+
+    **This picture answers the SPATIAL question**, where in the frame the motion was,
+    and adds time as colour: each moment of the recording has a hue, early to late along
+    an ordered colour map, and every pixel that moved is painted in the hue of the moment
+    it moved, as bright as it moved strongly. It is laid over the dimmed average frame or
+    on black.
+
+    Its neighbours each give one half. `heatmap()` shows where and how much, without
+    when. `motionhistory()` shows when, as brightness that fades, so only the recent past
+    is left and the amount of motion is not shown; with `decay=1` it is the grey
+    latest-wins relative of this picture. This one keeps a time and a strength per pixel.
+
+    **Where a pixel moved more than once, the strongest moment wins** by default. A
+    performer who stays in one place moves the same pixels throughout, and with
+    `combine='latest'` the end of the recording paints over everything before it, so the
+    picture shows only its last seconds. Strongest-wins gives each place the colour of
+    its main event. Choose `'latest'` when the path matters more than the events, as for
+    somebody crossing the room once.
+
+    Frames are decoded through an ffmpeg pipe at reduced width and never held together,
+    so memory is constant. A long recording is sampled: at most `max_frames` frames are
+    read, evenly spread, so an hour is read at about 5 frames a second and the
+    differences are then changes over 0.2 s.
+
+    Args:
+        video: Path to the video.
+        combine (str): `'strongest'` (default) or `'latest'`.
+        threshold (float): Smallest frame difference counted as motion, as a fraction of
+            the 8-bit range. Defaults to 0.05.
+        background (str): `'average'` (default) for the dimmed grey average frame, or
+            `'black'`.
+        cmap (str): Matplotlib colour map for time. Defaults to `'plasma'`, which is
+            perceptually ordered and stays visible on a dark ground at both ends.
+        width (int): Working width in pixels. Defaults to 640.
+        max_frames (int): Most frames read. Defaults to 20,000.
+        start, end (float, optional): The span to show, in seconds.
+        mask (optional): A `MaskTrack`, to colour only the motion of one tracked object,
+            or a function that takes an RGB frame and returns a mask (boolean, or float
+            in 0..1), such as a person segmenter.
+        mask_object (int): Which object of a `MaskTrack`. Defaults to 0.
+        gamma (float): Applied to the strength before it sets the opacity, so faint
+            motion stays visible. Defaults to 0.5.
+        background_dim (float): Brightness of the average frame, 0..1. Defaults to 0.4.
+
+    Returns:
+        dict: `picture` (RGB uint8), `when` and `strength` from `motion_time_map`,
+        `times` (the first and last second shown), `fps` (the rate frames were read at),
+        `frames` (how many were read), `cmap` and `combine`.
+
+    Raises:
+        ValueError: when no motion exceeds the threshold, since an empty composite would
+            read as a recording in which nothing moved at any setting; or when
+            `mask_object` is not in the track.
+    """
+    import matplotlib
+
+    from musicalgestures._masks import MaskTrack, _frames, _size
+    from musicalgestures._utils import get_fps, get_length
+
+    if isinstance(mask, MaskTrack) and not 0 <= mask_object < mask.n_objects:
+        raise ValueError(f"mask_object {mask_object} is not among the {mask.n_objects} "
+                         f"objects of the mask track")
+    native = float(get_fps(str(video)))
+    length = float(get_length(str(video)))
+    t0 = float(start or 0.0)
+    t1 = float(end) if end is not None else length
+    if t1 <= t0:
+        raise ValueError(f"the span {t0} to {t1} s holds no video")
+    rate = min(native, max_frames / (t1 - t0))
+    W, H = _size(video, width)
+
+    state = {"sum": np.zeros((H, W), np.float64), "n": 0, "last": t0}
+
+    def stream():
+        for k, rgb in enumerate(_frames(video, W, H, fps=rate if rate < native else None,
+                                        start=t0 or None, duration=t1 - t0)):
+            grey = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+            state["sum"] += grey
+            state["n"] += 1
+            state["last"] = t0 + k / rate
+            state["rgb"] = rgb
+            yield grey
+
+    def stream_masks():
+        while True:
+            t = state["last"]
+            if isinstance(mask, MaskTrack):
+                yield mask.at(t, mask_object, H, W)
+            else:
+                m = np.squeeze(np.asarray(mask(state["rgb"])))
+                if m.shape != (H, W):
+                    m = cv2.resize(m.astype(np.float32), (W, H))
+                yield m > 0.5 if m.dtype != bool else m
+
+    times = (t0 + k / rate for k in range(10 ** 9))
+    when, strength = motion_time_map(stream(), times, threshold, combine,
+                                     masks=stream_masks() if mask is not None else None)
+    if not np.isfinite(when).any():
+        raise ValueError(
+            f"no motion above threshold={threshold} was found in {video}; lower the "
+            f"threshold, or check the mask")
+
+    span = max(state["last"] - t0, 1e-9)
+    colours = matplotlib.colormaps[cmap](np.nan_to_num((when - t0) / span))[..., :3] * 255
+    positive = strength[strength > 0]
+    alpha = np.clip(strength / max(float(np.percentile(positive, 99)), 1e-9), 0, 1) ** gamma
+    alpha = np.where(np.isfinite(when), alpha, 0.0)[..., None]
+    if background == "average":
+        ground = np.repeat((state["sum"] / max(state["n"], 1) * background_dim)[..., None], 3, axis=2)
+    elif background == "black":
+        ground = np.zeros((H, W, 3))
+    else:
+        raise ValueError(f"background must be 'average' or 'black', not {background!r}")
+    picture: np.ndarray = np.clip(colours * alpha + ground * (1 - alpha), 0, 255).astype(np.uint8)
+    return {"picture": picture, "when": when, "strength": strength,
+            "times": (t0, state["last"]), "fps": rate, "frames": state["n"],
+            "cmap": cmap, "combine": combine}
+
+
+def mg_time_composite(self: "musicalgestures.MgVideo", combine: str = "strongest",
+                      threshold: float = 0.05, background: str = "average",
+                      cmap: str = "plasma", width: int = 640, max_frames: int = 20000,
+                      start: float | None = None, end: float | None = None, mask=None,
+                      mask_object: int = 0, gamma: float = 0.5, background_dim: float = 0.4,
+                      colorbar: bool = True, dpi: int = 150,
+                      target_name: str | None = None, overwrite: bool = True) -> "MgFigure":
+    """A time-coloured composite of this recording: where motion was, and by colour when.
+
+    The method form of `time_composite`; see that function for the arguments and for the
+    choice between `combine='strongest'` and `'latest'`. It answers the spatial question.
+
+    Args:
+        colorbar (bool): Draw the colour bar that maps hue to time, in seconds, or in
+            minutes and seconds from two minutes on. Defaults to True.
+        dpi (int): Output DPI. Defaults to 150.
+        target_name (str, optional): Output name. Defaults to "_time_composite.png".
+        overwrite (bool, optional): Overwrite or auto-increment. Defaults to True.
+
+    Returns:
+        MgFigure: the picture; `data` holds what `time_composite` returns.
+    """
+    import matplotlib
+    import matplotlib.pyplot as plt
+
+    target_name = resolve_filename(self.of, '_time_composite.png', target_name, overwrite)
+    result = time_composite(self.filename, combine=combine, threshold=threshold,
+                            background=background, cmap=cmap, width=width,
+                            max_frames=max_frames, start=start, end=end, mask=mask,
+                            mask_object=mask_object, gamma=gamma,
+                            background_dim=background_dim)
+    picture = result["picture"]
+    h, w = picture.shape[:2]
+    bar = 0.9 if colorbar else 0.0
+    fig = plt.figure(figsize=(w / 100, h / 100 + bar), dpi=dpi)
+    fig.patch.set_facecolor('white')
+    total = h / 100 + bar
+    ax = fig.add_axes((0, bar / total, 1, (h / 100) / total))
+    ax.imshow(picture)
+    ax.axis('off')
+    if colorbar:
+        t0, t1 = result["times"]
+        cax = fig.add_axes((0.08, 0.55 / total, 0.84, 0.16 / total))
+        scale = matplotlib.cm.ScalarMappable(norm=matplotlib.colors.Normalize(t0, t1), cmap=cmap)
+        cb = fig.colorbar(scale, cax=cax, orientation='horizontal')
+        if t1 >= 120:
+            cb.ax.xaxis.set_major_formatter(
+                matplotlib.ticker.FuncFormatter(lambda t, _: f"{int(t // 60)}:{int(t % 60):02d}"))
+            cax.set_xlabel("time (min:s)")
+        else:
+            cax.set_xlabel("time (s)")
+    fig.savefig(target_name, facecolor='white')
+    plt.close(fig)
+    mgf = MgFigure(figure=fig, figure_type='video.time_composite', data=result, layers=None,
+                   image=target_name)
+    self.time_composite_figure = mgf
+    return mgf
 
 
 # ---------------------------------------------------------------------------

@@ -56,6 +56,8 @@ nav:
           - Posegram: musicalgestures/_posegram.md
           - Contact sheet: musicalgestures/_contactsheet.md
           - Multi-shot: musicalgestures/_multishot.md
+          - Activity raster: musicalgestures/_raster.md
+          - Folded view: musicalgestures/_fold.md
       - Measuring:
           - Flow: musicalgestures/_flow.md
           - Motion vectors: musicalgestures/_motionvectors.md
