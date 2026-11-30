@@ -62,6 +62,11 @@ period = mg.estimate_period(loudness, sr / 512, search='slow')
 video.folded(period=period)
 ```
 
+The two estimators are shared with [`motion_levels()`](_levels.md), which lists every
+periodicity of a signal at once: `window_spectra` reads the signal in windows for the fast
+range (as `tempo_over_time` does), and `slow_candidates` returns every peak of the smoothed
+autocorrelation with the level chance reaches, for the slow range (as `search='slow'` does).
+
 `MgVideo.folded()` reads the quantity of motion with the encoder's frame-locked rhythm
 removed (`clean=True`), as `motiontempo()` does; see [`_motiontempo`](_motiontempo.md). The
 two bundled videos are described on the [examples page](../examples.md#the-two-example-videos).

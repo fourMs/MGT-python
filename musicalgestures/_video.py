@@ -219,6 +219,7 @@ class MgVideo(MgAudio):
     slitscan_figure: MgFigure
     activity_raster_figure: MgFigure
     folded_figure: MgFigure
+    motion_tempogram_figure: MgFigure
     silhouette_waterfall_figure: MgFigure
     sonomotiongram_audio: MgAudio
     spacetime_volume_figure: MgFigure
@@ -344,6 +345,10 @@ class MgVideo(MgAudio):
     )
     from musicalgestures._raster import mg_activity_raster as activity_raster  # type: ignore[misc]
     from musicalgestures._fold import mg_folded as folded  # type: ignore[misc]
+    from musicalgestures._levels import (  # type: ignore[misc]
+        mg_motion_levels as motion_levels,
+        mg_motion_tempogram as motion_tempogram,
+    )
     from musicalgestures._videograms import mg_slitscan as slitscan  # type: ignore[misc]
     from musicalgestures._multishot import (  # type: ignore[misc]
         mg_multishot as multishot,

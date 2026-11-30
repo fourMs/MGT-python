@@ -45,6 +45,7 @@ def measured(tmp_path_factory):
             beats = video.beat_statistics(source="motion",
                                           target_name=str(folder / f"{name}_b.png"))
             descriptors = video.motiondescriptors(target_name=str(folder / f"{name}_d.png"))
+            gram = video.motion_tempogram(target_name=str(folder / f"{name}_g.png"))
         signal, fps = quantity_of_motion(video.filename)
         y, sr = video._load()
         loudness = librosa.feature.rms(y=y, hop_length=512)[0]
@@ -63,6 +64,8 @@ def measured(tmp_path_factory):
             "fps": fps, "duration": len(signal) / fps, "tempo": tempo.data,
             "similarity": similarity.data, "periods": periods,
             "beats": None if beats is None else float(beats.data["tempo"]),
+            "levels": gram.data["levels"], "sound_levels": gram.data["sound"]["levels"],
+            "image": gram.image,
             "dominant": float(descriptors.data["dominant_freq"]) * 60.0,
             "sound_tempo": float(np.median(librosa.feature.tempo(
                 onset_envelope=onsets, sr=sr, aggregate=None))),
@@ -81,17 +84,19 @@ def test_the_dancer_has_no_tempo(measured):
 def test_the_dancer_has_one_slow_repetition_near_a_third_of_its_length(measured):
     dancer = measured["dance"]
     third = dancer["duration"] / 3
-    #: The sound repeats, three times over, and that is plain in the sound.
+    #: The music repeats, three times over, and that is plain in the sound.
     assert dancer["periods"]["sound slow search"] == pytest.approx(third, abs=3.0)
-    #: The motion follows it at the same period, as its strongest repetition.
+    #: The motion follows it only weakly: its strongest repetition lies at the same
+    #: period, but a signal this long and this smooth correlates as well by chance.
     assert dancer["periods"]["motion slow candidate"] == pytest.approx(third, abs=3.0)
+    assert np.isnan(dancer["periods"]["motion slow search"])
 
 
 def test_the_pianist_keeps_the_tempo_of_the_sound_and_lets_it_move(measured):
     pianist = measured["pianist"]
     tempo = pianist["tempo"]
     assert tempo["tempo_bpm"] == pytest.approx(pianist["sound_tempo"], abs=8.0)
-    assert tempo["tempo_share"] >= 2 / 3
+    assert tempo["tempo_share"] >= 1 / 2
     low, high = tempo["tempo_quartiles"]
     assert 1.0 < high - low < 20.0, "a played tempo moves a little, and only a little"
     assert pianist["similarity"]["motion_tempo_bpm"] == pytest.approx(tempo["tempo_bpm"], abs=0.01)
@@ -130,3 +135,42 @@ def test_nothing_reports_the_encoders_rhythm(measured):
             assert abs(value - nearest) > 0.02 * nearest, (
                 f"{name}: {function} reports {value:.1f} per minute, and the raw signal's "
                 f"frame-locked rhythm is {encoder:.1f}")
+
+
+BEAT = (40.0, 240.0)
+
+
+def test_the_dancer_has_no_level_in_the_beat_range_and_one_slow_level_in_its_music(measured):
+    dancer = measured["dance"]
+    assert os.path.exists(dancer["image"])
+    assert not [lv for lv in dancer["levels"] if BEAT[0] <= lv["rate"] <= BEAT[1]]
+    slow = [lv for lv in dancer["levels"] if lv["method"] == "autocorrelation"]
+    assert len(slow) == 1, slow
+    assert slow[0]["period"] == pytest.approx(dancer["duration"] / 3, abs=3.0)
+    assert slow[0]["supported"], "the repetition is the music's"
+    heard = [lv for lv in dancer["sound_levels"] if lv["method"] == "autocorrelation"]
+    assert any(lv["significant"] and abs(lv["period"] - slow[0]["period"]) < 1.0 for lv in heard)
+
+
+def test_the_pianist_moves_at_several_levels_at_once(measured):
+    """A beat that keeps the sound's, and the faster levels of the hands, in one family."""
+    pianist = measured["pianist"]
+    levels = pianist["levels"]
+    assert len(levels) >= 2
+    beats = [lv for lv in levels if BEAT[0] <= lv["rate"] <= BEAT[1] and lv["significant"]]
+    assert len(beats) == 1, beats
+    beat = beats[0]
+    heard = [lv["rate"] for lv in pianist["sound_levels"]
+             if BEAT[0] <= lv["rate"] <= BEAT[1] and lv["significant"]]
+    assert any(abs(beat["rate"] - rate) <= 0.05 * rate for rate in heard), (beat, heard)
+    assert beat["rate"] == pytest.approx(pianist["tempo"]["tempo_bpm"], rel=0.05)
+    faster = [lv for lv in levels if lv["rate"] > 1.5 * beat["rate"]]
+    assert faster and all(lv["family"] == beat["family"] for lv in faster)
+    assert not [lv for lv in levels if lv["method"] == "autocorrelation"], \
+        "nothing in it comes three times"
+
+
+def test_no_level_is_the_encoders_unless_the_sound_has_it_too(measured):
+    for name, video in measured.items():
+        for level in video["levels"]:
+            assert not level["frame_locked"] or level["supported"], (name, level)

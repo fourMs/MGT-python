@@ -66,6 +66,19 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
 
     Returns:
         MgFigure: figure with the beat statistics in ``.data``, or None if too few beats.
+            For ``source='motion'``, ``'tempo'`` (and ``'onset_rate'``, the same number)
+            is the mean rate of the detected motion onsets, per minute: the slope of a
+            line through their times.
+
+    **The motion onset rate is a count of peaks, not a periodicity.** The onset detector
+    marks every local rise of the quantity of motion that its peak picking accepts, and
+    how many it finds depends on the detector and on how smooth the motion is as much as
+    on any rhythm in it. On the bundled pianist it is 191.5 per minute; signals with the
+    same broad spectrum and no order give 211 to 234 by the same detector, and the
+    motion's levels lie at 113, 212 and 324 per minute, not at 191.5. Read the timing
+    statistics (the phase histogram, the deviations) for the regularity of the onsets,
+    and `motion_levels()` for the periodicities. The quantity of motion is read with the
+    encoder's frame-locked rhythm removed, as everywhere in the toolbox.
     """
     source = str(source).lower()
     if source == 'audio':
@@ -114,6 +127,7 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
         'fps': fps,
         'of': self.of,
         'tempo': tempo,
+        'onset_rate': tempo,
         'beat_times': beat_times,
         'ibi': ibi,
         'beat_regularity': beat_regularity,
@@ -167,7 +181,7 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
         title = ''
     if title == 'filename':
         title = os.path.basename(self.filename)
-    fig.suptitle(f'{title}   Motion tempo: {tempo:.1f} BPM   σ = {float(deviations_ms.std()):.1f} ms'.strip(),
+    fig.suptitle(f'{title}   Motion onsets: {tempo:.1f} per minute   σ = {float(deviations_ms.std()):.1f} ms'.strip(),
                  fontsize=13, fontweight='bold')
 
     plt.tight_layout(rect=[0, 0, 1, 0.93])

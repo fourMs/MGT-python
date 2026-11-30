@@ -73,6 +73,7 @@ Every analysis method returns its result and also stores it on the video it was 
 | `time_composite()` | `time_composite_figure` |
 | `activity_raster()` | `activity_raster_figure` |
 | `folded()` | `folded_figure` |
+| `motion_tempogram()` | `motion_tempogram_figure` |
 | `slitscan()` | `slitscan_figure` |
 | `pixelarray()` | `frameaverage_image` |
 | `pixelarray_cv2()` | `frameaverage_cv2_image` |

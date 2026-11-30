@@ -8,21 +8,34 @@ Two recordings ship with the package and are used throughout the documentation. 
 for the material the toolbox is made for, and they differ in the ways that matter for a
 temporal analysis, so it helps to know what each one is before reading a result from it.
 
-**`mg.examples.dance` (`dancer.avi`, 63 s).** A dancer moves fluently to sound that has no
-pulse. The motion has no tempo. The only repetition is that the same music comes three
-times, so there is one slow period near a third of the length, about 21 s. A tempo analysis
-of this video should return no tempo, and a function that returns one is reporting
-something else, such as the keyframe interval of the file.
+**`mg.examples.dance` (`dancer.avi`, 63 s).** A dancer moves fluently to musical sound that
+has no pulse. The motion has no tempo, and no level in the beat range. The only repetition is
+in the music: the same music comes three times, so there is one slow period near a third of
+the length, about 21 s, plain in the sound's loudness. The motion follows it only weakly: its
+strongest repetition lies at the same period, but no more strongly than a signal of its length
+and smoothness repeats by chance. A tempo analysis of this video should return no tempo, and a
+function that returns one is reporting something else, such as the keyframe interval of the
+file.
 
 **`mg.examples.pianist` (`pianist.avi`, 98 s).** A pianist plays a fast piece in 3/4, in
-phrases. There is a clear tempo, and it fluctuates slightly from phrase to phrase, as played
-music does. The motion keeps the tempo of the sound, about 110 per minute, and nothing in
-the recording comes round a second time.
+phrases. It is a recording with several simultaneous levels, and that is what music is like:
+a beat near 110 per minute that fluctuates slightly from phrase to phrase, as played music
+does, and the faster motion of the hands at twice and three times the beat. The sound has the
+same three levels. The motion keeps the beat of the sound (113 per minute against 111), and
+its faster levels are weaker than the beat and present in fewer windows. Nothing in the
+recording comes round a second time.
 
 The two are reference cases in the test suite (`tests/test_reference_examples.py`): the
-dancer must come out with no tempo and a slow repetition near a third of its length, the
-pianist with a motion tempo that matches the tempo of its own sound and a spread that is
-neither zero nor wide.
+dancer must come out with no tempo, no level in the beat range and one slow level that its
+music supports; the pianist with a motion tempo that matches the tempo of its own sound and a
+spread that is neither zero nor wide, more than one level, a beat level within 5% of the
+sound's and at least one faster level in the same family. No level of either may be the
+encoder's frame lattice unless the sound has it too.
+
+![Motion tempogram of the pianist](images/examples/pianist_motion_tempogram.png)
+
+*`motion_tempogram()` on the pianist, with the levels of `motion_levels()` and the sound's
+tempogram beneath.*
 
 ## Basic Examples
 
@@ -522,6 +535,12 @@ A visual tour of the outputs produced by the methods above. Each image was rende
 ![Motion tempo](images/examples/motiontempo.png)
 
 *`motiontempo()` on the pianist: quantity of motion, its spectrum, and the tempo window by window.*
+
+**Motion tempogram**
+
+![Motion tempogram](images/examples/dancer_motion_tempogram.png)
+
+*`motion_tempogram()` on the dancer: no level in the beat range, and the music's repetition at 21 s, which the motion follows below chance.*
 
 ### Space-time
 

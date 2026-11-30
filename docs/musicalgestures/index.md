@@ -42,6 +42,7 @@ module.
 - [Info](_info.md)
 - [Input Test](_input_test.md)
 - [Logging](_logging.md)
+- [Motion levels and tempogram](_levels.md)
 - [MgList](_mglist.md)
 - [Mocap](_mocap.md)
 - [Motionanalysis](_motionanalysis.md)

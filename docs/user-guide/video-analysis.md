@@ -32,7 +32,8 @@ Several methods have overlapping or similar-sounding names. This table disambigu
 | `activity_raster()` | **when** each person or body region was active, one row each (temporal). |
 | `folded()` | whether motion **repeats**: the signal stacked with one period per row (temporal). |
 | `slitscan()` | **one pixel line** of every frame over time, sharp and in colour (spatial-temporal). |
-| `motiontempo()` | the dominant **motion** tempo (from the quantity-of-motion signal). |
+| `motiontempo()` | one **motion** tempo: the level strongest in most windows of the beat range. |
+| `motion_levels()` / `motion_tempogram()` | every **periodicity** in the motion at once, from a repeated passage to the hands, and its picture over time (temporal). |
 | `motiondescriptors()` | scalar summaries of *how* something moves: motion energy, smoothness (SPARC), entropy, and spectral descriptors. |
 | audio `tempo()` / `tempogram()` | the **audio** tempo / rhythmic periodicity. |
 | `tempo_similarity()` | to **compare** motion tempo against audio tempo. |
@@ -68,7 +69,7 @@ mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column 
 ![Folded view of dance.avi](../images/examples/dancer_folded.png)
 *`folded(period=21.3)`: the dancer's quantity of motion, one time through the music per row.*
 
-`folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated: `search='tempo'` (the default) looks for a steady pulse, `search='slow'` for a passage that comes round again after tens of seconds. When the signal has no clear period, an error says so and no period is guessed. The dancer above is a recording with no tempo and one slow repetition, the same music three times; the pianist is one with a fluctuating tempo and no repetition, for which `motiontempo()` is the picture to use. The [examples page](../examples.md#the-two-example-videos) describes both videos. See [`_fold`](../musicalgestures/_fold.md).
+`folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated: `search='tempo'` (the default) looks for a steady pulse, `search='slow'` for a passage that comes round again after tens of seconds. When the signal has no clear period, an error says so and no period is guessed. The dancer above is a recording with no tempo and one slow repetition, the same music three times; the pianist is one with several simultaneous levels and no repetition, for which `motion_tempogram()` is the picture to use. The [examples page](../examples.md#the-two-example-videos) describes both videos. See [`_fold`](../musicalgestures/_fold.md).
 
 ![Slit-scan of dance.avi](../images/examples/dancer_slitscan.png)
 *`slitscan(axis='x', position='motion')`: one pixel column of every frame, side by side.*
@@ -184,7 +185,23 @@ print(mt.data['frame_locked'])                              # the encoder's rhyt
 mt.show()
 ```
 
-The tempo is estimated in windows of 12 s because played and danced tempo moves by phrase, and one spectrum over a whole recording smears a moving tempo. A tempo is reported when two thirds of the windows agree with their median to within 8%; it is their median, and `tempo_quartiles` is the spread. When the windows do not agree, `tempo_bpm` is NaN and a warning gives the reason: motion without a pulse has no tempo. Of the [two example videos](../examples.md#the-two-example-videos), the pianist comes out at 109 per minute, beside 112 for its sound, and the dancer with no tempo.
+The tempo is estimated in windows of 12 s because played and danced tempo moves by phrase, and one spectrum over a whole recording smears a moving tempo. A tempo is reported when half of the windows agree with their median to within 8%; it is their median, and `tempo_quartiles` is the spread. Half, because a tempo that fluctuates with its phrases often has a third of its windows off the median; for a recording of a minute or two, raise `min_share` when a false tempo costs more than a missed one. When the windows do not agree, `tempo_bpm` is NaN and a warning gives the reason: motion without a pulse has no tempo. Of the [two example videos](../examples.md#the-two-example-videos), the pianist comes out at 109 per minute, beside 112 for its sound, and the dancer with no tempo.
+
+### Several levels at once
+
+Music runs at several temporal levels at the same time, and that is a property of music, not a fault of the measurement: the hands subdivide the beat, beats group into bars and bars into phrases, and a passage may come round again. `motiontempo()` reports one of these levels. `motion_levels()` lists all of them, from tens of seconds down to eight per second, each with its period, its strength against chance, its steadiness (the share of windows in which it stands out) and a flag when it falls on the encoder's frame lattice, and groups levels at 3/2, 2, 3 and 4 into metrical families. `motion_tempogram()` draws the windowed spectrum over time on a logarithmic rate axis with the levels marked, and the sound's tempogram beneath it, measured the same way.
+
+```python
+levels = mv.motion_levels()                       # compared with the recording's sound
+for level in levels['levels']:
+    print(level['rate'], level['presence'], level['significant'], level['supported'], level['ratio'])
+mv.motion_tempogram().show()
+```
+
+![Motion tempogram of the pianist](../images/examples/pianist_motion_tempogram.png)
+*`motion_tempogram()` on the pianist: a beat near 113 per minute and levels at twice and three times it, in motion and sound.*
+
+The pianist moves at its beat (113 per minute; 111 in its sound) and at twice and three times it; the dancer has no level in the beat range and one slow level, the music's repetition at 21 s, which its motion follows below chance. See [`_levels`](../musicalgestures/_levels.md).
 
 Compressed video carries a keyframe rhythm in its frame differences: the difference jumps at every keyframe, often every 12 frames, which at 25 frames a second is 125 per minute, inside the tempo band and usually stronger than the motion. A converted frame rate adds a rhythm of repeated frames. `motiontempo()` removes what repeats on an exact frame lattice before it estimates (`clean=True`); set `clean=False` to analyse the frame differences as they are. Cleaning is an analysis step: the quantity of motion that `motion()` writes to its data file stays as measured. The [`_motiontempo`](../musicalgestures/_motiontempo.md) page describes the method and its limits.
 
@@ -197,7 +214,7 @@ Compressed video carries a keyframe rhythm in its frame differences: the differe
 | `motion_energy` | mean squared QoM—the overall amount of motion. |
 | `motion_smoothness` | SPARC (spectral arc length); non-positive, less negative = smoother. |
 | `motion_entropy` | normalised (0–1) Shannon entropy of the QoM distribution. |
-| `dominant_freq` | the dominant periodicity of the motion (Hz). |
+| `dominant_freq` | the largest bin of the whole recording's spectrum (Hz); usually near the bottom of the band, and a periodicity only when `motion_levels()` has a level there. |
 | `spectral_centroid` | the centre of mass (Hz) of the motion spectrum. |
 
 ```python
@@ -206,7 +223,7 @@ print(md.data['motion_smoothness'], md.data['motion_entropy'])
 md.show()
 ```
 
-The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz) so slow drift near 0 Hz does not masquerade as the dominant motion periodicity.
+The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz) so slow drift near 0 Hz does not masquerade as the dominant motion periodicity. Motion has more power the slower it is, so the largest bin still tends to lie near `fmin`: 21.0 per minute for the dancer and 13.5 for the pianist, where signals with the same broad spectrum and no order put theirs below 30 per minute in 97% and 94% of cases. For periodicities, use `motion_levels()`.
 
 ## Motion vectors
 

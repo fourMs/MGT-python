@@ -33,7 +33,8 @@ if TYPE_CHECKING:                              # pragma: no cover - typing only
     import musicalgestures
     from musicalgestures._utils import MgFigure
 
-__all__ = ["estimate_period", "tempo_over_time", "fold_signal", "folded_view", "mg_folded"]
+__all__ = ["estimate_period", "tempo_over_time", "window_spectra", "slow_candidates",
+           "fold_signal", "folded_view", "mg_folded"]
 
 #: The two ranges a period is looked for in. `'tempo'` is pulse: a spectral peak, which
 #: needs many cycles and gets them. `'slow'` is the repetition of a passage, tens of
@@ -42,10 +43,24 @@ __all__ = ["estimate_period", "tempo_over_time", "fold_signal", "folded_view", "
 SEARCH = {"tempo": (0.25, 10.0), "slow": (8.0, None)}
 
 
-def _slow_period(x: np.ndarray, fs: float, min_period: float, max_period: float | None,
-                 min_correlation: float, alpha: float | None = 0.05,
-                 surrogates: int = 200) -> float:
-    """A slow period from the autocorrelation of the smoothed signal. See `estimate_period`."""
+def slow_candidates(x: np.ndarray, fs: float, min_period: float, max_period: float | None,
+                    alpha: float | None = 0.05, surrogates: int = 200,
+                    cutoff: float | None = None) -> dict:
+    """Every peak of the smoothed signal's autocorrelation, and the level chance reaches.
+
+    The slow estimator, shared by `estimate_period(search='slow')` and `motion_levels`.
+
+    The signal is low-passed at `cutoff` Hz, by default four cycles per `min_period`.
+
+    Returns:
+        dict: `periods` (s) and `correlations` of the autocorrelation's peaks between
+        `min_period` and `max_period` (two fifths of the signal when None), strongest
+        first; `chance`, the correlation that 1 - `alpha` of surrogate signals stay
+        below at their own strongest peak (0 when `alpha` is None); and `longest`.
+
+    Raises:
+        ValueError: when the signal is too short to show `min_period` two and a half times.
+    """
     from scipy.signal import butter, detrend, filtfilt
 
     duration = len(x) / fs
@@ -57,28 +72,22 @@ def _slow_period(x: np.ndarray, fs: float, min_period: float, max_period: float 
             f"`period` in seconds.")
     #: Smoothed to a quarter of the shortest period looked for: what repeats over tens
     #: of seconds is the course of a passage, not its single gestures.
-    cutoff = min(4.0 / min_period, 0.45 * fs)
+    cutoff = min(4.0 / min_period if cutoff is None else float(cutoff), 0.45 * fs)
     b, a = butter(2, cutoff / (fs / 2))
     smooth = detrend(filtfilt(b, a, x))
     n = len(smooth)
     first, last = int(round(min_period * fs)), min(int(round(longest * fs)), n - 2)
     lags = np.arange(max(first - 1, 1), last + 2)
 
-    def peak(series):
+    def peaks(series):
         full = np.correlate(series, series, mode="full")[n - 1:]
         #: Divided by the number of overlapping samples, so a long lag is not pulled to zero.
         correlation = full[lags] / (n - lags) / max(full[0] / n, 1e-300)
         inner = np.flatnonzero((correlation[1:-1] > correlation[:-2])
                                & (correlation[1:-1] >= correlation[2:])) + 1
-        if len(inner) == 0:
-            return None, correlation
-        return int(inner[np.argmax(correlation[inner])]), correlation
+        return inner[np.argsort(correlation[inner])[::-1]], correlation
 
-    k, correlation = peak(smooth)
-    if k is None:
-        raise ValueError(
-            f"no period could be estimated: the autocorrelation has no peak between "
-            f"{min_period:g} and {longest:.0f} s. Give `period` in seconds.")
+    found, correlation = peaks(smooth)
     #: How high a peak does a signal of this length and this smoothness reach without
     #: repeating? A slow wander of a minute correlates with itself at some lag by 0.3 or
     #: more as a matter of course. Surrogates with the same broad spectrum and random
@@ -95,35 +104,81 @@ def _slow_period(x: np.ndarray, fs: float, min_period: float, max_period: float 
         #: Random amplitudes as well as phases: one stretch of a random process has a
         #: ragged spectrum, and that raggedness is what makes it correlate with itself.
         draw = rng.normal(size=len(spectrum)) + 1j * rng.normal(size=len(spectrum))
-        j, c = peak(np.fft.irfft(spectrum * draw, n))
-        chance.append(c[j] if j is not None else 0.0)
+        j, c = peaks(np.fft.irfft(spectrum * draw, n))
+        chance.append(c[j[0]] if len(j) else 0.0)
     level = float(np.quantile(chance, 1 - alpha)) if chance and alpha is not None else 0.0
-    if correlation[k] < max(min_correlation, level):
+    periods = []
+    for k in found:
+        a_, b_, c_ = correlation[k - 1], correlation[k], correlation[k + 1]
+        shift = 0.5 * (a_ - c_) / (a_ - 2 * b_ + c_) if (a_ - 2 * b_ + c_) != 0 else 0.0
+        periods.append(float((lags[k] + shift) / fs))
+    return {"periods": np.array(periods), "correlations": correlation[found].astype(float),
+            "chance": level, "longest": longest}
+
+
+def _slow_period(x: np.ndarray, fs: float, min_period: float, max_period: float | None,
+                 min_correlation: float, alpha: float | None = 0.05,
+                 surrogates: int = 200) -> float:
+    """A slow period from the autocorrelation of the smoothed signal. See `estimate_period`."""
+    found = slow_candidates(x, fs, min_period, max_period, alpha, surrogates)
+    if len(found["periods"]) == 0:
+        raise ValueError(
+            f"no period could be estimated: the autocorrelation has no peak between "
+            f"{min_period:g} and {found['longest']:.0f} s. Give `period` in seconds.")
+    period, correlation, level = found["periods"][0], found["correlations"][0], found["chance"]
+    if correlation < max(min_correlation, level):
         raise ValueError(
             f"no period could be estimated: the strongest repetition, at "
-            f"{lags[k] / fs:.1f} s, correlates at {correlation[k]:.2f}, and a signal this "
+            f"{period:.1f} s, correlates at {correlation:.2f}, and a signal this "
             f"long and this smooth reaches {level:.2f} by chance (min_correlation="
             f"{min_correlation}). Give `period` in seconds.")
-    a_, b_, c_ = correlation[k - 1], correlation[k], correlation[k + 1]
-    shift = 0.5 * (a_ - c_) / (a_ - 2 * b_ + c_) if (a_ - 2 * b_ + c_) != 0 else 0.0
-    return float((lags[k] + shift) / fs)
+    return float(period)
+
+
+def window_spectra(signal, fs: float, window: float = 12.0, hop: float = 4.0) -> dict:
+    """The magnitude spectrum of a signal in overlapping windows.
+
+    The fast estimator, shared by `tempo_over_time`, `motion_levels` and
+    `motion_tempogram`. Each window is detrended, Hann-tapered and zero-padded to eight
+    times its length, so that a peak can be placed between the bins of the window.
+
+    Returns:
+        dict: `magnitude` `(windows, frequencies)`, `freqs` (Hz), `times` (window
+        centres, s) and `starts` (samples). Empty when the signal is shorter than a window.
+    """
+    from scipy.signal import detrend
+
+    x = np.asarray(signal, dtype=float)
+    n, step = int(round(window * fs)), max(1, int(round(hop * fs)))
+    starts = np.arange(0, len(x) - n + 1, step)
+    padded = 8 * n
+    freqs = np.fft.rfftfreq(padded, d=1.0 / fs)
+    taper = np.hanning(n)
+    magnitude = np.array([np.abs(np.fft.rfft(detrend(x[a:a + n]) * taper, padded))
+                          for a in starts]).reshape(len(starts), len(freqs))
+    return {"magnitude": magnitude, "freqs": freqs, "times": (starts + n / 2) / fs,
+            "starts": starts}
 
 
 def tempo_over_time(signal, fs: float, window: float = 12.0, hop: float = 4.0,
                     min_bpm: float = 40.0, max_bpm: float = 240.0, tolerance: float = 0.08,
-                    min_share: float = 2 / 3) -> dict:
+                    min_share: float = 1 / 2) -> dict:
     """The tempo of a motion signal window by window, and whether the windows agree.
 
     Played and danced tempo fluctuates, by phrase and by intent. Over a whole recording
     the spectral peak of such a tempo is smeared across the range it moved through and
     may not stand out at all; in a window of a few bars it is plain. The signal is
-    therefore cut into overlapping windows, each window gives the frequency of its
-    largest spectral component in the tempo range, and **a tempo is reported when
-    `min_share` of all windows agree** with their median to within `tolerance`. A window
-    at half or at double the median counts as agreeing, since it is the same pulse
-    counted at another level. A window whose largest component sits on the edge of the
-    range gives no value. Motion without a pulse gives windows that are scattered over
-    the range, and no tempo.
+    therefore cut into overlapping windows (`window_spectra`), each window gives the
+    frequency of its largest spectral component in the tempo range, and **a tempo is
+    reported when `min_share` of all windows, by default half, agree** with their median
+    to within `tolerance`. A window at half or at double the median counts as agreeing,
+    since it is the same pulse counted at another level. A window whose largest component
+    sits on the edge of the range gives no value. Motion without a pulse gives windows
+    that are scattered over the range, and no tempo.
+
+    The result is one level among the several that music runs at together: the one
+    that is strongest in most windows within the tempo range. `motion_levels` lists all
+    of them, from the repetition of a passage to the subdivisions of the hands.
 
     Args:
         signal: One-dimensional motion signal, such as a quantity of motion.
@@ -137,9 +192,15 @@ def tempo_over_time(signal, fs: float, window: float = 12.0, hop: float = 4.0,
         tolerance (float): How far a window may be from the median and agree, as a
             share of the median. Defaults to 0.08, a little more than tempo moves within
             a phrase.
-        min_share (float): Share of all windows that must agree. Defaults to two thirds.
-            Windows of noise agree this often in about one recording in a hundred when
-            the recording is a minute long, and less often when it is longer.
+        min_share (float): Share of all windows that must agree. Defaults to one half.
+            A tempo that fluctuates by phrase often has a third of its windows off the
+            median, and a recording without a pulse stays below a half: the dancer of
+            the bundled examples has 31% of its windows agreeing. The cost is with short
+            recordings: windows of smooth unpulsed motion reach one half in about one
+            recording of a minute in ten, one of two minutes in forty, and none of 400
+            recordings of five minutes; at two thirds it is about one in a hundred for a
+            minute. Raise it for short recordings when a false tempo costs more than a
+            missed one.
 
     Returns:
         dict: `tempo_bpm` (the median of the agreeing windows, **NaN when too few
@@ -151,8 +212,6 @@ def tempo_over_time(signal, fs: float, window: float = 12.0, hop: float = 4.0,
     A recording shorter than three windows is given one estimate over its whole length
     with `estimate_period`, which asks for a clear spectral peak.
     """
-    from scipy.signal import detrend
-
     x = np.asarray(signal, dtype=float)
     n, step = int(round(window * fs)), max(1, int(round(hop * fs)))
     starts = np.arange(0, len(x) - n + 1, step)
@@ -167,17 +226,14 @@ def tempo_over_time(signal, fs: float, window: float = 12.0, hop: float = 4.0,
         return {"tempo_bpm": bpm, "quartiles": (bpm, bpm), "share": float(np.isfinite(bpm)),
                 "curve": np.array([bpm]), "times": np.array([len(x) / fs / 2]), "reason": reason}
 
-    padded = 8 * n
-    freqs = np.fft.rfftfreq(padded, d=1.0 / fs)
+    spectra = window_spectra(x, fs, window=window, hop=hop)
+    freqs, times = spectra["freqs"], spectra["times"]
     band = np.flatnonzero((freqs >= min_bpm / 60.0) & (freqs <= max_bpm / 60.0))
-    taper = np.hanning(n)
     votes = np.full(len(starts), nan)
-    for i, a in enumerate(starts):
-        magnitude = np.abs(np.fft.rfft(detrend(x[a:a + n]) * taper, padded))
+    for i, magnitude in enumerate(spectra["magnitude"]):
         k = band[np.argmax(magnitude[band])]
         if k not in (band[0], band[-1]) and magnitude[k] > 0:
             votes[i] = freqs[k] * 60.0
-    times = (starts + n / 2) / fs
     result = {"tempo_bpm": nan, "quartiles": (nan, nan), "share": 0.0, "curve": votes,
               "times": times, "reason": None}
     if not np.isfinite(votes).any():
@@ -192,7 +248,7 @@ def tempo_over_time(signal, fs: float, window: float = 12.0, hop: float = 4.0,
     agree = np.abs(np.log2(curve / median)) <= np.log2(1 + tolerance)
     share = float(np.nansum(agree) / len(votes))
     result.update(curve=curve, share=share)
-    if share < min_share:
+    if share < min_share or not np.any(agree):
         result["reason"] = (f"only {share * 100:.0f}% of the {len(votes)} windows agree on a "
                             f"tempo (around {median:.0f} per minute); {min_share * 100:.0f}% "
                             f"are needed")

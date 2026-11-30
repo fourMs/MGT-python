@@ -99,8 +99,17 @@ def mg_motiondescriptors(self, window: str = 'hann', entropy_bins: int = 50,
     - **motion_entropy** — normalised (0–1) Shannon entropy of the QoM magnitude distribution;
       the complexity/variedness of the motion.
     - **spectral descriptors** of the QoM signal (Hann-windowed by default): the **dominant
-      frequency** (Hz, the dominant periodicity of the motion) and the **spectral centroid** (Hz, the
-      "centre of mass" of the motion spectrum).
+      frequency** (Hz, the largest bin of the whole recording's spectrum between ``fmin`` and
+      ``fmax``) and the **spectral centroid** (Hz, the "centre of mass" of the motion spectrum).
+
+    **The dominant frequency is a property of the spectrum's shape, not a periodicity.**
+    Motion has more power the slower it is, so the largest bin usually lies near the bottom of
+    the band: on the bundled examples it is 21.0 per minute for the dancer and 13.5 for the
+    pianist (one bin above the band's floor), and signals with the same broad spectrum and no
+    order put theirs below 30 per minute in 97% and 94% of cases, with peaks at least as
+    prominent. Neither is a level of the motion. For the periodicities in the motion, their
+    strength against chance and their steadiness, use `motion_levels()`. The QoM is read with
+    the encoder's frame-locked rhythm removed.
 
     Args:
         window (str, optional): FFT window for the spectral descriptors — 'hann' (default,
@@ -179,7 +188,7 @@ def mg_motiondescriptors(self, window: str = 'hann', entropy_bins: int = 50,
     ax_s.fill_between(freqs[band], power[band], color='#d62728', alpha=0.15)
     if dominant_freq > 0:
         ax_s.axvline(dominant_freq, color='#333333', ls='--', lw=1.0,
-                     label=f'dominant {dominant_freq:.2f} Hz')
+                     label=f'largest bin {dominant_freq:.2f} Hz')
         ax_s.legend()
     ax_s.set(xlabel='Frequency (Hz)', ylabel='Power',
              title=f'QoM power spectrum ({window} window)')

@@ -58,6 +58,7 @@ nav:
           - Multi-shot: musicalgestures/_multishot.md
           - Activity raster: musicalgestures/_raster.md
           - Folded view: musicalgestures/_fold.md
+          - Motion levels and tempogram: musicalgestures/_levels.md
       - Measuring:
           - Flow: musicalgestures/_flow.md
           - Motion vectors: musicalgestures/_motionvectors.md

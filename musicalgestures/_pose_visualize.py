@@ -67,10 +67,14 @@ def _per_marker_stats(coords, fps, fmin=0.2, fmax=8.0):
     """
     Per-marker average quantity of motion and dominant frequency (Hz).
 
+    The dominant frequency is read after the encoder's frame-locked rhythm is removed
+    from the marker's speed (`remove_frame_locked`).
+
     QoM is the mean frame-to-frame displacement in **normalised** image coordinates,
     then scaled to [0, 1] across markers (the most-moving marker = 1.0).
     """
     from musicalgestures._analysis import dominant_frequency
+    from musicalgestures._motiontempo import remove_frame_locked
 
     T, n, _ = coords.shape
     qom = np.zeros(n)
@@ -82,7 +86,10 @@ def _per_marker_stats(coords, fps, fmin=0.2, fmax=8.0):
         valid = speed[~np.isnan(speed)]
         if len(valid) > 1:
             qom[i] = float(np.mean(valid))
-            freq[i] = dominant_frequency(np.nan_to_num(speed), fps, fmin=fmin, fmax=fmax)
+            #: A repeated or dropped frame every g frames gives a marker zero or double
+            #: speed on a lattice, which is the file's rhythm and not the body's.
+            cleaned, _ = remove_frame_locked(np.nan_to_num(speed))
+            freq[i] = dominant_frequency(cleaned, fps, fmin=fmin, fmax=fmax)
     # Normalise QoM to [0, 1] across markers
     if qom.max() > 0:
         qom = qom / qom.max()

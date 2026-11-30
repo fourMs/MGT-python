@@ -54,7 +54,7 @@ def test_a_tempo_that_moves_by_phrase_is_found_in_windows_where_one_spectrum_mis
     assert not abs(whole - np.mean(TEMPI)) < 3.0, "the whole-file peak should miss the middle"
     tempo = tempo_over_time(signal, FS)
     assert tempo["tempo_bpm"] == pytest.approx(np.mean(TEMPI), abs=2.5)
-    assert tempo["share"] >= 2 / 3 and tempo["reason"] is None
+    assert tempo["share"] >= 1 / 2 and tempo["reason"] is None
     low, high = tempo["quartiles"]
     assert 3.0 < high - low < 15.0, "the spread should show the phrases and no more"
     assert len(tempo["curve"]) == len(tempo["times"]) >= 20
@@ -64,7 +64,7 @@ def test_fluent_motion_without_a_pulse_has_no_tempo():
     for seed in range(5):
         tempo = tempo_over_time(_arrhythmic(seed=seed), FS)
         assert np.isnan(tempo["tempo_bpm"]), f"seed {seed} gave {tempo['tempo_bpm']:.1f}"
-        assert "agree" in tempo["reason"] and tempo["share"] < 2 / 3
+        assert "agree" in tempo["reason"] and tempo["share"] < 1 / 2
         assert len(tempo["curve"]) >= 20, "the windows are still reported"
 
 

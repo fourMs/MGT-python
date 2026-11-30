@@ -13,6 +13,26 @@ The unreleased features below were developed for and are exercised end to end by
 [avsegmenter](https://github.com/fourMs/avsegmenter), which segments concert and lecture recordings.
 
 ### Fixed
+- **The agreement rule of `motiontempo()`, `tempo_similarity()` and `_fold.tempo_over_time` is
+  half of the windows, not two thirds. Returned values change:** a recording in which between
+  half and two thirds of the windows agree now has a tempo where it had NaN. A tempo that
+  fluctuates with its phrases often has a third of its windows off the median, and a recording
+  without a tempo stays below a half (the bundled dancer has 31%). The price is with short
+  recordings: windows of smooth unpulsed motion reach one half in about one recording of a
+  minute in ten and one of two minutes in forty. `min_share` restores the stricter rule.
+- **`beat_statistics(source='motion')` called the rate of its motion onsets a tempo.** It is a
+  count of the peaks the onset detector accepts: 191.5 per minute on the bundled pianist, where
+  signals with the same broad spectrum and no order give 211 to 234 and the motion's periodic
+  levels lie at 113, 212 and 324. The figure says "motion onsets per minute", `data` gains
+  `onset_rate` (the same value as `tempo`), and the docstring says what the number is.
+- **`motiondescriptors()` called the largest bin of the whole recording's spectrum "the dominant
+  periodicity of the motion".** It is the bottom of a spectrum that falls with rate: 21.0 per
+  minute for the dancer and 13.5 for the pianist, where signals with the same broad spectrum
+  and no order put theirs below 30 per minute in 97% and 94% of cases. The value is unchanged;
+  the docstring and the figure's label say what it is.
+- **The per-marker dominant frequency of the average-pose figure read the encoder's rhythm.** A
+  repeated frame stops every marker for one frame, which at every sixth frame of 30 is 5 per
+  second. The speed is now cleaned with `remove_frame_locked` first.
 - **`motiontempo()` reported the encoder's rhythm as the motion tempo. Its returned values
   change, and so do its defaults.** Frame differences of compressed video jump at every keyframe
   and drop at every repeated frame, on an exact frame lattice, and that was the dominant
@@ -20,7 +40,7 @@ The unreleased features below were developed for and are exercised end to end by
   on `pianist.avi` (a near-repeated frame every sixth). `_motiontempo.remove_frame_locked` now
   takes such lattices out of the signal (`clean=True`, the default in `quantity_of_motion`). The
   tempo is then estimated in windows (`_fold.tempo_over_time`, 12 s windows 4 s apart, 40 to 240
-  BPM) and reported when two thirds of the windows agree to within 8%: `tempo_bpm` and
+  BPM) and reported when half of the windows agree to within 8%: `tempo_bpm` and
   `dominant_frequency` are the median, or NaN with a `RuntimeWarning` and a `reason`, and `data`
   gains `tempo_curve`, `tempo_times`, `tempo_quartiles`, `tempo_share` and `frame_locked`. The
   defaults of `fmin` and `fmax` move from 0.2 and 8 Hz to 40 and 240 per minute. The dancer now
@@ -54,6 +74,21 @@ The unreleased features below were developed for and are exercised end to end by
   `build_pyramid` first. It now builds the levels on first use.
 
 ### Added
+- **The levels of a motion signal.** Music runs at several temporal levels at once, and
+  `_levels.motion_levels` (and `MgVideo.motion_levels()`) lists every periodicity in a motion
+  signal from tens of seconds to eight per second, each with `period`, `strength` against a
+  stated null (signals with the same broad spectrum and random phases), `presence` (the share of
+  windows in which it stands out), `frame_locked` (it falls on the encoder's lattice or a
+  harmonic) and `supported` (the recording's sound has it too, from `sound_levels`), and groups
+  levels at 3/2, 2, 3 and 4 into metrical families. It promotes none to the tempo. The fast
+  range is read by `_fold.window_spectra`, the windows `motiontempo()` reads, and the slow range
+  by `_fold.slow_candidates`, the autocorrelation `estimate_period(search='slow')` reads. On the
+  bundled examples: the dancer has no level in the beat range and one slow level, the music's
+  repetition at 21.4 s, which its motion follows below chance; the pianist has a beat at 113 per
+  minute (111 in its sound) and levels at twice and three times that, one family.
+- **The motion tempogram.** `motion_tempogram` and `motion_tempogram_view` (and
+  `MgVideo.motion_tempogram()`) draw the windowed spectrum over time on a logarithmic rate axis,
+  with the levels marked and the sound's tempogram, measured the same way, beneath it.
 - **Slow periods.** `estimate_period(search='slow')`, and with it `fold_signal`, `folded_view` and
   `MgVideo.folded()`, look for the repetition of a whole passage, from 8 s to two fifths of the
   signal, in the autocorrelation of the smoothed signal, tested against surrogates with the same

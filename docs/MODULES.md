@@ -48,6 +48,7 @@ Each page is rendered from the source docstrings by
 - [Input Test](musicalgestures/_input_test.md)
 - [Laughter](musicalgestures/_laughter.md)
 - [Logging](musicalgestures/_logging.md)
+- [Motion levels and tempogram](musicalgestures/_levels.md)
 - [MgList](musicalgestures/_mglist.md)
 - [Mocap](musicalgestures/_mocap.md)
 - [Motionanalysis](musicalgestures/_motionanalysis.md)

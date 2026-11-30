@@ -29,11 +29,19 @@ from musicalgestures._utils import MgFigure, MgProgressbar, generate_outfilename
 
 
 def _local_prominence(magnitude: np.ndarray) -> np.ndarray:
-    """Each spectral bin over the median of the bins within an octave to each side."""
-    n = len(magnitude)
+    """Each spectral bin over the median of the bins within an octave to each side.
+
+    Along the last axis, so a stack of window spectra is taken one row at a time.
+    """
+    m = np.asarray(magnitude, dtype=float)
+    rows = m.reshape(-1, m.shape[-1])
+    n = rows.shape[1]
     centres = np.unique(np.round(np.geomspace(1, max(n - 1, 2), 240)).astype(int))
-    floor = np.array([np.median(magnitude[max(1, c // 2):min(n, 2 * c + 1)]) for c in centres])
-    out: np.ndarray = magnitude / np.maximum(np.interp(np.arange(n), centres, floor), 1e-300)
+    floor = np.stack([np.median(rows[:, max(1, c // 2):min(n, 2 * c + 1)], axis=1)
+                      for c in centres], axis=1)
+    every = np.arange(n)
+    level = np.stack([np.interp(every, centres, row) for row in floor])
+    out: np.ndarray = (rows / np.maximum(level, 1e-300)).reshape(m.shape)
     return out
 
 
@@ -211,7 +219,7 @@ def quantity_of_motion(filename: str, clean: bool = True, report: bool = False):
 
 
 def mg_motiontempo(self, fmin=40 / 60, fmax=240 / 60, clean=True, window=12.0, hop=4.0, tolerance=0.08,
-                   min_share=2 / 3, dpi=300, autoshow=True, title=None, target_name=None,
+                   min_share=1 / 2, dpi=300, autoshow=True, title=None, target_name=None,
                    overwrite=True) -> "MgFigure":
     """
     Estimates the motion tempo of a video from its quantity of motion, over time.
@@ -229,6 +237,12 @@ def mg_motiontempo(self, fmin=40 / 60, fmax=240 / 60, clean=True, window=12.0, h
     through. When the windows do not agree, ``tempo_bpm`` and ``dominant_frequency`` are
     NaN, a ``RuntimeWarning`` gives the reason, and the figure says so. Fluent motion to
     sound without a pulse has no tempo, and that is a result.
+
+    **This is one level among several.** Music runs at several temporal levels at once:
+    the hands subdivide the beat, beats group into bars and bars into phrases, and a
+    passage may come round again. `motiontempo()` reports the level that is strongest in
+    most windows between ``fmin`` and ``fmax``; `motion_levels()` lists all of them, with
+    their strength, steadiness and metrical relations, and `motion_tempogram()` draws them.
 
     **Compressed video carries a keyframe rhythm in its frame differences**, and a
     converted frame rate a rhythm of repeated frames. Both are periodic, lie in the tempo
@@ -254,9 +268,13 @@ def mg_motiontempo(self, fmin=40 / 60, fmax=240 / 60, clean=True, window=12.0, h
         tolerance (float, optional): How far a window may be from the median and agree,
             as a share of the median. Defaults to 0.08.
         min_share (float, optional): Share of the windows that must agree. Defaults to
-            two thirds, which windows of noise reach in about one recording of a minute
-            in a hundred. A recording shorter than three windows gets one estimate over
-            its whole length, which must be a clear spectral peak.
+            one half: a tempo that fluctuates with its phrases often has a third of its
+            windows off the median, and a recording without a tempo stays below (the
+            bundled dancer has 31%). Windows of smooth unpulsed motion reach one half in
+            about one recording of a minute in ten and one of two minutes in forty; raise
+            it for short recordings when a false tempo costs more than a missed one. A
+            recording shorter than three windows gets one estimate over its whole length,
+            which must be a clear spectral peak.
         dpi (int, optional): Image quality of the rendered figure in DPI. Defaults to 300.
         autoshow (bool, optional): Whether to show the resulting figure automatically. Defaults to True.
         title (str, optional): Optionally add a title to the figure. Use 'filename' for the file name. Defaults to None.

@@ -27,7 +27,7 @@ Played and danced tempo moves by phrase. Over a whole recording the spectral pea
 tempo is smeared across the range it moved through and may not stand out; in a window of a
 few bars it is plain. The signal is therefore cut into windows of 12 s, 4 s apart. Each
 window gives the frequency of its largest spectral component between 40 and 240 per minute.
-A tempo is reported when two thirds of all windows agree with their median to within 8%. A
+A tempo is reported when half of all windows agree with their median to within 8%. A
 window at half or at double the median counts as agreeing, since it is the same pulse counted
 at another level, and a window whose largest component sits on the edge of the range gives no
 value. The reported tempo is the median of the agreeing windows, and their quartiles are its
@@ -35,13 +35,25 @@ spread.
 
 When the windows do not agree, `tempo_bpm` is NaN, a `RuntimeWarning` gives the reason, and
 the figure shows the scatter. Motion without a pulse has no tempo, and that is a result.
-Windows of noise meet the rule in about one recording of a minute in a hundred, and less
-often in a longer one. A recording shorter than three windows gets one estimate over its
+Half, because a tempo that fluctuates with its phrases often has a third of its windows off
+the median, and a recording without a tempo stays below. Windows of smooth unpulsed motion
+meet the rule in about one recording of a minute in ten and one of two minutes in forty, and
+in none of 400 recordings of five minutes; raise `min_share` for short recordings when a false
+tempo costs more than a missed one. A recording shorter than three windows gets one estimate over its
 whole length, which must be a clear spectral peak.
 
 For the [two example videos](../examples.md#the-two-example-videos): the dancer has no
 tempo (31% of its 13 windows agree), and the pianist has 109 per minute with quartiles 105 to
 112 (68% of its 22 windows agree), beside 112 per minute for its sound.
+
+## One level among several
+
+Music runs at several temporal levels at once: the hands subdivide the beat, beats group into
+bars and bars into phrases, and a passage may come round again. `motiontempo()` reports one of
+them, the level that is strongest in most windows of the beat range. The pianist's motion also
+has levels at twice and three times its beat, and the dancer's music repeats every 21 s.
+[`motion_levels()`](_levels.md) lists all of them, with their strength against chance, their
+steadiness and their metrical relations, and `motion_tempogram()` draws them.
 
 The same estimate serves `tempo_similarity()`. The same cleaned signal serves `folded()`,
 `beat_statistics(source='motion')`, `phase_synchrony()` and `dynamics_coupling()`. Cleaning
