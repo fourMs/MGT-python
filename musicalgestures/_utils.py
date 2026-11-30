@@ -1609,6 +1609,20 @@ def _container_framecount(filename: str) -> int | None:
     return int(out) if out.isdigit() and int(out) > 0 else None
 
 
+def _framecount_from_output(out: str) -> int | None:
+    """The frame count in ffprobe's output: the last line that is a whole number.
+
+    ffprobe's messages share the pipe with its answer, and it comments on streams it was
+    not asked about: on a WebM with Opus audio some builds print "Error parsing Opus
+    packet header." before the video stream's count. The count is still there and still
+    right, so it is read from its own line; None when no line is a number.
+    """
+    for line in reversed(out.splitlines()):
+        if line.strip().isdigit():
+            return int(line.strip())
+    return None
+
+
 def get_framecount(filename: str, fast: bool = True) -> int:
     """
     Returns the number of frames in a video using FFprobe.
@@ -1670,7 +1684,7 @@ def get_framecount(filename: str, fast: bool = True) -> int:
     elif out:
         if out.splitlines()[-1].find("No such file or directory") != -1:
             raise FileNotFoundError(out.splitlines()[-1])
-        elif out.startswith("N/A"):
+        elif _framecount_from_output(out) is None:
             if fast:
                 return get_framecount(filename, fast=False)
             elif _container_framecount(filename):
@@ -1679,7 +1693,7 @@ def get_framecount(filename: str, fast: bool = True) -> int:
                 raise FFprobeError(
                     "Could not count frames. (Is this a video file?) If you are working with audio file use MgAudio instead.")
         else:
-            return int(out)
+            return _framecount_from_output(out)  # type: ignore[return-value]
 
     else:
         if fast:

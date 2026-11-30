@@ -13,6 +13,10 @@ The unreleased features below were developed for and are exercised end to end by
 [avsegmenter](https://github.com/fourMs/avsegmenter), which segments concert and lecture recordings.
 
 ### Fixed
+- **`get_framecount` failed when ffprobe printed a message before the count**: on Ubuntu's ffprobe a
+  WebM with Opus audio gives "Error parsing Opus packet header." on the same pipe as the video
+  stream's count, and the whole output went to `int()`. The count is now read from its own line.
+  This was the ten failing tests of the Ubuntu CI jobs.
 - **MediaPipe segmentation aborted the process on frame widths that are not a multiple of four**,
   the bundled 518-pixel-wide `dancer.avi` among them, as soon as it found a person:
   `_spacetime._make_segmenter` now pads the frame to the next multiple and cuts the mask back.

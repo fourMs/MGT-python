@@ -1033,3 +1033,18 @@ class Test_unwrap_str:
 class Test_in_colab:
     def test_in_colab(self):
         assert in_colab() == False
+
+
+class Test_framecount_output:
+    """ffprobe's count arrives on the same pipe as its complaints about other streams."""
+
+    def test_a_decoder_message_before_the_count_is_not_the_count(self):
+        from musicalgestures._utils import _framecount_from_output
+        noisy = "[opus @ 0x59fec8cefb80] Error parsing Opus packet header.\n29\n"
+        assert _framecount_from_output(noisy) == 29
+        assert _framecount_from_output("1571\n") == 1571
+
+    def test_no_number_is_no_count(self):
+        from musicalgestures._utils import _framecount_from_output
+        assert _framecount_from_output("N/A\n") is None
+        assert _framecount_from_output("[opus @ 0x1] Error parsing Opus packet header.\n") is None
