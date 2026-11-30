@@ -51,7 +51,7 @@ choosing:
 ```python
 mv.time_composite()                        # spatial: where, coloured by when (MgFigure)
 mv.activity_raster()                       # temporal: body regions over time (MgFigure)
-mv.folded(period=2.18)                     # temporal: one period per row (MgFigure)
+mv.folded(period=21.3)                     # temporal: one period per row (MgFigure)
 mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column over time (MgFigure)
 ```
 
@@ -65,10 +65,10 @@ mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column 
 
 `activity_raster()` draws one row per body region from pose landmarks, or one row per person when you pass a `MaskTrack` as `track`. Rows are scaled each to its own range by default, since hands move faster than a torso; `scale='shared'` compares amounts. A missing measurement is grey and not zero. See [`_raster`](../musicalgestures/_raster.md).
 
-![Folded view of pianist.avi](../images/examples/pianist_folded.png)
-*`folded(period=2.18)`: the pianist's quantity of motion with one bar per row.*
+![Folded view of dance.avi](../images/examples/dancer_folded.png)
+*`folded(period=21.3)`: the dancer's quantity of motion, one time through the music per row.*
 
-`folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated; when the signal has no clear period, an error says so and no period is guessed. See [`_fold`](../musicalgestures/_fold.md).
+`folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated: `search='tempo'` (the default) looks for a steady pulse, `search='slow'` for a passage that comes round again after tens of seconds. When the signal has no clear period, an error says so and no period is guessed. The dancer above is a recording with no tempo and one slow repetition, the same music three times; the pianist is one with a fluctuating tempo and no repetition, for which `motiontempo()` is the picture to use. The [examples page](../examples.md#the-two-example-videos) describes both videos. See [`_fold`](../musicalgestures/_fold.md).
 
 ![Slit-scan of dance.avi](../images/examples/dancer_slitscan.png)
 *`slitscan(axis='x', position='motion')`: one pixel column of every frame, side by side.*
@@ -174,16 +174,19 @@ mv.motionhistory().show()            # Motion History Image (MgImage); no silhou
 
 ## Motion tempo
 
-`motiontempo()` estimates the dominant motion tempo from the quantity-of-motion signal via an FFT, in Hz and BPM (returns `MgFigure`). Restrict the search band with `fmin`/`fmax` (Hz).
+`motiontempo()` estimates the motion tempo from the quantity-of-motion signal, in windows, and reports it in Hz and BPM with its spread and its course over time (returns `MgFigure`). Restrict the search band with `fmin`/`fmax` (Hz).
 
 ```python
 mt = mv.motiontempo()
-print(mt.data['tempo_bpm'], mt.data['dominant_frequency'])   # NaN when there is no clear tempo
-print(mt.data['frame_locked'])                               # the encoder's rhythm that was removed
+print(mt.data['tempo_bpm'], mt.data['tempo_quartiles'])     # NaN when there is no tempo
+print(mt.data['tempo_times'], mt.data['tempo_curve'])       # the tempo per window
+print(mt.data['frame_locked'])                              # the encoder's rhythm that was removed
 mt.show()
 ```
 
-Compressed video carries a keyframe rhythm in its frame differences: the difference jumps at every keyframe, often every 12 frames, which at 25 frames a second is 125 per minute, inside the tempo band and usually stronger than the motion. A converted frame rate adds a rhythm of repeated frames. `motiontempo()` removes what repeats on an exact frame lattice before it estimates (`clean=True`), and reports a tempo only when the dominant frequency stands at least `min_prominence` (6) times above its surroundings. Otherwise `tempo_bpm` is NaN and a warning gives the reason. Set `clean=False` to analyse the frame differences as they are. The [`_motiontempo`](../musicalgestures/_motiontempo.md) page describes the method and its limits.
+The tempo is estimated in windows of 12 s because played and danced tempo moves by phrase, and one spectrum over a whole recording smears a moving tempo. A tempo is reported when two thirds of the windows agree with their median to within 8%; it is their median, and `tempo_quartiles` is the spread. When the windows do not agree, `tempo_bpm` is NaN and a warning gives the reason: motion without a pulse has no tempo. Of the [two example videos](../examples.md#the-two-example-videos), the pianist comes out at 109 per minute, beside 112 for its sound, and the dancer with no tempo.
+
+Compressed video carries a keyframe rhythm in its frame differences: the difference jumps at every keyframe, often every 12 frames, which at 25 frames a second is 125 per minute, inside the tempo band and usually stronger than the motion. A converted frame rate adds a rhythm of repeated frames. `motiontempo()` removes what repeats on an exact frame lattice before it estimates (`clean=True`); set `clean=False` to analyse the frame differences as they are. Cleaning is an analysis step: the quantity of motion that `motion()` writes to its data file stays as measured. The [`_motiontempo`](../musicalgestures/_motiontempo.md) page describes the method and its limits.
 
 ## Motion descriptors
 

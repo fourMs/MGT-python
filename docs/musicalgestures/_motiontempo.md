@@ -1,17 +1,52 @@
 # Motiontempo
 
 `motiontempo()` estimates the tempo of the motion in a video from its quantity of motion, the
-mean absolute difference between consecutive frames.
+mean absolute difference between consecutive frames, and follows it over time.
 
 ```python
 import musicalgestures as mg
 
 video = mg.MgVideo("session.mp4")
 tempo = video.motiontempo()
-tempo.data["tempo_bpm"]        # NaN when the motion has no clear tempo
-tempo.data["frame_locked"]     # what was removed as the encoder's rhythm
-tempo.data["reason"]           # why there is no tempo, or None
+tempo.data["tempo_bpm"]          # the median over the windows; NaN when there is no tempo
+tempo.data["tempo_quartiles"]    # its spread
+tempo.data["tempo_curve"]        # the tempo per window, at tempo.data["tempo_times"]
+tempo.data["tempo_share"]        # the share of windows that agree
+tempo.data["reason"]             # why there is no tempo, or None
+tempo.data["frame_locked"]       # what was removed as the encoder's rhythm
 ```
+
+![motiontempo of the bundled pianist example](../images/examples/motiontempo.png)
+
+*The bundled `pianist.avi`: the tempo holds near 110 per minute and moves a little with the
+phrases.*
+
+## Tempo in windows
+
+Played and danced tempo moves by phrase. Over a whole recording the spectral peak of such a
+tempo is smeared across the range it moved through and may not stand out; in a window of a
+few bars it is plain. The signal is therefore cut into windows of 12 s, 4 s apart. Each
+window gives the frequency of its largest spectral component between 40 and 240 per minute.
+A tempo is reported when two thirds of all windows agree with their median to within 8%. A
+window at half or at double the median counts as agreeing, since it is the same pulse counted
+at another level, and a window whose largest component sits on the edge of the range gives no
+value. The reported tempo is the median of the agreeing windows, and their quartiles are its
+spread.
+
+When the windows do not agree, `tempo_bpm` is NaN, a `RuntimeWarning` gives the reason, and
+the figure shows the scatter. Motion without a pulse has no tempo, and that is a result.
+Windows of noise meet the rule in about one recording of a minute in a hundred, and less
+often in a longer one. A recording shorter than three windows gets one estimate over its
+whole length, which must be a clear spectral peak.
+
+For the [two example videos](../examples.md#the-two-example-videos): the dancer has no
+tempo (31% of its 13 windows agree), and the pianist has 109 per minute with quartiles 105 to
+112 (68% of its 22 windows agree), beside 112 per minute for its sound.
+
+The same estimate serves `tempo_similarity()`. The same cleaned signal serves `folded()`,
+`beat_statistics(source='motion')`, `phase_synchrony()` and `dynamics_coupling()`. Cleaning
+is an analysis step: the quantity of motion that `motion()` writes to its data file is left
+as measured.
 
 ## The encoder's rhythm
 
@@ -22,7 +57,7 @@ frame is nearly zero. Both are periodic, both lie where human tempo is looked fo
 are usually stronger than the motion. In the raw signal of the bundled `dancer.avi` the
 strongest component is at 125 per minute, which is its keyframe every 12 frames at 25 frames
 a second; in that of `pianist.avi` it is at 300 per minute, a near-repeated frame every
-sixth.
+sixth. Both files carry a second, weaker lattice as well, of 25 and of 33 frames.
 
 `remove_frame_locked` takes this out, and `quantity_of_motion` applies it by default
 (`clean=True`). It looks for a comb in the spectrum: a line at the frame rate divided by a
@@ -36,19 +71,5 @@ A signal without such a comb is returned unchanged.
 Two limits. An artefact that is periodic but irregular within its cycle, such as a pulldown
 cadence, is not a full comb and stays in the signal. A keyframe interval that fits fewer than
 eight times into the recording is not looked for.
-
-## When there is no tempo
-
-The tempo is the dominant frequency of the cleaned signal between `fmin` and `fmax`, and it
-is reported only when it is a peak: at least `min_prominence` (6) times the level within an
-octave to each side, and not on the edge of the band. Otherwise `tempo_bpm` is NaN, a
-`RuntimeWarning` gives the reason, and the figure says "no clear tempo". Both bundled examples
-come out without a tempo at the default: the dancer has no component above 3.1 times its
-surroundings, and the pianist has one at 109 per minute that reaches 5.1 times, close to the
-110 per minute of the audio. `min_prominence=5` accepts it.
-
-The same signal and the same estimate serve `folded()`, and the same signal serves
-`beat_statistics(source='motion')`, `tempo_similarity()`, `phase_synchrony()` and
-`dynamics_coupling()`.
 
 ::: musicalgestures._motiontempo

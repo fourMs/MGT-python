@@ -2,6 +2,28 @@
 
 This page provides working examples for common MGT-python tasks.
 
+## The two example videos
+
+Two recordings ship with the package and are used throughout the documentation. They stand
+for the material the toolbox is made for, and they differ in the ways that matter for a
+temporal analysis, so it helps to know what each one is before reading a result from it.
+
+**`mg.examples.dance` (`dancer.avi`, 63 s).** A dancer moves fluently to sound that has no
+pulse. The motion has no tempo. The only repetition is that the same music comes three
+times, so there is one slow period near a third of the length, about 21 s. A tempo analysis
+of this video should return no tempo, and a function that returns one is reporting
+something else, such as the keyframe interval of the file.
+
+**`mg.examples.pianist` (`pianist.avi`, 98 s).** A pianist plays a fast piece in 3/4, in
+phrases. There is a clear tempo, and it fluctuates slightly from phrase to phrase, as played
+music does. The motion keeps the tempo of the sound, about 110 per minute, and nothing in
+the recording comes round a second time.
+
+The two are reference cases in the test suite (`tests/test_reference_examples.py`): the
+dancer must come out with no tempo and a slow repetition near a third of its length, the
+pianist with a motion tempo that matches the tempo of its own sound and a spread that is
+neither zero nor wide.
+
 ## Basic Examples
 
 ### Example 1: Simple Motion Analysis
@@ -275,12 +297,12 @@ print(seg.data['stats'])          # mean angle, R, circular std, ROM, angular sp
 ```python
 import musicalgestures as mg
 
-mv = mg.MgVideo(mg.examples.dance)   # needs an audio track
+mv = mg.MgVideo(mg.examples.pianist)   # needs an audio track, and a tempo to compare
 
 # Compare audio tempo vs. motion tempo
 ts = mv.tempo_similarity()
 ts.show()
-print(ts.data['audio_tempo_bpm'], ts.data['motion_tempo_bpm'])
+print(ts.data['audio_tempo_bpm'], ts.data['motion_tempo_bpm'])   # NaN for motion without a tempo
 
 # The rest of the audio–motion suite
 mv.phase_synchrony().show()       # phase-locking value (PLV)
@@ -499,7 +521,7 @@ A visual tour of the outputs produced by the methods above. Each image was rende
 
 ![Motion tempo](images/examples/motiontempo.png)
 
-*Periodicity of the motion signal over time.*
+*`motiontempo()` on the pianist: quantity of motion, its spectrum, and the tempo window by window.*
 
 ### Space-time
 

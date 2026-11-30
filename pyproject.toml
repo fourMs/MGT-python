@@ -118,6 +118,9 @@ ignore = ["E401","E711","E712","E721","E722","F401","F405","F811","F821","F841"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--tb=short"
+markers = [
+    "slow: decodes a whole bundled example video (deselect with -m \"not slow\")",
+]
 
 [tool.mypy]
 python_version = "3.10"

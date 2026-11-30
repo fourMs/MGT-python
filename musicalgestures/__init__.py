@@ -117,7 +117,8 @@ from musicalgestures._multishot import (
     body_mask,
 )
 from musicalgestures._raster import activity_raster, region_activity, mask_activity
-from musicalgestures._fold import estimate_period, fold_signal, folded_view
+from musicalgestures._fold import estimate_period, tempo_over_time, fold_signal, folded_view
+from musicalgestures._motiontempo import quantity_of_motion, remove_frame_locked
 from musicalgestures._videograms import slitscan
 from musicalgestures._spacetime import (
     motion_time_map,

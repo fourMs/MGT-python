@@ -11,8 +11,13 @@ second, and on `pianist.avi` it is at 300 per minute, a near-repeated frame ever
 
 `remove_frame_locked` takes these out, and `quantity_of_motion` applies it by default, so
 every reader of the signal (`motiontempo`, `folded`, `beat_statistics`, `tempo_similarity`,
-`phase_synchrony`, `dynamics_coupling`) reads the same cleaned signal. The tempo itself
-comes from `_fold.estimate_period`, which `folded` uses too, so the two cannot disagree.
+`phase_synchrony`, `dynamics_coupling`) reads the same cleaned signal.
+
+**The tempo is estimated in windows** (`_fold.tempo_over_time`), because played and danced
+tempo moves by phrase, and one spectrum over a whole recording smears a moving tempo until
+it no longer stands out. `motiontempo` and `tempo_similarity` both use it. The cleaning is
+an analysis step: the quantity of motion that `motion()` writes to its data file stays as
+measured.
 """
 import os
 import warnings
@@ -39,32 +44,48 @@ def _frame_lattice(signal: np.ndarray, min_prominence: float, share: float, flat
     magnitude = np.abs(np.fft.rfft(signal - signal.mean()))
     if not magnitude.any():
         return None
-    strong = _local_prominence(magnitude) >= min_prominence
-    strong[1:-1] = strong[1:-1] | strong[:-2] | strong[2:]      # a line may fall between bins
+    prominence = _local_prominence(magnitude)
+    prominence[1:-1] = np.maximum(prominence[1:-1], np.maximum(prominence[:-2], prominence[2:]))
     #: The LONGEST period with a comb is the one to judge. A motion that repeats every
     #: ten frames also has lines at every five, and judged alone those few lines pass
     #: for a comb; judged as part of the ten-frame comb they are seen to fade.
-    longest = None
+    #:
+    #: A comb of many lines is recognised by its number: most of them stand out a
+    #: little, the first often least, since it lies where motion itself is strongest. A
+    #: comb of two or three lines has only their height to go by, so each must stand
+    #: out fully.
+    combs = []
     for g in range(2, n // min_cycles + 1):
         lines = np.round(np.arange(1, g // 2 + 1) * n / g).astype(int)
         lines = lines[(lines > 2) & (lines < len(magnitude) - 1)]
-        if len(lines) and strong[lines[0]] and strong[lines].mean() >= share:
-            longest = (g, lines)
-    if longest is None:
-        return None
-    g, lines = longest
+        if len(lines) == 0:
+            continue
+        height = prominence[lines]
+        if len(lines) >= 4:
+            comb = ((height >= min_prominence / 2).mean() >= share
+                    and np.median(height) >= min_prominence * 2 / 3)
+        else:
+            comb = bool((height >= min_prominence).all())
+        if comb:
+            combs.append((g, lines))
     #: A single frame has a flat spectrum, so its comb reaches the top of the spectrum at
     #: about full strength. A limb takes several frames to move, and the harmonics of
-    #: real motion fade long before that.
-    height = np.maximum(magnitude[lines], np.maximum(magnitude[lines - 1], magnitude[lines + 1]))
-    if np.median(height[len(height) // 2:]) < flatness * height.max():
-        return None
-    return g
+    #: real motion fade long before that. A comb that fades is motion, and so are the
+    #: shorter combs made of some of its lines.
+    faded: list = []
+    for g, lines in reversed(combs):
+        if any(longer % g == 0 for longer in faded):
+            continue
+        height = np.maximum(magnitude[lines], np.maximum(magnitude[lines - 1], magnitude[lines + 1]))
+        if np.median(height[len(height) // 2:]) >= flatness * height.max():
+            return g
+        faded.append(g)
+    return None
 
 
 def remove_frame_locked(signal, min_prominence: float = 6.0, share: float = 0.75,
                         flatness: float = 0.25, rel: float = 0.25, min_cycles: int = 8,
-                        rounds: int = 3):
+                        rounds: int = 4):
     """Take out of a per-frame motion signal what repeats on an exact frame lattice.
 
     A keyframe every g frames, or a repeated frame every g frames, changes the frame
@@ -83,16 +104,18 @@ def remove_frame_locked(signal, min_prominence: float = 6.0, share: float = 0.75
 
     Args:
         signal: One value per frame, such as a quantity of motion.
-        min_prominence (float): A line counts when it is this many times the level within
-            an octave to each side. Defaults to 6.
-        share (float): Share of the comb's lines that must count, the first among them.
-            Defaults to 0.75.
+        min_prominence (float): How far a line must stand above the level within an
+            octave to each side. Defaults to 6. A comb of fewer than four lines needs
+            every line at this height; a longer comb needs `share` of its lines at half
+            of it and their median at two thirds.
+        share (float): Share of a long comb's lines that must stand out. Defaults to
+            0.75.
         flatness (float): The upper half of the comb must reach this share of its
             strongest line. Defaults to 0.25.
         rel (float): A frame of the cycle is replaced when its median departs from that
             of the cycle by more than this share. Defaults to 0.25.
         min_cycles (int): The period must fit this often into the signal. Defaults to 8.
-        rounds (int): A signal can carry more than one lattice. Defaults to 3.
+        rounds (int): A signal can carry more than one lattice. Defaults to 4.
 
     Returns:
         tuple: `(cleaned, removed)`. `removed` is a list, empty when nothing was found,
@@ -187,15 +210,25 @@ def quantity_of_motion(filename: str, clean: bool = True, report: bool = False):
     return signal, float(fps)
 
 
-def mg_motiontempo(self, fmin=0.2, fmax=8.0, clean=True, min_prominence=6.0, dpi=300, autoshow=True,
-                   title=None, target_name=None, overwrite=True) -> "MgFigure":
+def mg_motiontempo(self, fmin=40 / 60, fmax=240 / 60, clean=True, window=12.0, hop=4.0, tolerance=0.08,
+                   min_share=2 / 3, dpi=300, autoshow=True, title=None, target_name=None,
+                   overwrite=True) -> "MgFigure":
     """
-    Estimates the dominant motion tempo of a video from its quantity of motion.
+    Estimates the motion tempo of a video from its quantity of motion, over time.
 
     A quantity-of-motion (QoM) signal is computed as the mean absolute difference
-    between consecutive frames. Its dominant periodicity within ``[fmin, fmax]`` is
-    found with an FFT and reported both in Hz and in beats per minute (BPM), giving a
-    simple estimate of the overall motion tempo (e.g. step rate of a dancer).
+    between consecutive frames. Its tempo is estimated in overlapping windows
+    (`tempo_over_time`): each window gives the frequency of its largest spectral
+    component within ``[fmin, fmax]``, and **a tempo is reported when ``min_share`` of the
+    windows agree** with their median to within ``tolerance``, a window at half or double
+    the median counting as agreeing. The reported tempo is the median of the agreeing
+    windows, with their quartiles as its spread and the per-window values as its course.
+
+    In windows, because tempo moves: a musician shapes phrases and a dancer follows, and
+    one spectrum over the whole recording smears such a tempo across the range it moved
+    through. When the windows do not agree, ``tempo_bpm`` and ``dominant_frequency`` are
+    NaN, a ``RuntimeWarning`` gives the reason, and the figure says so. Fluent motion to
+    sound without a pulse has no tempo, and that is a result.
 
     **Compressed video carries a keyframe rhythm in its frame differences**, and a
     converted frame rate a rhythm of repeated frames. Both are periodic, lie in the tempo
@@ -204,23 +237,26 @@ def mg_motiontempo(self, fmin=0.2, fmax=8.0, clean=True, min_prominence=6.0, dpi
     With ``clean=True`` that rhythm is removed first (`remove_frame_locked`), and
     ``data['frame_locked']`` lists what was removed.
 
-    **A tempo is reported only when it is a peak.** The dominant frequency must stand
-    ``min_prominence`` times above the level within an octave to each side and must not sit
-    on the edge of the band (`estimate_period`, which `folded()` uses too). When it does
-    not, ``tempo_bpm`` and ``dominant_frequency`` are NaN, a ``RuntimeWarning`` gives the
-    reason, and the figure says so. A largest spectral bin always exists, so without this
-    test every video would have a tempo.
-
     Args:
-        fmin (float, optional): Lowest motion frequency to consider (Hz). Defaults to 0.2.
-        fmax (float, optional): Highest motion frequency to consider (Hz). Defaults to 8.0.
+        fmin (float, optional): Lowest motion frequency to consider (Hz). Defaults to
+            40 per minute (0.667 Hz).
+        fmax (float, optional): Highest motion frequency to consider (Hz). Defaults to
+            240 per minute (4 Hz). Together the range of musical pulse and of walking,
+            swaying, bowing and beating.
         clean (bool, optional): Remove the encoder's frame-locked rhythm from the signal
             before estimating. Defaults to True: the artefact is not motion, and leaving
             it in returns a plausible tempo that belongs to the file and not to the
             performer. Set it to False to analyse the frame differences as they are.
-        min_prominence (float, optional): How far the dominant frequency must stand above
-            its surroundings to count as a tempo. Defaults to 6.0; the largest bin of
-            noise reaches about 3. Lower it to accept a weak tempo and say that you did.
+        window (float, optional): Window length in seconds. Defaults to 12: eight beats at
+            the slowest tempo looked for, and at most a few bars, over which a tempo is
+            close to constant.
+        hop (float, optional): Seconds between window starts. Defaults to 4.
+        tolerance (float, optional): How far a window may be from the median and agree,
+            as a share of the median. Defaults to 0.08.
+        min_share (float, optional): Share of the windows that must agree. Defaults to
+            two thirds, which windows of noise reach in about one recording of a minute
+            in a hundred. A recording shorter than three windows gets one estimate over
+            its whole length, which must be a clear spectral peak.
         dpi (int, optional): Image quality of the rendered figure in DPI. Defaults to 300.
         autoshow (bool, optional): Whether to show the resulting figure automatically. Defaults to True.
         title (str, optional): Optionally add a title to the figure. Use 'filename' for the file name. Defaults to None.
@@ -231,11 +267,15 @@ def mg_motiontempo(self, fmin=0.2, fmax=8.0, clean=True, min_prominence=6.0, dpi
 
     Returns:
         MgFigure: An MgFigure object. Numeric results are available in ``.data``:
-            'tempo_bpm', 'dominant_frequency', 'qom', 'times', 'freqs', 'spectrum', 'fps',
-            'frame_locked' (what `clean` removed) and 'reason' (why there is no tempo, or
-            None). 'tempo_bpm' and 'dominant_frequency' are NaN when no tempo is found.
+            'tempo_bpm' (the median over the agreeing windows; NaN when there is no
+            tempo) and 'dominant_frequency' (the same in Hz), as before; and
+            'tempo_curve' (BPM per window, NaN where a window gave none), 'tempo_times'
+            (window centres, s), 'tempo_quartiles' (25th and 75th percentile, BPM),
+            'tempo_share' (share of windows that agree), 'reason' (why there is no
+            tempo, or None), 'frame_locked' (what `clean` removed), 'qom', 'times',
+            'freqs', 'spectrum' (of the whole signal, for the figure) and 'fps'.
     """
-    from musicalgestures._fold import estimate_period
+    from musicalgestures._fold import tempo_over_time
 
     target_name = resolve_filename(self.of, '_motiontempo.png', target_name, overwrite)
 
@@ -245,21 +285,19 @@ def mg_motiontempo(self, fmin=0.2, fmax=8.0, clean=True, min_prominence=6.0, dpi
     times = np.arange(len(qom)) / fps
 
     # Dominant motion frequency and its spectrum within [fmin, fmax]
-    reason = None
-    try:
-        dom_freq = 1.0 / estimate_period(qom, fps, min_period=1.0 / fmax, max_period=1.0 / fmin,
-                                         min_prominence=min_prominence)
-    except ValueError as error:
-        dom_freq = float('nan')
-        reason = str(error)
+    tempo = tempo_over_time(qom, fps, window=window, hop=hop, min_bpm=fmin * 60.0,
+                            max_bpm=fmax * 60.0, tolerance=tolerance, min_share=min_share)
+    reason = tempo["reason"]
+    tempo_bpm = float(tempo["tempo_bpm"])
+    dom_freq = tempo_bpm / 60.0
+    if reason is not None:
         warnings.warn(f"no clear motion tempo in {os.path.basename(self.filename)}: {reason}",
                       RuntimeWarning, stacklevel=2)
-    tempo_bpm = dom_freq * 60.0
 
     freqs = np.fft.rfftfreq(len(qom), d=1.0 / fps)
     spectrum = np.abs(np.fft.rfft(qom - qom.mean()))
 
-    fig, ax = plt.subplots(nrows=2, figsize=(12, 6), dpi=dpi)
+    fig, ax = plt.subplots(nrows=3, figsize=(12, 8.5), dpi=dpi)
     fig.patch.set_facecolor('white')
     fig.patch.set_alpha(1)
 
@@ -283,12 +321,28 @@ def mg_motiontempo(self, fmin=0.2, fmax=8.0, clean=True, min_prominence=6.0, dpi
     # Dominant frequency line + number
     if dom_freq > 0:
         ax[1].axvline(dom_freq, color='r', ls='--', lw=1.2,
-                      label=f'dominant frequency = {dom_freq:.2f} Hz ({tempo_bpm:.1f} BPM)')
+                      label=f'median tempo = {dom_freq:.2f} Hz ({tempo_bpm:.1f} BPM)')
         ax[1].legend(loc='upper right')
     else:
         ax[1].text(0.99, 0.95, 'no clear tempo', transform=ax[1].transAxes, ha='right', va='top')
-    ax[1].set(title='Motion spectrum', xlabel='Frequency (Hz)', ylabel='Magnitude')
+    ax[1].set(title='Motion spectrum of the whole recording', xlabel='Frequency (Hz)', ylabel='Magnitude')
     ax[1].set_xlim(fmin, fmax)
+
+    # Tempo per window: the course of the tempo, or the scatter that says there is none
+    ax[2].plot(tempo["times"], tempo["curve"], 'o', color='#2ca02c', ms=4)
+    if dom_freq > 0:
+        low, high = tempo["quartiles"]
+        ax[2].axhspan(low, high, color='r', alpha=0.15)
+        ax[2].axhline(tempo_bpm, color='r', ls='--', lw=1.2,
+                      label=f'median {tempo_bpm:.1f} BPM, quartiles {low:.1f} to {high:.1f}, '
+                            f'{tempo["share"] * 100:.0f}% of windows agree')
+        ax[2].legend(loc='upper right')
+    else:
+        ax[2].text(0.99, 0.95, f'no clear tempo: {tempo["share"] * 100:.0f}% of windows agree',
+                   transform=ax[2].transAxes, ha='right', va='top')
+    ax[2].set(title=f'Tempo in windows of {window:g} s', xlabel='Time (s)', ylabel='BPM')
+    ax[2].set_xlim(0, times[-1] if len(times) else 1)
+    ax[2].set_ylim(fmin * 60.0, fmax * 60.0)
 
     plt.tight_layout(rect=[0, 0, 1, 0.96])
     plt.savefig(target_name, format='png', transparent=False)
@@ -298,6 +352,10 @@ def mg_motiontempo(self, fmin=0.2, fmax=8.0, clean=True, min_prominence=6.0, dpi
         'tempo_bpm': tempo_bpm,
         'frame_locked': frame_locked,
         'reason': reason,
+        'tempo_curve': tempo["curve"],
+        'tempo_times': tempo["times"],
+        'tempo_quartiles': tempo["quartiles"],
+        'tempo_share': tempo["share"],
         'dominant_frequency': dom_freq,
         'mean_qom': mean_qom,
         'qom': qom,

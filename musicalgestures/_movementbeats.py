@@ -229,7 +229,12 @@ def mg_tempo_similarity(self, dpi: int = 300, autoshow: bool = True, title: str 
     if len(qom) < 4:
         print('Not enough frames to estimate motion tempo.')
         return None
-    motion_tempo = float(np.atleast_1d(librosa.feature.tempo(onset_envelope=qom, sr=fps, hop_length=1))[0])
+    #: The motion tempo comes from the estimator `motiontempo()` uses, in windows and on
+    #: the cleaned signal. A general tempo tracker returns a tempo for any signal,
+    #: drawn towards 120 per minute, also for motion that has none.
+    from musicalgestures._fold import tempo_over_time
+    motion = tempo_over_time(qom, fps)
+    motion_tempo = float(motion["tempo_bpm"])
     m_t = np.arange(len(qom)) / max(fps, 1e-9)
 
     # --- Resample both onto a common time grid and cross-correlate ---
@@ -250,9 +255,13 @@ def mg_tempo_similarity(self, dpi: int = 300, autoshow: bool = True, title: str 
     peak_corr = float(xcorr[peak_i])
     zero_corr = float(xcorr[len(t) - 1])  # correlation at zero lag
 
-    ratio = motion_tempo / audio_tempo if audio_tempo > 0 else 0.0
+    has_tempo = bool(np.isfinite(motion_tempo))
+    ratio = motion_tempo / audio_tempo if (audio_tempo > 0 and has_tempo) else float('nan')
     harm, harm_label = _nearest_harmonic_ratio(ratio) if ratio > 0 else (0.0, 'n/a')
-    tempo_agreement = float(max(0.0, 1.0 - abs(np.log2(ratio / harm)))) if (ratio > 0 and harm > 0) else 0.0
+    #: Without a motion tempo there is nothing to agree: NaN, not zero, which would read
+    #: as a measured disagreement.
+    tempo_agreement = (float(max(0.0, 1.0 - abs(np.log2(ratio / harm)))) if (ratio > 0 and harm > 0)
+                       else (0.0 if has_tempo else float('nan')))
 
     # --- Figure ---
     fig, axes = plt.subplots(2, 1, figsize=(12, 7), dpi=dpi)
@@ -262,7 +271,8 @@ def mg_tempo_similarity(self, dpi: int = 300, autoshow: bool = True, title: str 
     fig.suptitle(title or 'Audio–motion tempo similarity', fontsize=14)
 
     axes[0].plot(t, a, color='#1f77b4', lw=0.9, label=f'Audio onset (tempo {audio_tempo:.1f} BPM)')
-    axes[0].plot(t, m, color='#d62728', lw=0.9, alpha=0.8, label=f'Quantity of motion (tempo {motion_tempo:.1f} BPM)')
+    axes[0].plot(t, m, color='#d62728', lw=0.9, alpha=0.8, label=(f'Quantity of motion (tempo {motion_tempo:.1f} BPM)' if has_tempo
+                        else 'Quantity of motion (no clear tempo)'))
     axes[0].set_xlabel('Time (s)')
     axes[0].set_ylabel('Normalised envelope')
     axes[0].legend(loc='upper right', fontsize=8)
@@ -286,6 +296,7 @@ def mg_tempo_similarity(self, dpi: int = 300, autoshow: bool = True, title: str 
     d = {
         'audio_tempo_bpm': round(audio_tempo, 2),
         'motion_tempo_bpm': round(motion_tempo, 2),
+        'motion_tempo_share': round(float(motion["share"]), 3),
         'tempo_ratio': round(ratio, 3),
         'nearest_harmonic': harm_label,
         'tempo_agreement': round(tempo_agreement, 3),

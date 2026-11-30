@@ -183,7 +183,7 @@ mv.pose_segments().show()         # reuses cached pose keypoints if available
 `tempo_similarity()` compares the audio tempo with the motion tempo and cross-correlates the two envelopes:
 
 ```python
-mv = mg.MgVideo(examples.dance)
+mv = mg.MgVideo(examples.pianist)
 ts = mv.tempo_similarity()
 ts.show()
 print(ts.data['audio_tempo_bpm'], ts.data['motion_tempo_bpm'])

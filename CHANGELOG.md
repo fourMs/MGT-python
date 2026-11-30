@@ -14,17 +14,23 @@ The unreleased features below were developed for and are exercised end to end by
 
 ### Fixed
 - **`motiontempo()` reported the encoder's rhythm as the motion tempo. Its returned values
-  change.** Frame differences of compressed video jump at every keyframe and drop at every
-  repeated frame, on an exact frame lattice, and that was the dominant frequency: 125 BPM on the
-  bundled `dancer.avi` (a keyframe every 12 frames at 25 fps), 300 BPM on `pianist.avi` (a
-  near-repeated frame every sixth). `_motiontempo.remove_frame_locked` now takes such a lattice
-  out of the signal (`clean=True`, the default in `quantity_of_motion`), and the tempo comes from
-  `estimate_period`, so `tempo_bpm` and `dominant_frequency` are NaN, with a `RuntimeWarning`
-  and a `reason`, when the dominant frequency is not a peak. Both bundled examples now return
-  NaN at the default `min_prominence=6`; the pianist returns 109 BPM at `min_prominence=5`.
-  `data` gains `frame_locked` and `reason`. `beat_statistics(source='motion')`,
-  `tempo_similarity()`, `phase_synchrony()` and `dynamics_coupling()` read the same cleaned
-  signal, so their numbers change as well; `folded()` takes `clean` in place of `despike`.
+  change, and so do its defaults.** Frame differences of compressed video jump at every keyframe
+  and drop at every repeated frame, on an exact frame lattice, and that was the dominant
+  frequency: 125 BPM on the bundled `dancer.avi` (a keyframe every 12 frames at 25 fps), 300 BPM
+  on `pianist.avi` (a near-repeated frame every sixth). `_motiontempo.remove_frame_locked` now
+  takes such lattices out of the signal (`clean=True`, the default in `quantity_of_motion`). The
+  tempo is then estimated in windows (`_fold.tempo_over_time`, 12 s windows 4 s apart, 40 to 240
+  BPM) and reported when two thirds of the windows agree to within 8%: `tempo_bpm` and
+  `dominant_frequency` are the median, or NaN with a `RuntimeWarning` and a `reason`, and `data`
+  gains `tempo_curve`, `tempo_times`, `tempo_quartiles`, `tempo_share` and `frame_locked`. The
+  defaults of `fmin` and `fmax` move from 0.2 and 8 Hz to 40 and 240 per minute. The dancer now
+  returns no tempo and the pianist 109 BPM.
+- **`tempo_similarity()` returned a motion tempo for motion that has none** (125 BPM for the
+  dancer). Its motion tempo now comes from the same windowed estimate; without one,
+  `motion_tempo_bpm`, `tempo_ratio` and `tempo_agreement` are NaN. `beat_statistics(source='motion')`,
+  `phase_synchrony()`, `dynamics_coupling()` and `motiondescriptors()` read the same cleaned
+  signal, so their numbers change as well. The quantity of motion written by `motion()` is
+  unchanged.
 - **`get_framecount` failed when ffprobe printed a message before the count**: on Ubuntu's ffprobe a
   WebM with Opus audio gives "Error parsing Opus packet header." on the same pipe as the video
   stream's count, and the whole output went to `int()`. The count is now read from its own line.
@@ -48,6 +54,14 @@ The unreleased features below were developed for and are exercised end to end by
   `build_pyramid` first. It now builds the levels on first use.
 
 ### Added
+- **Slow periods.** `estimate_period(search='slow')`, and with it `fold_signal`, `folded_view` and
+  `MgVideo.folded()`, look for the repetition of a whole passage, from 8 s to two fifths of the
+  signal, in the autocorrelation of the smoothed signal, tested against surrogates with the same
+  smoothness (`alpha`; None returns the strongest lag as a candidate). `fold_signal` keeps a last
+  row that is at least half filled, with NaN where the signal has ended. `MgVideo.folded()` takes
+  `clean` in place of `despike`.
+- **The two bundled videos are reference cases** (`tests/test_reference_examples.py`, marked
+  `slow`) and are described once, on the examples page.
 - **Four pictures of where, when, and both.** Spatial: `time_composite` and
   `MgVideo.time_composite()` paint every pixel that moved in the hue of the moment it moved,
   over the average frame, with a colour bar for time; the strongest moment wins where a pixel

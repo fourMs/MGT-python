@@ -58,7 +58,10 @@ them, quantifying how similar the sound and the movement are.
 **motion** tempo (from the quantity-of-motion envelope). The two-panel figure overlays the
 normalised envelopes and shows their cross-correlation; the report lists audio BPM, motion BPM,
 their ratio and nearest harmonic relationship, the peak cross-correlation and its lag, and the
-zero-lag correlation.
+zero-lag correlation. The motion tempo is the one `motiontempo()` reports, estimated in
+windows on the cleaned signal; for motion without a tempo it is NaN, and so are the ratio and
+the agreement. Of the [two example videos](../examples.md#the-two-example-videos) the pianist
+has a tempo and the dancer has none.
 
 ```python
 ts = mv.tempo_similarity()                     # returns MgFigure (+ CSV)
@@ -67,7 +70,7 @@ print(ts.data['audio_tempo_bpm'], ts.data['motion_tempo_bpm'])
 print(ts.data['tempo_ratio'], ts.data['nearest_harmonic'])
 ```
 
-![Audio–motion tempo similarity of dance.avi](../images/examples/tempo_similarity.png)
+![Audio–motion tempo similarity of pianist.avi](../images/examples/tempo_similarity.png)
 *Top: audio onset strength vs. quantity of motion. Bottom: their cross-correlation, with the peak lag and tempo ratio annotated.*
 
 ### Phase synchrony
