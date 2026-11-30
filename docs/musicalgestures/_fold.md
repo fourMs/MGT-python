@@ -32,9 +32,10 @@ and not on the edge of the band. When there is no such peak the function raises 
 says why and asks for a period. Neither bundled example has a period in its quantity of
 motion that passes this test.
 
-`MgVideo.folded()` passes the quantity of motion through a three-frame median first
-(`despike=True`). A compressed video has a keyframe at a fixed interval, and the frame
-difference jumps there for one frame; without the median the period found on `dancer.avi` is
-0.48 s, which is its keyframe interval of 12 frames.
+`MgVideo.folded()` reads the quantity of motion with the encoder's frame-locked rhythm
+removed (`clean=True`), as `motiontempo()` does. A compressed video has a keyframe at a fixed
+interval, and the frame difference jumps there; without this step the period found on
+`dancer.avi` is 0.48 s, which is its keyframe interval of 12 frames. See
+[`_motiontempo`](_motiontempo.md).
 
 ::: musicalgestures._fold

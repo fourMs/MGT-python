@@ -178,9 +178,12 @@ mv.motionhistory().show()            # Motion History Image (MgImage); no silhou
 
 ```python
 mt = mv.motiontempo()
-print(mt.data['tempo_bpm'], mt.data['dominant_frequency'])
+print(mt.data['tempo_bpm'], mt.data['dominant_frequency'])   # NaN when there is no clear tempo
+print(mt.data['frame_locked'])                               # the encoder's rhythm that was removed
 mt.show()
 ```
+
+Compressed video carries a keyframe rhythm in its frame differences: the difference jumps at every keyframe, often every 12 frames, which at 25 frames a second is 125 per minute, inside the tempo band and usually stronger than the motion. A converted frame rate adds a rhythm of repeated frames. `motiontempo()` removes what repeats on an exact frame lattice before it estimates (`clean=True`), and reports a tempo only when the dominant frequency stands at least `min_prominence` (6) times above its surroundings. Otherwise `tempo_bpm` is NaN and a warning gives the reason. Set `clean=False` to analyse the frame differences as they are. The [`_motiontempo`](../musicalgestures/_motiontempo.md) page describes the method and its limits.
 
 ## Motion descriptors
 

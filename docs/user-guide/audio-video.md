@@ -140,6 +140,7 @@ These analyse rhythm within one domain but are natural companions to the compari
 
 - `beat_statistics(source='motion')`—circular timing statistics of the motion onsets (use
   `source='audio'` for the audio track). See [Audio Analysis](audio-analysis.md).
-- `motiontempo()`—dominant motion tempo (Hz/BPM) from the quantity-of-motion spectrum. See
+- `motiontempo()`—dominant motion tempo (Hz/BPM) from the quantity-of-motion spectrum, with
+  the encoder's keyframe rhythm removed first; NaN when the motion has no clear tempo. See
   [Video Analysis](video-analysis.md).
 - `tempogram()` / `tempo()`—audio tempo and beat tracking. See [Audio Analysis](audio-analysis.md).

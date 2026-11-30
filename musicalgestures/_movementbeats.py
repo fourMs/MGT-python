@@ -21,32 +21,20 @@ def _movement_qom(self):
 
     The result is cached on the MgVideo (keyed by filename) so that calling several
     motion and audio–motion analyses in a row does not re-decode the video each time.
+
+    It is `_motiontempo.quantity_of_motion` with its default cleaning: what repeats on an
+    exact frame lattice (keyframes, repeated frames) is removed, since it is the
+    encoder's rhythm and not the performer's.
     """
     cache = getattr(self, '_qom_cache', None)
     if cache is not None and cache[0] == self.filename:
         return cache[1], cache[2]
-    cap = cv2.VideoCapture(self.filename)
-    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    fps = cap.get(cv2.CAP_PROP_FPS) or self.fps
-    qom = []
-    prev = None
-    pb = MgProgressbar(total=max(total, 1), prefix='Computing quantity of motion:')
-    n = 0
-    try:
-        while True:
-            ret, frame = cap.read()
-            if not ret:
-                break
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
-            if prev is not None:
-                qom.append(float(np.abs(gray - prev).mean()))
-            prev = gray
-            n += 1
-            pb.progress(n)
-    finally:
-        cap.release()
-    pb.progress(max(total, 1))
-    qom = np.asarray(qom, dtype=float)
+    #: One reader for the whole toolbox, so that the encoder's keyframe rhythm is taken
+    #: out here exactly as it is for `motiontempo()` and `folded()`. Scaled back to the
+    #: 8-bit range this function has always returned.
+    from musicalgestures._motiontempo import quantity_of_motion
+    qom, fps = quantity_of_motion(self.filename)
+    qom = qom * 255.0
     self._qom_cache = (self.filename, qom, fps)
     return qom, fps
 

@@ -13,6 +13,18 @@ The unreleased features below were developed for and are exercised end to end by
 [avsegmenter](https://github.com/fourMs/avsegmenter), which segments concert and lecture recordings.
 
 ### Fixed
+- **`motiontempo()` reported the encoder's rhythm as the motion tempo. Its returned values
+  change.** Frame differences of compressed video jump at every keyframe and drop at every
+  repeated frame, on an exact frame lattice, and that was the dominant frequency: 125 BPM on the
+  bundled `dancer.avi` (a keyframe every 12 frames at 25 fps), 300 BPM on `pianist.avi` (a
+  near-repeated frame every sixth). `_motiontempo.remove_frame_locked` now takes such a lattice
+  out of the signal (`clean=True`, the default in `quantity_of_motion`), and the tempo comes from
+  `estimate_period`, so `tempo_bpm` and `dominant_frequency` are NaN, with a `RuntimeWarning`
+  and a `reason`, when the dominant frequency is not a peak. Both bundled examples now return
+  NaN at the default `min_prominence=6`; the pianist returns 109 BPM at `min_prominence=5`.
+  `data` gains `frame_locked` and `reason`. `beat_statistics(source='motion')`,
+  `tempo_similarity()`, `phase_synchrony()` and `dynamics_coupling()` read the same cleaned
+  signal, so their numbers change as well; `folded()` takes `clean` in place of `despike`.
 - **`get_framecount` failed when ffprobe printed a message before the count**: on Ubuntu's ffprobe a
   WebM with Opus audio gives "Error parsing Opus packet header." on the same pipe as the video
   stream's count, and the whole output went to `int()`. The count is now read from its own line.

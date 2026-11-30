@@ -181,7 +181,7 @@ def folded_view(signal, fs: float, period: float | None = None, bins: int | None
 
 
 def mg_folded(self: "musicalgestures.MgVideo", period: float | None = None, signal=None,
-              fs: float | None = None, bins: int | None = None, despike: bool = True,
+              fs: float | None = None, bins: int | None = None, clean: bool = True,
               cmap: str = "magma", dpi: int = 150, target_name: str | None = None, overwrite: bool = True,
               **estimate) -> "MgFigure":
     """The folded view of this recording's quantity of motion.
@@ -196,12 +196,12 @@ def mg_folded(self: "musicalgestures.MgVideo", period: float | None = None, sign
         signal (optional): A signal to fold in place of the quantity of motion, with its
             sampling rate `fs`.
         fs (float, optional): Sampling rate of `signal` in Hz.
-        despike (bool): Pass the video's quantity of motion through a three-frame median
-            first. Defaults to True. A compressed video has a keyframe at a fixed
-            interval, often every 12 frames, and the frame difference jumps there for
-            one frame. That jump is periodic, so without this step the period found is
-            the encoder's. A body does not move for a single frame, so the median takes
-            the jump out and leaves the motion. It is not applied to your own `signal`.
+        clean (bool): Remove the encoder's frame-locked rhythm from the video's quantity
+            of motion first, as `motiontempo()` does (`remove_frame_locked`). Defaults to
+            True. A compressed video has a keyframe at a fixed interval, often every 12
+            frames, and the frame difference jumps there; that jump is periodic, so
+            without this step the period found is the encoder's. It is not applied to
+            your own `signal`.
         bins, cmap, dpi, **estimate: As for `folded_view`.
         target_name (str, optional): Output name. Defaults to "_folded.png".
         overwrite (bool, optional): Overwrite or auto-increment. Defaults to True.
@@ -219,10 +219,7 @@ def mg_folded(self: "musicalgestures.MgVideo", period: float | None = None, sign
     label = "signal"
     if signal is None:
         from musicalgestures._motiontempo import quantity_of_motion
-        signal, fs = quantity_of_motion(self.filename)
-        if despike:
-            from scipy.signal import medfilt
-            signal = medfilt(signal, 3)
+        signal, fs = quantity_of_motion(self.filename, clean=clean)
         label = "quantity of motion"
     elif fs is None:
         raise ValueError("give `fs`, the sampling rate of `signal`")
