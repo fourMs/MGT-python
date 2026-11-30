@@ -27,6 +27,7 @@ Several methods have overlapping or similar-sounding names. This table disambigu
 | `ssm()` on `MgAudio` | self-similarity from **audio** features (`features='spectrogram'`/`'chromagram'`/`'tempogram'`). |
 | `pose_waterfall()` | pose **markers** flowing through `(x, time, y)` space (needs pose data). |
 | `silhouette_waterfall()` | the **silhouette** profile cascading over a time axis (no pose needed). |
+| `silhouette_panels()` | the person as a **silhouette in a row of panels** at regular intervals, with what they hold. |
 | `motiontempo()` | the dominant **motion** tempo (from the quantity-of-motion signal). |
 | `motiondescriptors()` | scalar summaries of *how* something moves: motion energy, smoothness (SPARC), entropy, and spectral descriptors. |
 | audio `tempo()` / `tempogram()` | the **audio** tempo / rhythmic periodicity. |
@@ -112,12 +113,18 @@ Silhouettes are extracted with MediaPipe selfie segmentation when available, els
 ```python
 mv.multishot(n_bodies=6).show()      # chronophotography (MgImage); stroboscope() is a deprecated alias
 mv.silhouette_waterfall(n_samples=40, axis='horizontal').show()   # MgFigure; axes=False for a clean render
+mv.silhouette_panels(n_panels=12).show()                          # a plate of silhouette panels (MgImage)
 mv.spacetime_volume(n_samples=50).show()                          # 3D (x, y, t) point cloud (MgFigure)
 mv.motionhistory().show()            # Motion History Image (MgImage); no silhouette needed
 ```
 
 ![Multishot chronophotograph of dance.avi](../images/examples/dancer_multishot.png)
 *Multishot: several moments of the recording composited into one picture.*
+
+`silhouette_panels()` shows one person as a dark silhouette in a row of numbered, timed panels that share one crop, the layout of Muybridge's locomotion plates. Choose the instants with `n_panels`, with `start` and `step` in seconds, or with `times`; pass `landmarks` for a stick figure on each silhouette. With `held=True` (the default) the silhouette includes what the person holds, such as an instrument: whatever differs from the empty room next to the body. This needs a fixed camera, one person, and an object that differs from the room. A panel without a person stays empty and is counted in the returned image's `data`. `silhouette_waterfall()` and `spacetime_volume()` take `held=True` as well. The [`_spacetime`](../musicalgestures/_spacetime.md) page lists the assumptions.
+
+![Silhouette panels of dance.avi](../images/examples/dancer_silhouette_panels.png)
+*Silhouette panels: eight instants under one crop, with the pose drawn on top.*
 
 `motionhistory()` encodes recency (order-dependent), while `heatmap()`/`motion().average()` encode density (order-independent). Its `decay` sets trail length as a fraction of the clip; `normalize` defaults to `False` because normalising over-brightens residual trails on clips that end in stillness. Chapter 4 of the wiki works through the density-against-recency distinction.
 

@@ -1,6 +1,6 @@
 """Postures and trajectories over time, flat enough to read at a glance.
 
-Three views of one pose pipeline, behind one function:
+Four views of one pose pipeline, behind one function:
 
 - ``strip`` --- postures at regular instants, each normalised into its own cell, with the
   body's path drawn underneath. What the body looked like, at times you can point at.
@@ -8,19 +8,24 @@ Three views of one pose pipeline, behind one function:
   with the path threading through them. Where the body went.
 - ``bands`` --- one row per region of the body carrying its joint angles over time, so an
   hour compresses into a strip. What shape the body held, and when it changed.
+- ``marey`` --- every posture as thin light lines on black, at its true size and place,
+  each moved a constant step further right than the one before, so postures overlap and
+  time runs left to right. How the body moved, continuously, over seconds or a concert.
 
 **One function and not three.** `stroboscope()` and `multishot()` drew the same kind of
 picture two ways, and having both meant a reader had to know which before choosing; they
 were merged for that reason. Three skeleton views arriving as three names would recreate
 the problem knowingly. They share landmarks, visibility gating and normalisation, and
-differ only in what they draw.
+differ only in what they draw. ``marey`` came in the same way, as a fourth view.
 
 **What each adds over what was already here.** `pose_waterfall(style='both')` draws
 skeletons and trajectories in 3D, which must be rotated to be read; ``strip`` is flat.
 `posegram` carries landmark SPEED, so a held posture reads as nothing at all; ``bands``
 carries configuration, so a held shape is a steady band and a change of shape is an edge.
 `multishot` composites photographs; ``room`` draws lines, so many more moments fit before
-they occlude one another.
+they occlude one another. ``strip`` samples a dozen postures and normalises each;
+``marey`` draws them all and normalises none, so it shows the motion between the moments
+``strip`` picks, and a step to the side stays a step to the side.
 
 **All of it is downstream of the pose detector**, which is better at this than expected:
 measured on a dance corpus it finds a body in 99 to 100 per cent of frames, including on the
@@ -418,6 +423,157 @@ def posture_traces(normalised, picks, n_ghosts: int = 6, reach: float = 0.5):
     return out
 
 
+#: The ``marey`` view. Light on black, because overlapping postures must ADD: where the
+#: body dwells the lines pile up and the picture brightens, where it passes quickly they
+#: stay faint. Translucent light strokes composited over black do exactly that (n strokes
+#: of opacity a reach 1 - (1 - a)^n), so matplotlib carries the look and the view returns
+#: a figure like the others.
+MAREY_HEIGHT = 700                    #: height of the drawing area, in pixels
+MAREY_MARGIN = (60, 50, 80)           #: left and right, top, bottom, in pixels
+MAREY_MAX_WIDTH = 32000               #: beyond this no viewer opens the picture
+MAREY_LINE = (0.92, 0.94, 0.96)       #: the body
+MAREY_SEGMENT = (1.0, 0.75, 0.35)     #: the extra segment, a held instrument
+
+#: Body bones and head landmark per topology, for the Marey view. The face and the
+#: fingers are left out: at one pixel wide they are a smudge on every posture.
+MAREY_BODY: dict[int, tuple[tuple[tuple[int, int], ...], int]] = {
+    33: (((11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24), (23, 24),
+          (23, 25), (25, 27), (24, 26), (26, 28)), 0),
+    17: (((5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12),
+          (11, 13), (13, 15), (12, 14), (14, 16)), 0),
+}
+
+
+def _marey_ticks(seconds: np.ndarray, step: float):
+    """Tick times for the Marey strip: round numbers, at least 70 pixels apart."""
+    span = float(seconds[-1] - seconds[0]) if len(seconds) > 1 else 0.0
+    if span <= 0:
+        return np.array([float(seconds[0])])
+    pixels_per_second = step * (len(seconds) - 1) / span
+    for interval in (0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600):
+        if interval * pixels_per_second >= 70:
+            break
+    first = np.ceil(seconds[0] / interval - 1e-9) * interval
+    return np.arange(first, seconds[-1] + 1e-9, interval)
+
+
+def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments):
+    """The Marey view. See `pose_timeline`."""
+    import matplotlib.pyplot as plt
+    from matplotlib.collections import LineCollection
+
+    raw = np.asarray(raw, dtype=float)
+    try:
+        bones, head = MAREY_BODY[raw.shape[1]]
+    except KeyError:
+        raise ValueError(
+            f"the 'marey' view knows the body of the 33 MediaPipe and the 17 COCO "
+            f"landmarks, not of {raw.shape[1]}") from None
+    hips, shoulders = ANCHORS_BY_TOPOLOGY[raw.shape[1]]
+    if step <= 0:
+        raise ValueError("step must be positive: it is what makes time run to the right")
+    every = max(1, int(every))
+    picks = np.arange(0, len(raw), every)
+    if segments is not None:
+        segments = np.asarray(segments, dtype=float)
+        if segments.shape != (len(raw), 4):
+            raise ValueError(
+                f"segments must be one (x1, y1, x2, y2) row per landmark frame, shape "
+                f"({len(raw)}, 4), not {segments.shape}; rows without a segment are NaN")
+        segments = segments[picks]
+
+    #: Raw positions, with the normalised array's gaps: a landmark below visibility is
+    #: NaN there, and a posture without its anchors is NaN throughout.
+    xy = raw[picks, :, :2].copy()
+    xy[np.isnan(normalised[picks, :, 0])] = np.nan
+    drawn = ~np.isnan(xy[:, list(hips) + list(shoulders), 0]).any(axis=1)
+
+    left, top, bottom = MAREY_MARGIN
+    width_px = 2 * left + step * (len(picks) - 1)       # plus the figure's own width, below
+    #: The extent of everything drawn, less the half per cent at each end where a
+    #: landmark that jumped across the frame would otherwise set the scale.
+    xs, ys = [xy[drawn][..., 0].ravel()], [xy[drawn][..., 1].ravel()]
+    if segments is not None:
+        xs.append(segments[:, [0, 2]].ravel())
+        ys.append(segments[:, [1, 3]].ravel())
+    x0, x1 = np.nanpercentile(np.concatenate(xs), [0.5, 99.5])
+    y0, y1 = np.nanpercentile(np.concatenate(ys), [0.5, 99.5])
+    torso = np.linalg.norm(xy[:, list(shoulders)].mean(axis=1) - xy[:, list(hips)].mean(axis=1), axis=1)
+    head_radius = 0.25 * torso
+    reach = float(np.nanmax(head_radius[drawn]))
+    x0, x1, y0, y1 = x0 - reach, x1 + reach, y0 - 2 * reach, y1 + 0.5 * reach
+    scale = MAREY_HEIGHT / max(y1 - y0, 1e-9)
+    body_px = (x1 - x0) * scale
+    width_px += body_px
+    if width_px > MAREY_MAX_WIDTH:
+        raise ValueError(
+            f"{len(picks)} postures at {step:g} pixels apart make a strip {width_px:.0f} "
+            f"pixels wide, more than the {MAREY_MAX_WIDTH} that can be shown; raise "
+            f"`every` to draw fewer postures or lower `step`")
+    height_px = top + MAREY_HEIGHT + bottom
+
+    def place(points, k):
+        out = np.empty_like(points, dtype=float)
+        out[..., 0] = (points[..., 0] - x0) * scale + np.asarray(k)[..., None] * step
+        out[..., 1] = (points[..., 1] - y0) * scale
+        return out
+
+    lines: list = []
+    circle = np.linspace(0, 2 * np.pi, 25)
+    unit_circle = np.column_stack([np.cos(circle), np.sin(circle)])
+    index = np.flatnonzero(drawn)
+    for a, b in bones:
+        pair = place(xy[index][:, [a, b]], index)                 # (postures, 2, 2)
+        lines.extend(pair[~np.isnan(pair).any(axis=(1, 2))])
+    for k in index:
+        neck = xy[k, list(shoulders)].mean(axis=0)
+        #: Without a nose the head is set above the shoulders, a third of a torso up.
+        centre = xy[k, head] if not np.isnan(xy[k, head]).any() else neck - [0, 1.3 * head_radius[k]]
+        lines.append(place(np.vstack([neck, centre])[None], np.array([k]))[0])
+        lines.append(place((centre + head_radius[k] * unit_circle)[None], np.array([k]))[0])
+
+    fig = plt.figure(figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor="black")
+    ax = fig.add_axes((left / width_px, bottom / height_px,
+                       (width_px - 2 * left) / width_px, MAREY_HEIGHT / height_px))
+    ax.set_facecolor("black")
+    pixel = 72.0 / dpi                               # one output pixel, in points
+    ax.add_collection(LineCollection(lines, colors=[MAREY_LINE], linewidths=pixel,
+                                     alpha=0.5, capstyle="round", gid="postures"))
+    joints = sorted({i for bone in bones for i in bone})
+    dots = place(xy[index][:, joints], index).reshape(-1, 2)
+    dots = dots[~np.isnan(dots).any(axis=1)]
+    ax.scatter(dots[:, 0], dots[:, 1], s=(4 * pixel) ** 2, color="white", alpha=0.6,
+               linewidths=0, gid="joints")
+    if segments is not None:
+        has = np.flatnonzero(~np.isnan(segments).any(axis=1))
+        extra = place(segments[has].reshape(-1, 2, 2), has)
+        ax.add_collection(LineCollection(list(extra), colors=[MAREY_SEGMENT], linewidths=pixel,
+                                         alpha=0.55, capstyle="round", gid="segments"))
+
+    ax.set_xlim(0, width_px - 2 * left)
+    ax.set_ylim(MAREY_HEIGHT, 0)                     # image y grows downward
+    #: The time axis. A posture's time is read at the middle of the figure it belongs to.
+    grey = "0.6"
+    seconds: np.ndarray = (picks.astype(float) if times is None
+                           else np.asarray(times, dtype=float)[picks])
+    label = ("time (frames)" if times is None
+             else "time (min:s)" if seconds[-1] >= 120 else "time (s)")
+    ticks = _marey_ticks(seconds, step)
+    ax.set_xticks(np.interp(ticks, seconds, np.arange(len(picks)) * step) + body_px / 2)
+    if times is not None and seconds[-1] >= 120:
+        ax.set_xticklabels([f"{int(t // 60)}:{int(t % 60):02d}" for t in ticks])
+    else:
+        ax.set_xticklabels([f"{t + 0.0:g}" for t in ticks])     # + 0.0 turns -0 into 0
+    ax.set_yticks([])
+    for side in ("top", "left", "right"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_position(("outward", 18 * pixel))
+    ax.spines["bottom"].set_color(grey)
+    ax.tick_params(axis="x", colors=grey, labelsize=13 * pixel, length=10 * pixel, width=pixel)
+    ax.set_xlabel(label, color=grey, fontsize=13 * pixel)
+    return fig
+
+
 def _usable_frames(normalised) -> np.ndarray:
     return np.flatnonzero(~np.isnan(normalised[:, PELVIS[0], 0]))
 
@@ -436,11 +592,16 @@ def render_pose_timeline(data, view: str = "strip", n_samples: int = 12,
                          times=None, cmap: str = "viridis", dpi: int = 200,
                          trajectories=None, markers=TRAJECTORY_GROUPS, smooth: int = SMOOTH,
                          space: str = "room", n_ghosts: int = 6,
-                         smooth_spatial: int = SMOOTH_SPATIAL):
-    """Draw one of the three views. Returns a matplotlib figure."""
+                         smooth_spatial: int = SMOOTH_SPATIAL, step: float = 3.0,
+                         every: int = 1, segments=None):
+    """Draw one of the four views. Returns a matplotlib figure."""
     import matplotlib.pyplot as plt
 
     normalised, angles, path = data["normalised"], data["angles"], data["path"]
+    if view == "marey":
+        #: Its size is the measurement, so it is laid out in pixels and not by
+        #: `tight_layout`, which the other views end on.
+        return _render_marey(normalised, raw, times, dpi, step, every, segments)
     usable = _usable_frames(normalised)
     colours = plt.get_cmap(cmap)
 
@@ -560,7 +721,7 @@ def render_pose_timeline(data, view: str = "strip", n_samples: int = 12,
         fig.colorbar(im, ax=ax, pad=0.01)
 
     else:
-        raise ValueError(f"view must be 'strip', 'room' or 'bands', not {view!r}")
+        raise ValueError(f"view must be 'strip', 'room', 'bands' or 'marey', not {view!r}")
 
     fig.tight_layout()
     return fig
@@ -571,12 +732,23 @@ def pose_timeline(landmarks, view: str = "strip", n_samples: int = 12,
                   height: int = 1080, cmap: str = "viridis", dpi: int = 200,
                   trajectories=None, markers=TRAJECTORY_GROUPS, smooth: int = SMOOTH,
                   space: str = "room", n_ghosts: int = 6,
-                  smooth_spatial: int = SMOOTH_SPATIAL):
+                  smooth_spatial: int = SMOOTH_SPATIAL, step: float = 3.0,
+                  every: int = 1, segments=None):
     """Postures and trajectories over time, as a matplotlib figure.
 
     Args:
         landmarks: `(frames, 33, 3)` from `extract_pose_landmarks`.
-        view (str): `'strip'`, `'room'` or `'bands'`. See the module docstring.
+        view (str): `'strip'`, `'room'`, `'bands'` or `'marey'`. See the module docstring.
+            `'marey'` follows Étienne-Jules Marey's chronophotographs on a fixed plate, of
+            a figure in a black suit with white stripes: every posture is drawn as thin
+            light lines with dots at the joints on black, at its true size and at its
+            true place relative to the first, and each is moved `step` pixels further
+            right than the one before. Postures overlap, time runs left to right, and
+            the picture is brightest where the body dwelt. It takes pixel landmarks from
+            a fixed camera and the 33-point or 17-point topology. A posture the detector
+            missed is left out and its place in time stays open. The figure is laid out
+            in pixels: its width is the body's width plus `step` for every posture after
+            the first, plus margins, so save it at the `dpi` it was made with.
         n_samples (int): Postures to draw, for `strip` and `room`.
         min_visibility (float): Landmarks below this are not trusted.
         times (optional): Seconds per frame, for a real time axis.
@@ -604,37 +776,59 @@ def pose_timeline(landmarks, view: str = "strip", n_samples: int = 12,
             flattens that segment to a constant**, so a short recording sampled many times
             wants it lowered along with `n_samples`.
         cmap (str), dpi (int): Appearance.
+        step (float): For `'marey'`, how many pixels each posture is moved to the right
+            of the one before. Defaults to 3, at which a walking or playing body reads
+            as a continuous band; raise it to separate the postures.
+        every (int): For `'marey'`, draw every n-th frame. Defaults to 1. A strip is
+            `step` pixels wider per posture, so a few seconds can be drawn frame by
+            frame, and a quarter of an hour at 30 frames a second wants `every=15`: two
+            postures a second, about 1,800 of them, 5,400 pixels.
+        segments (optional): For `'marey'`, `(frames, 4)` of `x1, y1, x2, y2` in the
+            landmarks' pixels, one line per frame drawn in a second colour and moved
+            along with its posture --- the axis of a held instrument, from `held_axes`.
+            NaN rows are frames without one.
 
     Returns:
         matplotlib.figure.Figure
 
     Raises:
-        ValueError: when no frame holds a usable pose, or `view` is not one of the three.
+        ValueError: when no frame holds a usable pose, when `view` is not one of the
+            four, or when a `'marey'` strip would be wider than 32,000 pixels.
     """
     data = pose_timeline_data(landmarks, min_visibility)
     return render_pose_timeline(data, view=view, n_samples=n_samples, raw=landmarks,
                                 width=width, height=height, times=times, cmap=cmap,
                                 dpi=dpi, trajectories=trajectories, markers=markers,
                                 smooth=smooth, space=space, n_ghosts=n_ghosts,
-                                smooth_spatial=smooth_spatial)
+                                smooth_spatial=smooth_spatial, step=step, every=every,
+                                segments=segments)
 
 
 def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
                      n_samples: int = 12, min_visibility: float = 0.5,
                      landmarks=None, times=None, cmap: str = "viridis", dpi: int = 200,
                      trajectories=None, markers=TRAJECTORY_GROUPS, smooth: int = SMOOTH,
-                     smooth_spatial: int = SMOOTH_SPATIAL,
+                     smooth_spatial: int = SMOOTH_SPATIAL, step: float = 3.0,
+                     every: int = 1, segments=None, held: bool = False,
                      target_name: str | None = None, overwrite: bool = True,
                      **pose_kwargs) -> "MgFigure":
     """Postures and trajectories over time. See `pose_timeline`.
 
     Landmarks come from a cached `pose()` result when there is one, exactly as `posegram`
     resolves them, and otherwise from a fresh extraction.
+
+    Args:
+        held (bool): For `view='marey'`, find the axis of what the person holds in every
+            drawn frame (`held_axes`) and draw it as the second-colour segment. It needs
+            a fixed camera and an object that differs from the empty room; landmarks
+            you pass yourself must be in the video's own pixels, with their `times`
+            unless there is one row per video frame. Defaults to False.
     """
     import matplotlib.pyplot as plt
 
     from musicalgestures._utils import MgFigure, resolve_filename
 
+    landmark_width = None                      # the video's own, unless the extractor resized
     if landmarks is None:
         from musicalgestures._posetools import extract_pose_landmarks
         result = extract_pose_landmarks(self.filename, quiet=True, verbose=False,
@@ -645,6 +839,18 @@ def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
         times = result.get("time")
         if times is None and result.get("fps"):
             times = np.arange(len(landmarks)) / float(result["fps"])
+        landmark_width = result.get("width")
+
+    if held and view == "marey" and segments is None:
+        from musicalgestures._spacetime import held_axes
+        #: Measured at the landmarks' own times, so the two line up whatever frame rate
+        #: the landmarks were extracted at.
+        rows = np.arange(0, len(landmarks), max(1, int(every)))
+        seconds = (np.asarray(times, dtype=float) if times is not None
+                   else np.arange(len(landmarks)) / float(self.fps))
+        segments = np.full((len(landmarks), 4), np.nan)
+        segments[rows] = held_axes(self.filename, times=seconds[rows]) * (
+            float(landmark_width or self.width) / self.width)
 
     target_name = resolve_filename(self.of, f"_posetimeline_{view}.png", target_name,
                                    overwrite)
@@ -652,7 +858,8 @@ def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
                            min_visibility=min_visibility, times=times,
                            width=self.width, height=self.height, cmap=cmap, dpi=dpi,
                            trajectories=trajectories, markers=markers, smooth=smooth,
-                           smooth_spatial=smooth_spatial)
+                           smooth_spatial=smooth_spatial, step=step, every=every,
+                           segments=segments)
     figure.savefig(target_name, dpi=dpi)
     plt.close(figure)
     self.pose_timeline_figure = MgFigure(

@@ -442,3 +442,90 @@ def test_the_spatial_window_can_be_set_and_switched_off():
         return np.std(np.diff(y))
 
     assert roughness(0) > roughness(9) > roughness(45), "a wider window must be calmer"
+
+
+# --- the Marey view --------------------------------------------------------------------
+
+def _pixels(n_frames, **kwargs):
+    """The synthetic figure in pixel coordinates, as the extractors return them."""
+    lm = _figure(n_frames, **kwargs)
+    lm[..., :2] *= 400
+    return lm
+
+
+def _marey_segments(figure, gid):
+    found = [c for c in figure.axes[0].collections if c.get_gid() == gid]
+    return sum(len(c.get_segments()) for c in found)
+
+
+def test_the_marey_strip_widens_by_the_step_for_every_posture():
+    import matplotlib.pyplot as plt
+    from musicalgestures._posetimeline import pose_timeline
+
+    widths = []
+    for n in (20, 30):
+        fig = pose_timeline(_pixels(n), view="marey", step=4, dpi=100)
+        widths.append(fig.get_size_inches()[0] * fig.dpi)
+        plt.close(fig)
+    assert widths[1] - widths[0] == pytest.approx(10 * 4, abs=1e-6)
+
+
+def test_the_marey_strip_draws_every_nth_posture():
+    import matplotlib.pyplot as plt
+    from musicalgestures._posetimeline import pose_timeline
+
+    one = pose_timeline(_pixels(1), view="marey", dpi=100)
+    per_posture = _marey_segments(one, "postures")
+    assert per_posture > 5
+    fig = pose_timeline(_pixels(40), view="marey", every=4, dpi=100)
+    assert _marey_segments(fig, "postures") == 10 * per_posture
+    plt.close("all")
+
+
+def test_a_missing_posture_is_skipped_and_keeps_its_place_in_time():
+    import matplotlib.pyplot as plt
+    from musicalgestures._posetimeline import pose_timeline
+
+    per_posture = _marey_segments(pose_timeline(_pixels(1), view="marey", dpi=100), "postures")
+    whole = pose_timeline(_pixels(12), view="marey", step=5, dpi=100)
+    gapped = _pixels(12)
+    gapped[5] = np.nan
+    fig = pose_timeline(gapped, view="marey", step=5, dpi=100)
+    assert _marey_segments(fig, "postures") == 11 * per_posture
+    #: The gap is left open: the strip is as wide as with the posture present.
+    assert fig.get_size_inches()[0] == pytest.approx(whole.get_size_inches()[0])
+    plt.close("all")
+
+
+def test_the_marey_strip_takes_one_extra_segment_per_frame():
+    import matplotlib.pyplot as plt
+    from musicalgestures._posetimeline import pose_timeline
+
+    lm = _pixels(10)
+    segments = np.full((10, 4), np.nan)
+    segments[2:8] = [60.0, 100.0, 140.0, 80.0]
+    fig = pose_timeline(lm, view="marey", segments=segments, dpi=100)
+    assert _marey_segments(fig, "segments") == 6
+    plt.close(fig)
+    with pytest.raises(ValueError, match="segments"):
+        pose_timeline(lm, view="marey", segments=np.zeros((9, 4)))
+
+
+def test_the_marey_strip_holds_a_quarter_of_an_hour():
+    import matplotlib.pyplot as plt
+    from musicalgestures._posetimeline import pose_timeline
+
+    n = 1878                                   # a quarter of an hour at two postures a second
+    times = np.arange(n) / 2.0
+    fig = pose_timeline(_pixels(n), view="marey", step=3, times=times, dpi=100)
+    assert 3 * (n - 1) < fig.get_size_inches()[0] * fig.dpi < 3 * (n - 1) + 1200
+    labels = [t.get_text() for t in fig.axes[0].get_xticklabels()]
+    assert any(":" in label for label in labels), "a long strip is labelled in minutes"
+    plt.close(fig)
+
+
+def test_a_marey_strip_too_wide_to_render_is_an_error():
+    from musicalgestures._posetimeline import pose_timeline
+
+    with pytest.raises(ValueError, match="every"):
+        pose_timeline(_pixels(27000), view="marey", step=3)

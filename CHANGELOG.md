@@ -13,6 +13,10 @@ The unreleased features below were developed for and are exercised end to end by
 [avsegmenter](https://github.com/fourMs/avsegmenter), which segments concert and lecture recordings.
 
 ### Fixed
+- **MediaPipe segmentation aborted the process on frame widths that are not a multiple of four**,
+  the bundled 518-pixel-wide `dancer.avi` among them, as soon as it found a person:
+  `_spacetime._make_segmenter` now pads the frame to the next multiple and cuts the mask back.
+  This affected `silhouette_waterfall`, `spacetime_volume` and `multishot(segmenter='mediapipe')`.
 - **The `videogram_*` tracks of `extract_tracks` were motiongrams** (#383): they averaged the motion
   frame, not the picture. They are now written as `motiongram_v.u1` / `motiongram_h.u1` under
   `motiongram_*` keys, and true videograms come from one extra ffmpeg filter graph
@@ -28,6 +32,20 @@ The unreleased features below were developed for and are exercised end to end by
   `build_pyramid` first. It now builds the levels on first use.
 
 ### Added
+- **Silhouette panels and held objects** — `_spacetime.silhouette_panels` and
+  `MgVideo.silhouette_panels()` lay one person out as numbered, timed panels at regular intervals
+  or given times, all under one crop, as a dark silhouette on a paper-coloured ground with an
+  optional stick figure from pose landmarks. `held_silhouette(person, frame, plate)` adds what the
+  person holds (whatever differs from the room plate next to the body), `held_axis` reduces that
+  object to one line segment and `held_axes` runs it through a video; `silhouette_waterfall` and
+  `spacetime_volume` take `held=True`. `_plate.room_plate_colour` is the colour room plate that
+  `multishot` and `MgVideo.plate()` already built, now in one place. A panel without a person stays
+  empty and is counted.
+- **`pose_timeline(view='marey')`** — every posture as thin light lines on black at its true size
+  and place, each moved `step` pixels to the right of the one before, with a time axis and an
+  optional `(frames, 4)` array of `segments` (a held instrument's axis) in a second colour;
+  `every` draws every n-th frame, and `MgVideo.pose_timeline(view='marey', held=True)` finds the
+  segments itself.
 - **Masks per object** (#388) — new `_masks` module. `track_masks` follows each person (YOLO
   prompts) or each given box through a video with SAM 2 at 2 fps in one-minute chunks, with
   re-detection at chunk starts, and saves a `MaskTrack` (bit-packed `.npz`). `mask_holding` counts

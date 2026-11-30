@@ -270,7 +270,7 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
     """
     import cv2
 
-    from musicalgestures._plate import room_plate
+    from musicalgestures._plate import room_plate_colour
 
     #: Shared with `stroboscope()` rather than reimplemented. A third masking path in the
     #: same package is how two functions come to disagree about the same picture.
@@ -284,18 +284,10 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
     fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
 
     if plate is None and background == "plate":
-        grey, used = room_plate(video, n_samples=min(300, max(8, total)), width=width)
         #: The plate is greyscale and compositing needs colour, so it is rebuilt in colour
         #: from THE VERY FRAMES the grey one used --- not from a fresh draw, which would
         #: be a different room.
-        stack = []
-        for i in used:
-            capture.set(cv2.CAP_PROP_POS_FRAMES, int(i))
-            ok, f = capture.read()
-            if ok:
-                h = max(1, int(f.shape[0] * width / f.shape[1]))
-                stack.append(cv2.resize(f, (width, h)))
-        plate = np.median(np.asarray(stack, dtype=np.float32), axis=0).astype(np.uint8)
+        plate, _ = room_plate_colour(video, n_samples=min(300, max(8, total)), width=width)
 
     if plate is None:
         #: The grounds `stroboscope()` offered, carried over. The mean average is the one
@@ -474,24 +466,12 @@ def mg_plate(self: "musicalgestures.MgVideo", width: int = 960, n_samples: int =
     """
     import cv2
 
-    from musicalgestures._plate import room_plate
+    from musicalgestures._plate import room_plate_colour
     from musicalgestures._utils import MgImage, resolve_filename
 
     target_name = resolve_filename(self.of, "_plate.png", target_name, overwrite)
-    _, used = room_plate(self.filename, n_samples=n_samples, width=width,
-                         stratify=stratify)
-    capture = cv2.VideoCapture(self.filename)
-    stack = []
-    for i in used:
-        capture.set(cv2.CAP_PROP_POS_FRAMES, int(i))
-        ok, frame = capture.read()
-        if ok:
-            h = max(1, int(frame.shape[0] * width / frame.shape[1]))
-            stack.append(cv2.resize(frame, (width, h)))
-    capture.release()
-    if not stack:
-        raise ValueError(f"no frames could be read from {self.filename}")
-    plate = np.median(np.asarray(stack, dtype=np.float32), axis=0).astype(np.uint8)
+    plate, _ = room_plate_colour(self.filename, n_samples=n_samples, width=width,
+                                 stratify=stratify)
     cv2.imwrite(target_name, plate)
     self.plate_image = MgImage(target_name)
     return self.plate_image

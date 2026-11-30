@@ -105,6 +105,7 @@ from musicalgestures._views import (
 from musicalgestures._zoomview import zoomable_page
 from musicalgestures._plate import (
     room_plate,
+    room_plate_colour,
     occupancy_track,
     restless_map,
     restless_regions,
@@ -114,6 +115,12 @@ from musicalgestures._multishot import (
     multishot,
     choose_spaced,
     body_mask,
+)
+from musicalgestures._spacetime import (
+    held_silhouette,
+    held_axis,
+    held_axes,
+    silhouette_panels,
 )
 from musicalgestures._posetimeline import (
     pose_timeline,

@@ -190,3 +190,51 @@ def oscillating_block_video(path, amplitude=40, period=12, frames=96, size=(320,
          "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "12", *extra, str(path)],
         input=bytes(raw), check=True)
     return str(path)
+
+
+def held_bar_video(path, frames=60, size=(320, 240), body=(40, 120), bar=(28, 4),
+                   angle=30.0, absent_from=None, fps=25):
+    """A solid "person" crossing a textured room with a thin bar held out in front.
+
+    The person is a bright rectangle, so a brightness threshold stands in for a person
+    segmenter; the bar is dark, so that segmenter does not see it and only its difference
+    from the room can bring it into a silhouette. The bar leaves the person's leading edge
+    at `angle` degrees above horizontal. From frame `absent_from` on the room is empty.
+
+    Returns:
+        dict: ``path``, ``fps``, ``angle``, and ``boxes``, one ``(x1, y1, x2, y2)`` of the
+        person per frame or None where the room is empty.
+    """
+    import subprocess
+
+    import cv2
+    import numpy as np
+
+    W, H = size
+    bw, bh = body
+    length, thick = bar
+    rng = np.random.default_rng(0)
+    background = rng.integers(90, 160, size=(H, W), dtype=np.uint8)
+    travel = W - bw - 2 * length - 20
+    y1 = (H - bh) // 2
+    raw, boxes = bytearray(), []
+    for i in range(frames):
+        frame = background.copy()
+        if absent_from is not None and i >= absent_from:
+            boxes.append(None)
+        else:
+            x1 = 10 + int(round(travel * i / max(frames - 1, 1)))
+            a = np.deg2rad(angle)
+            start = (x1 + bw - 1, y1 + bh // 3)
+            end = (int(round(start[0] + length * np.cos(a))),
+                   int(round(start[1] - length * np.sin(a))))
+            cv2.line(frame, start, end, 15, thick)
+            frame[y1:y1 + bh, x1:x1 + bw] = 235
+            boxes.append((x1, y1, x1 + bw, y1 + bh))
+        raw += frame.tobytes()
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "gray",
+         "-s", f"{W}x{H}", "-r", str(fps), "-i", "pipe:0",
+         "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", "-g", "12", str(path)],
+        input=bytes(raw), check=True)
+    return {"path": str(path), "fps": fps, "angle": angle, "boxes": boxes}

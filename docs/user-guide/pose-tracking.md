@@ -61,10 +61,15 @@ Frames the detector missed come back as `NaN`, never interpolated.
 mv.posegram()                          # one landmark per row, coloured by speed
 mv.posegram_spatial()                  # image position on the y-axis, motiongram-like
 mv.pose_timeline(view='strip')         # postures at regular instants; 'room', 'bands'
+mv.pose_timeline(view='marey', every=15)   # every posture, overlapping, time left to right
 ```
 
 All return `MgFigure`. The posegram shows landmark speed, so a held posture is dark; the
-timeline's `bands` view shows joint angles, so a held posture is a flat band. See the
+timeline's `bands` view shows joint angles, so a held posture is a flat band. The `marey`
+view draws every posture as thin light lines on black and moves each one `step` pixels to
+the right of the one before, so you see continuous motion over a few seconds or over a
+whole recording; `every` sets how many frames to skip, and `held=True` adds the axis of a
+held instrument in a second colour. See the
 [`_posegram`](../musicalgestures/_posegram.md) and
 [`_posetimeline`](../musicalgestures/_posetimeline.md) API pages.
 

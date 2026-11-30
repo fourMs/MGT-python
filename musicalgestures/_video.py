@@ -165,6 +165,7 @@ class MgVideo(MgAudio):
     # video has by looking in `self.__dict__`, so giving any of these a value
     # here would make every video claim every result. See issue #346.
     _avg_frame_cache: tuple[str, np.ndarray]
+    _held_plate_cache: tuple[str, np.ndarray]
     _pose_keypoints: dict
     as_avi: "musicalgestures.MgVideo"
     as_mp4: "musicalgestures.MgVideo"
@@ -213,6 +214,7 @@ class MgVideo(MgAudio):
     pose_trajectories_image: MgImage
     pose_video: "musicalgestures.MgVideo"
     pose_waterfall_figure: MgFigure
+    silhouette_panels_image: MgImage
     silhouette_waterfall_figure: MgFigure
     sonomotiongram_audio: MgAudio
     spacetime_volume_figure: MgFigure
@@ -346,6 +348,7 @@ class MgVideo(MgAudio):
     from musicalgestures._spacetime import (  # type: ignore[misc]
         mg_stroboscope as stroboscope,
         mg_silhouette_waterfall as silhouette_waterfall,
+        mg_silhouette_panels as silhouette_panels,
         mg_motionhistory as motionhistory,
         mg_spacetime_volume as spacetime_volume,
     )

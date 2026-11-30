@@ -217,6 +217,10 @@ class MgImage():
     Class for handling images in the Musical Gestures Toolbox.
     """
 
+    #: What the function that made the image reports about it, where it reports anything
+    #: (`silhouette_panels`: panel times, which panels are empty, the shared crop).
+    data: dict | None = None
+
     def __init__(self, filename: str):
         """
         Initializes the MgImage object.

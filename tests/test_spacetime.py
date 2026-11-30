@@ -81,3 +81,34 @@ def test_the_segmenter_is_built_on_an_api_that_still_exists():
         import numpy as np
         out = segmenter(np.full((120, 160, 3), 120, np.uint8))
         assert out is None or out.ndim == 2
+
+
+def test_the_segmenter_survives_a_frame_width_that_is_not_a_multiple_of_four():
+    """MediaPipe aborts the process on such a width once it has found somebody.
+
+    The example video is 518 pixels wide and has a dancer in it, which is the case. Run in
+    a child process, because the failure is an abort and not an exception: in this process
+    it would take the whole test run with it.
+    """
+    import subprocess
+    import sys
+
+    code = (
+        "import warnings, cv2, musicalgestures\n"
+        "from musicalgestures._spacetime import _make_segmenter\n"
+        "warnings.simplefilter('ignore')\n"
+        "segment = _make_segmenter('auto')\n"
+        "capture = cv2.VideoCapture(musicalgestures.examples.dance)\n"
+        "capture.set(cv2.CAP_PROP_POS_FRAMES, 100)\n"
+        "ok, frame = capture.read()\n"
+        "assert ok and frame.shape[1] % 4, frame.shape\n"
+        "if segment is None:\n"
+        "    print('SKIP')\n"
+        "else:\n"
+        "    mask = segment(frame[..., ::-1])\n"
+        "    assert mask is not None and mask.shape == frame.shape[:2], mask\n"
+        "    print('OK')\n")
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-600:]
+    if "SKIP" in done.stdout:
+        pytest.skip("MediaPipe segmentation is not installed")

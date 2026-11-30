@@ -69,6 +69,7 @@ Every analysis method returns its result and also stores it on the video it was 
 | `stroboscope()` | `stroboscope_image` |
 | `spacetime_volume()` | `spacetime_volume_figure` |
 | `silhouette_waterfall()` | `silhouette_waterfall_figure` |
+| `silhouette_panels()` | `silhouette_panels_image` |
 | `pixelarray()` | `frameaverage_image` |
 | `pixelarray_cv2()` | `frameaverage_cv2_image` |
 | `ssm()` | `ssm_figure`, `ssm_combined_image` |

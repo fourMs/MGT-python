@@ -4,6 +4,19 @@ silhouette waterfall, motion history image (MHI), and a 3D space-time silhouette
 
 Silhouettes are extracted with MediaPipe selfie segmentation when available, falling back
 to background subtraction against the average frame (good for static-camera recordings).
+
+**A person segmentation stops at the body.** A musician's silhouette without the instrument
+is half the picture, and no person model returns the trombone. `held_silhouette` therefore
+adds whatever differs from the empty room (`room_plate`) inside a box around the person and
+touches or sits next to the body, and `held_axis` reduces that object to one line, its long
+axis. Both take arrays, so they can be used with any segmenter. They assume a fixed camera,
+one person, and an object that differs from the room: something held in one place for most
+of the recording is part of the plate and is not found.
+
+`silhouette_panels` lays such silhouettes out as a plate of panels at regular intervals, all
+under one crop. It is a function of its own and not a layout of `multishot`, because the two
+choose frames in opposite ways: `multishot` rejects the frames it cannot composite, where a
+panel that holds nobody must stay in its place, empty, and be counted.
 """
 
 from __future__ import annotations
@@ -91,12 +104,21 @@ def _make_segmenter(method: str, num_poses: int = 1, confidence: float = 0.3):
                 running_mode=vision.RunningMode.IMAGE))
 
         def segment(rgb):
+            #: MediaPipe aborts the whole process, with no exception to catch, when it
+            #: is asked for a float mask whose rows are not contiguous in memory, which
+            #: is every frame width that is not a multiple of four (measured on 0.10.35
+            #: with the 518-pixel-wide example video). The frame is therefore widened
+            #: to the next multiple by repeating its last column, and the mask cut back.
+            width = rgb.shape[1]
+            extra = -width % 4
+            if extra:
+                rgb = np.pad(rgb, ((0, 0), (0, extra), (0, 0)), mode='edge')
             image = mp.Image(image_format=mp.ImageFormat.SRGB,
                              data=np.ascontiguousarray(rgb))
             result = landmarker.detect(image)
             if not result.segmentation_masks:
                 return None
-            masks = [m.numpy_view() for m in result.segmentation_masks]
+            masks = [np.squeeze(m.numpy_view())[:, :width] for m in result.segmentation_masks]
             return np.maximum.reduce(masks) if len(masks) > 1 else masks[0]
 
         return segment
@@ -109,7 +131,8 @@ def _make_segmenter(method: str, num_poses: int = 1, confidence: float = 0.3):
         return None
 
 
-def _silhouette(frame: np.ndarray, seg_fn, bg_gray: np.ndarray, threshold: float, kernel_size: int = 5, keep_largest: bool = False):
+def _silhouette(frame: np.ndarray, seg_fn, bg_gray: np.ndarray, threshold: float, kernel_size: int = 5, keep_largest: bool = False,
+                plate: np.ndarray | None = None):
     """
     Return a boolean person/foreground mask for a BGR frame.
 
@@ -120,6 +143,8 @@ def _silhouette(frame: np.ndarray, seg_fn, bg_gray: np.ndarray, threshold: float
             segmentation-confidence cutoff for MediaPipe).
         kernel_size: morphological kernel for open/close cleanup (0 disables).
         keep_largest: keep only the largest connected component — a clean single-person blob.
+        plate: the empty room in colour (`room_plate_colour`), same size as the frame. When
+            given, what the person holds is added to the mask with `held_silhouette`.
     """
     if seg_fn is not None:
         seg = seg_fn(frame[..., ::-1])  # expects RGB
@@ -148,7 +173,300 @@ def _silhouette(frame: np.ndarray, seg_fn, bg_gray: np.ndarray, threshold: float
             largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
             mask = (labels == largest).astype(np.uint8)
 
-    return mask.astype(bool)
+    result: np.ndarray = mask.astype(bool)
+    if plate is not None:
+        return held_silhouette(result, frame, plate)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# What the person holds
+# ---------------------------------------------------------------------------
+
+#: Human-scale defaults. All lengths are fractions of the PERSON'S HEIGHT in the frame, and
+#: areas fractions of the person's area, so the same values hold at any resolution and any
+#: distance from the camera. They were set on a standing trombonist filling two thirds of
+#: the frame height, where they correspond to a 38-level difference, a search box reaching
+#: a quarter of the body height to each side, and pieces of at least a hundred pixels.
+HELD_TOLERANCE = 38.0   #: difference from the room counting as something, 8-bit
+HELD_REACH = 0.25       #: how far to each side of the person an object is looked for
+HELD_REACH_UP = 0.10    #: and above the head
+HELD_REACH_DOWN = 0.05  #: and below the feet, kept small because that is where shadows fall
+HELD_NEAR = 0.03        #: a piece this close to the body counts as held
+HELD_MIN_AREA = 0.002   #: smaller pieces are speckle
+HELD_MARGIN = 0.02      #: band around the body left out of the object, for the mask's edge
+HELD_STICK_OUT = 0.08   #: an object reaches at least this far from the body
+
+
+def _person_box(person: np.ndarray):
+    """The person's bounding box `(x1, y1, x2, y2)`, exclusive at the far side."""
+    ys, xs = np.nonzero(person)
+    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def _disc(radius: float) -> np.ndarray:
+    r = max(1, int(round(radius)))
+    disc: np.ndarray = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    return disc
+
+
+def held_silhouette(person, frame, plate, tolerance: float = HELD_TOLERANCE,
+                    reach: float = HELD_REACH, near: float = HELD_NEAR,
+                    min_area: float = HELD_MIN_AREA) -> np.ndarray:
+    """A person's silhouette together with what the person holds.
+
+    The person mask is united with everything that differs from the empty room inside a
+    box around the person, and of the result only the pieces that touch the body or sit
+    within `near` of it are kept. An instrument, a bow or a stick comes in; a second
+    person across the room, or a door that opened, does not.
+
+    Assumes a fixed camera, one person, and an object that differs from the room by more
+    than `tolerance`. An object the same colour as the wall behind it is not found, and
+    neither is one that stood in the same place for most of the recording, since it is
+    then part of the plate.
+
+    Args:
+        person: `(h, w)` boolean mask of the person, from any segmenter.
+        frame: `(h, w, 3)` frame (or `(h, w)` greyscale), 8-bit.
+        plate: The empty room, same shape as `frame`, from `room_plate_colour`.
+        tolerance (float): Difference from the plate counting as something, on an 8-bit
+            scale, taken as the largest over the colour channels. Defaults to 38.
+        reach (float): How far to each side of the person to look, as a fraction of the
+            person's height. Defaults to 0.25, which covers an instrument at arm's
+            length; the box also extends 0.10 above and 0.05 below.
+        near (float): Largest gap between the body and a piece that still counts as
+            held, as a fraction of the person's height. Defaults to 0.03.
+        min_area (float): Smallest piece kept, as a fraction of the person's area.
+            Defaults to 0.002.
+
+    Returns:
+        np.ndarray: `(h, w)` boolean mask. All False when `person` is empty: without a
+        person there is nothing to hold.
+
+    Raises:
+        ValueError: when `plate` and `frame` differ in shape.
+    """
+    person = np.asarray(person).astype(bool)
+    frame, plate = np.asarray(frame), np.asarray(plate)
+    if frame.shape != plate.shape or frame.shape[:2] != person.shape:
+        raise ValueError(
+            f"the plate {plate.shape}, the frame {frame.shape} and the person mask "
+            f"{person.shape} must be the same size; build the plate at the frame's width")
+    if not person.any():
+        empty: np.ndarray = np.zeros(person.shape, bool)
+        return empty
+
+    x1, y1, x2, y2 = _person_box(person)
+    height = y2 - y1
+    h, w = person.shape
+    bx1, bx2 = max(0, int(x1 - reach * height)), min(w, int(np.ceil(x2 + reach * height)))
+    by1 = max(0, int(y1 - HELD_REACH_UP * height))
+    by2 = min(h, int(np.ceil(y2 + HELD_REACH_DOWN * height)))
+
+    difference = cv2.absdiff(frame, plate)
+    if difference.ndim == 3:
+        difference = difference.max(axis=2)       # any channel differing is enough
+    union = person.astype(np.uint8)
+    union[by1:by2, bx1:bx2] |= (difference[by1:by2, bx1:bx2] > tolerance).astype(np.uint8)
+    union = cv2.morphologyEx(union, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    union = cv2.morphologyEx(union, cv2.MORPH_CLOSE, _disc(0.01 * height))
+
+    #: The person, and what touches or sits next to it. Everything else in the box is
+    #: somebody walking past or the room changing, and is not this person's.
+    body = cv2.dilate(person.astype(np.uint8), _disc(near * height)).astype(bool)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(union, connectivity=8)
+    smallest = min_area * person.sum()
+    keep: np.ndarray = person.copy()
+    for c in range(1, n):
+        if stats[c, cv2.CC_STAT_AREA] < smallest:
+            continue
+        piece = labels == c
+        if (piece & body).any():
+            keep |= piece
+    return keep
+
+
+def held_axis(person, frame, plate, tolerance: float = HELD_TOLERANCE,
+              reach: float = HELD_REACH, near: float = HELD_NEAR,
+              min_area: float = HELD_MIN_AREA, margin: float = HELD_MARGIN,
+              stick_out: float = HELD_STICK_OUT):
+    """The long axis of what a person holds, as one line segment.
+
+    The object is the part of `held_silhouette` that sticks out of the body. Its axis is
+    the first principal component of those pixels, and the segment runs from the 2nd to
+    the 98th percentile of their projection on it, so a few stray pixels do not lengthen
+    the line. A trombone, a flute or a bow becomes one line per frame, which is enough to
+    follow where it points.
+
+    Args:
+        person, frame, plate, tolerance, reach, near, min_area: As for `held_silhouette`.
+        margin (float): Width of a band around the body left out of the object, as a
+            fraction of the person's height. A segmentation mask rarely ends exactly
+            where the body does, and the rim it leaves is not an object. Defaults to
+            0.02.
+        stick_out (float): A piece counts as an object only if some of it lies at least
+            this far from the body, as a fraction of the person's height. Defaults to
+            0.08. This is what tells an instrument from a strip along the body: a
+            performer who stands on one spot is partly in the plate, the difference from
+            it then outlines the body, and such an outline is long and thin like an
+            instrument but never far from the body.
+
+    Returns:
+        tuple or None: `(x1, y1, x2, y2)` in pixels of the frame, or **None** when there
+        is no person or nothing of at least `min_area` sticks out of the body by
+        `stick_out`. No line is returned for an object that was not found.
+    """
+    person = np.asarray(person).astype(bool)
+    if not person.any():
+        return None
+    combined = held_silhouette(person, frame, plate, tolerance, reach, near, min_area)
+    _, y1, _, y2 = _person_box(person)
+    height = y2 - y1
+    body = cv2.dilate(person.astype(np.uint8), _disc(margin * height)).astype(bool)
+    outside = (combined & ~body).astype(np.uint8)
+    outside = cv2.morphologyEx(outside, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(outside, connectivity=8)
+    smallest = max(3.0, min_area * person.sum())
+    distance = cv2.distanceTransform((~person).astype(np.uint8), cv2.DIST_L2, 3)
+    kept = [c for c in range(1, n) if stats[c, cv2.CC_STAT_AREA] >= smallest
+            and distance[labels == c].max() >= stick_out * height]
+    if not kept:
+        return None
+    ys, xs = np.nonzero(np.isin(labels, kept))
+    points = np.column_stack([xs, ys]).astype(float)
+    mean = points.mean(axis=0)
+    _, vectors = np.linalg.eigh(np.cov((points - mean).T))
+    direction = vectors[:, -1]                     # eigh sorts ascending: the last is longest
+    low, high = np.percentile((points - mean) @ direction, [2, 98])
+    a, b = mean + low * direction, mean + high * direction
+    return float(a[0]), float(a[1]), float(b[0]), float(b[1])
+
+
+def _resolve_segmenter(segmenter):
+    """A person segmenter from a name or a callable. None means difference from the plate."""
+    if callable(segmenter):
+        return segmenter
+    return _make_segmenter(segmenter)
+
+
+def _person_mask(frame: np.ndarray, segment, plate: np.ndarray, threshold: float,
+                 tolerance: float, min_person: float):
+    """The one person in a BGR frame as a boolean mask, or None when nobody is found."""
+    if segment is not None:
+        raw = segment(frame[..., ::-1])            # segmenters take RGB
+        if raw is None:
+            return None
+        mask = (np.squeeze(np.asarray(raw)) > threshold).astype(np.uint8)
+        if mask.shape != frame.shape[:2]:
+            mask = cv2.resize(mask, (frame.shape[1], frame.shape[0]),
+                              interpolation=cv2.INTER_NEAREST)
+    else:
+        from musicalgestures._multishot import body_mask
+        mask, _ = body_mask(frame, plate, tolerance=tolerance)
+    #: One person: the largest piece. Two people in shot give the larger one.
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    if n < 2:
+        return None
+    largest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    if stats[largest, cv2.CC_STAT_AREA] < min_person * mask.size:
+        return None
+    person: np.ndarray = labels == largest
+    return person
+
+
+def _working_size(capture, width):
+    source_w = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+    source_h = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    if source_w <= 0 or source_h <= 0:
+        raise ValueError("the video could not be opened, so there are no frames to read")
+    width = source_w if width is None else min(int(width), source_w)   # never enlarged
+    return source_w, width, max(1, int(source_h * width / source_w))
+
+
+def held_axes(video, times=None, every: int = 1, segmenter="auto", plate=None,
+              width: int | None = 1280, threshold: float = 0.5,
+              tolerance: float = HELD_TOLERANCE, reach: float = HELD_REACH,
+              near: float = HELD_NEAR, min_area: float = HELD_MIN_AREA,
+              margin: float = HELD_MARGIN, stick_out: float = HELD_STICK_OUT,
+              min_person: float = 0.004) -> np.ndarray:
+    """`held_axis` through a video: one row per frame, or one per given time.
+
+    The result lines up with pose landmarks and is what
+    `pose_timeline(view='marey', segments=...)` draws as the instrument.
+
+    Args:
+        video: Path to the video.
+        times (sequence, optional): Seconds at which to measure, ascending, such as the
+            ``time`` array of a landmark extraction. Defaults to None, meaning the
+            video's own frames.
+        every (int): Without `times`, measure every n-th frame; the frames between are
+            NaN. Defaults to 1.
+        segmenter: `'auto'`, `'mediapipe'` or `'bgsub'` as for the other silhouettes, or a
+            function that takes an RGB frame and returns a float mask in 0..1, or None
+            when it finds nobody. Defaults to `'auto'`.
+        plate (optional): The empty room in colour at `width`. Built with
+            `room_plate_colour` when not given.
+        width (int, optional): Working width in pixels; a narrower video keeps its own.
+            Defaults to 1280.
+        threshold (float): Cutoff on the segmenter's mask. Defaults to 0.5.
+        tolerance, reach, near, min_area, margin, stick_out: As for `held_axis`.
+        min_person (float): A person covers at least this fraction of the frame.
+            Defaults to 0.004.
+
+    Returns:
+        np.ndarray: `(frames, 4)`, or `(len(times), 4)`, of `x1, y1, x2, y2` in pixels of
+        the SOURCE video. NaN where the frame was not measured, held nobody, or held
+        nothing that sticks out.
+
+    Raises:
+        ValueError: when the video cannot be read, so that no plate can be built.
+    """
+    from musicalgestures._plate import room_plate_colour
+
+    capture = cv2.VideoCapture(str(video))
+    try:
+        source_w, work_w, _ = _working_size(capture, width)
+        total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
+        if plate is None:
+            plate, _ = room_plate_colour(video, n_samples=min(300, max(8, total)),
+                                         width=work_w, max_frames=60)
+        segment = _resolve_segmenter(segmenter)
+        if times is None:
+            wanted = np.arange(0, total, max(1, int(every)))
+            axes = np.full((total, 4), np.nan)
+            rows = wanted
+        else:
+            wanted = np.clip(np.round(np.asarray(times, dtype=float) * fps).astype(int),
+                             0, max(0, total - 1))
+            axes = np.full((len(wanted), 4), np.nan)
+            rows = np.arange(len(wanted))
+        pb = MgProgressbar(total=max(1, len(wanted)), prefix='Finding the held object:')
+        position, frame = -1, None
+        for done, (row, index) in enumerate(zip(rows, wanted)):
+            #: Read on where the next frame is close, seek where it is far: seeking
+            #: for every frame is slow, and reading through minutes to reach one is too.
+            if index < position or index - position > 4 * fps or position < 0:
+                capture.set(cv2.CAP_PROP_POS_FRAMES, int(index))
+                position = int(index) - 1
+            ok = True
+            while position < index and ok:
+                ok = capture.grab()
+                position += 1
+            ok, frame = capture.retrieve() if ok else (False, None)
+            if not ok:
+                break
+            frame = cv2.resize(frame, (plate.shape[1], plate.shape[0]))
+            person = _person_mask(frame, segment, plate, threshold, tolerance, min_person)
+            if person is not None:
+                axis = held_axis(person, frame, plate, tolerance, reach, near, min_area,
+                                 margin, stick_out)
+                if axis is not None:
+                    axes[row] = np.asarray(axis) * (source_w / plate.shape[1])
+            pb.progress(done + 1)
+    finally:
+        capture.release()
+    return axes
 
 
 def _average_frame(self: "musicalgestures.MgVideo"):
@@ -175,6 +493,290 @@ def _average_frame(self: "musicalgestures.MgVideo"):
     result = np.rint(acc / n).astype(np.uint8)
     self._avg_frame_cache = (self.filename, result)
     return result
+
+
+def _held_plate(self: "musicalgestures.MgVideo") -> np.ndarray:
+    """The empty room in colour at the video's own size, cached like the average frame."""
+    from musicalgestures._plate import room_plate_colour
+
+    cache = getattr(self, '_held_plate_cache', None)
+    if cache is not None and cache[0] == self.filename:
+        plate: np.ndarray = cache[1]
+        return plate
+    plate, _ = room_plate_colour(self.filename, width=self.width, max_frames=60)
+    if plate.shape[:2] != (self.height, self.width):
+        plate = cv2.resize(plate, (self.width, self.height))
+    self._held_plate_cache = (self.filename, plate)
+    return plate
+
+
+# ---------------------------------------------------------------------------
+# Silhouette panels
+# ---------------------------------------------------------------------------
+
+PAPER = (233, 224, 204)     #: panel ground, RGB
+INK = (43, 33, 24)          #: silhouette
+LINE = (252, 250, 245)      #: stick figure on the silhouette
+GROUND = (52, 40, 30)       #: the sheet the panels are mounted on
+
+
+def _panel_bones(n_landmarks: int):
+    """Body bones, joints and head landmark for the stick figure, by landmark count."""
+    if n_landmarks == 33:
+        from musicalgestures._pose import MEDIAPIPE_POSE_CONNECTIONS
+        bones = [(a, b) for a, b in MEDIAPIPE_POSE_CONNECTIONS if 11 <= a <= 28 and 11 <= b <= 28
+                 and not (15 <= a <= 22 and 15 <= b <= 22)]
+        return bones, (11, 12), 0
+    if n_landmarks == 17:
+        from musicalgestures._posetools import COCO_SKELETON
+        return [(a, b) for a, b in COCO_SKELETON if a >= 5 and b >= 5], (5, 6), 0
+    raise ValueError(
+        f"no stick figure is defined for {n_landmarks} landmarks; pass the 33 MediaPipe "
+        f"or the 17 COCO landmarks")
+
+
+def silhouette_panels(video, n_panels: int = 12, start: float = 0.0, step: float | None = None,
+                      times=None, landmarks=None, landmark_times=None,
+                      landmark_width: int | None = None, held: bool = True,
+                      segmenter="auto", plate=None, width: int | None = 1280,
+                      cols: int | None = None, panel_height: int = 420,
+                      paper=PAPER, ink=INK, line=LINE, ground=GROUND, title: str | None = None,
+                      threshold: float = 0.5, tolerance: float = HELD_TOLERANCE,
+                      reach: float = HELD_REACH, near: float = HELD_NEAR,
+                      min_area: float = HELD_MIN_AREA, min_person: float = 0.004,
+                      min_visibility: float = 0.5):
+    """A plate of panels: one person as a dark silhouette at regular intervals.
+
+    The layout of Eadweard Muybridge's plates of human and animal locomotion: a row of
+    panels, each one instant, numbered and timed. Each panel shows the person as a dark
+    silhouette on a paper-coloured ground, with a light stick figure on top when
+    landmarks are given. **All panels share one crop**, computed from every panel, so a
+    step to the side shows as a change of place and not only as a change of shape. With
+    `held=True` the silhouette includes what the person holds (`held_silhouette`).
+
+    Assumes a fixed camera and one person. Where several people are in shot, the largest
+    is taken.
+
+    Args:
+        video: Path to the video.
+        n_panels (int): How many panels, when `times` is not given. Defaults to 12.
+        start (float): Time of the first panel, in seconds. Defaults to 0.
+        step (float, optional): Seconds between panels. Defaults to None, which spreads
+            the panels evenly from `start` to the end of the recording.
+        times (sequence, optional): The panels' times in seconds, in place of `n_panels`,
+            `start` and `step`.
+        landmarks (optional): `(frames, 33, 3)` or `(frames, 17, 3)` pose landmarks in
+            pixels, as the pose extractors return them, for the stick figure.
+        landmark_times (optional): Seconds per landmark row. Defaults to None, meaning one
+            row per video frame.
+        landmark_width (int, optional): Width of the frames the landmarks were measured
+            on, when the extractor resized them. Defaults to the video's own width.
+        held (bool): Include what the person holds. Defaults to True. The object must
+            differ from the empty room, and must not stay in one place for most of the
+            recording.
+        segmenter: `'auto'`, `'mediapipe'` or `'bgsub'` as for the other silhouettes, or a
+            function that takes an RGB frame and returns a float mask in 0..1, or None
+            when it finds nobody. Defaults to `'auto'`.
+        plate (optional): The empty room in colour at `width`. Built with
+            `room_plate_colour` when not given; only needed for `held=True` and for
+            `segmenter='bgsub'`.
+        width (int, optional): Working width in pixels; a narrower video keeps its own.
+            Defaults to 1280.
+        cols (int, optional): Panels per row. Defaults to all in one row up to 12.
+        panel_height (int): Height of one panel in pixels. Defaults to 420.
+        paper, ink, line, ground (tuple): RGB colours of the panel ground, the silhouette,
+            the stick figure and the sheet behind the panels.
+        title (str, optional): A line of text above the panels.
+        threshold (float): Cutoff on the segmenter's mask. Defaults to 0.5.
+        tolerance, reach, near, min_area: As for `held_silhouette`.
+        min_person (float): A person covers at least this fraction of the frame; smaller
+            masks count as nobody. Defaults to 0.004.
+        min_visibility (float): Landmarks below this are not drawn. Defaults to 0.5.
+
+    Returns:
+        tuple: `(picture, info)`. `picture` is BGR uint8. `info` holds `times`, `found`
+        (one boolean per panel), `n_empty`, `crop` (`x1, y1, x2, y2` in working pixels),
+        `panel_size` (`width, height`), `cols`, `rows`, `pad`, `top`, `areas` (silhouette
+        pixels per panel, before scaling) and `ink` (silhouette pixels in the picture).
+
+    Raises:
+        ValueError: when no panel holds a person, when a frame cannot be read, or when the
+            room plate cannot be built. **A panel without a person is left empty**, is
+            reported in `info` and raises a `RuntimeWarning` with the count.
+    """
+    from musicalgestures._plate import room_plate_colour
+
+    capture = cv2.VideoCapture(str(video))
+    try:
+        source_w, work_w, work_h = _working_size(capture, width)
+        fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
+        total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        duration = total / fps
+        if times is None:
+            if n_panels < 1:
+                raise ValueError("n_panels must be at least 1")
+            if step is None:
+                step = (duration - start) / n_panels
+            times = start + np.arange(int(n_panels)) * float(step)
+        times = np.asarray(times, dtype=float)
+        if times.size == 0:
+            raise ValueError("no panel times were given")
+        if times.min() < 0 or times.max() > duration:
+            raise ValueError(
+                f"panel times run from {times.min():.2f} to {times.max():.2f} s, outside "
+                f"the recording's 0 to {duration:.2f} s")
+
+        segment = _resolve_segmenter(segmenter)
+        if plate is None and (held or segment is None):
+            plate, _ = room_plate_colour(video, n_samples=min(300, max(8, total)),
+                                         width=work_w, max_frames=60)
+        if plate is not None:
+            work_h, work_w = plate.shape[:2]
+
+        silhouettes: list = []
+        for t in times:
+            capture.set(cv2.CAP_PROP_POS_FRAMES, min(total - 1, int(round(t * fps))))
+            ok, frame = capture.read()
+            if not ok:
+                raise ValueError(f"{video}: the frame at {t:.2f} s could not be read")
+            frame = cv2.resize(frame, (work_w, work_h))
+            person = _person_mask(frame, segment, plate, threshold, tolerance, min_person)
+            if person is not None and held:
+                person = held_silhouette(person, frame, plate, tolerance, reach, near, min_area)
+            silhouettes.append(person)
+    finally:
+        capture.release()
+
+    found = np.array([m is not None for m in silhouettes])
+    if not found.any():
+        raise ValueError(
+            f"no person was found in any of the {len(times)} panels of {video}; an empty "
+            f"plate is not a result. Check the times, the segmenter and `min_person`.")
+    n_empty = int((~found).sum())
+    if n_empty:
+        warnings.warn(f"{n_empty} of {len(times)} panels hold no person and are left empty.",
+                      RuntimeWarning, stacklevel=2)
+
+    #: One crop for every panel, from all of them, with a little air around it.
+    boxes = np.array([_person_box(m) for m in silhouettes if m is not None])
+    air = 0.05 * (boxes[:, 3].max() - boxes[:, 1].min())
+    cx1 = max(0, int(boxes[:, 0].min() - air))
+    cy1 = max(0, int(boxes[:, 1].min() - air))
+    cx2 = min(work_w, int(np.ceil(boxes[:, 2].max() + air)))
+    cy2 = min(work_h, int(np.ceil(boxes[:, 3].max() + air)))
+    scale = panel_height / (cy2 - cy1)
+    panel_w = max(1, int(round((cx2 - cx1) * scale)))
+
+    def bgr(colour):
+        return tuple(int(c) for c in colour[::-1])
+
+    unit = panel_height / 420.0                  # text and strokes follow the panel size
+    pad, label_h = max(4, int(round(10 * unit))), int(round(34 * unit))
+    top = int(round(70 * unit)) if title else pad
+    cols = int(cols) if cols else min(len(times), 12)
+    rows = int(np.ceil(len(times) / cols))
+    sheet: np.ndarray = np.full((top + rows * (panel_height + label_h + pad) + pad,
+                     cols * (panel_w + pad) + pad, 3), bgr(ground), np.uint8)
+    if title:
+        cv2.putText(sheet, title, (pad + 2, int(46 * unit)), cv2.FONT_HERSHEY_DUPLEX,
+                    1.0 * unit, bgr(paper), max(1, int(round(2 * unit))), cv2.LINE_AA)
+
+    bones: list = []
+    joints: list = []
+    head = 0
+    if landmarks is not None:
+        landmarks = np.asarray(landmarks, dtype=float)
+        bones, shoulders, head = _panel_bones(landmarks.shape[1])
+        joints = sorted({i for bone in bones for i in bone})
+        to_work = work_w / float(landmark_width or source_w)
+        rows_t = (np.arange(len(landmarks)) / fps if landmark_times is None
+                  else np.asarray(landmark_times, dtype=float))
+
+    ink_pixels = 0
+    for i, (t, mask) in enumerate(zip(times, silhouettes)):
+        r, c = divmod(i, cols)
+        x0, y0 = pad + c * (panel_w + pad), top + r * (panel_height + label_h + pad)
+        panel: np.ndarray = np.full((panel_height, panel_w, 3), bgr(paper), np.uint8)
+        if mask is not None:
+            small = cv2.resize(mask[cy1:cy2, cx1:cx2].astype(np.uint8), (panel_w, panel_height),
+                               interpolation=cv2.INTER_AREA) > 0
+            panel[small] = bgr(ink)
+            ink_pixels += int(small.sum())
+            if landmarks is not None:
+                pose = landmarks[int(np.argmin(np.abs(rows_t - t)))]
+                seen = np.isfinite(pose[:, 0]) & (np.nan_to_num(pose[:, 2]) >= min_visibility)
+                def point(k, pose=pose):
+                    return (int(round((pose[k, 0] * to_work - cx1) * scale)),
+                            int(round((pose[k, 1] * to_work - cy1) * scale)))
+
+                stroke = max(1, int(round(3 * unit)))
+                for a, b in bones:
+                    if seen[a] and seen[b]:
+                        cv2.line(panel, point(a), point(b), bgr(line), stroke, cv2.LINE_AA)
+                for k in joints:
+                    if seen[k]:
+                        cv2.circle(panel, point(k), max(2, int(round(5 * unit))), bgr(line), -1, cv2.LINE_AA)
+                if seen[head]:
+                    cv2.circle(panel, point(head), max(3, int(round(9 * unit))), bgr(line), -1, cv2.LINE_AA)
+        sheet[y0:y0 + panel_height, x0:x0 + panel_w] = panel
+        baseline = y0 + panel_height + int(round(25 * unit))
+        cv2.putText(sheet, f"{i + 1}", (x0 + 4, baseline), cv2.FONT_HERSHEY_DUPLEX,
+                    0.7 * unit, bgr(paper), 1, cv2.LINE_AA)
+        minutes, seconds = divmod(float(t), 60)
+        label = f"{int(minutes)}:{seconds:04.1f}"
+        (label_w, _), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_DUPLEX, 0.6 * unit, 1)
+        cv2.putText(sheet, label, (x0 + panel_w - label_w - 4, baseline),
+                    cv2.FONT_HERSHEY_DUPLEX, 0.6 * unit, bgr(paper), 1, cv2.LINE_AA)
+
+    info = {"times": times, "found": found, "n_empty": n_empty,
+            "crop": (cx1, cy1, cx2, cy2), "panel_size": (panel_w, panel_height),
+            "cols": cols, "rows": rows, "pad": pad, "top": top,
+            "areas": np.array([0 if m is None else int(m.sum()) for m in silhouettes]),
+            "ink": ink_pixels}
+    return sheet, info
+
+
+def mg_silhouette_panels(self: "musicalgestures.MgVideo", n_panels: int = 12, start: float = 0.0,
+                         step: float | None = None, times=None, landmarks=None,
+                         landmark_times=None, landmark_width: int | None = None,
+                         held: bool = True, segmenter="auto", width: int | None = 1280,
+                         cols: int | None = None, panel_height: int = 420,
+                         paper=PAPER, ink=INK, line=LINE, ground=GROUND, title: str | None = None,
+                         target_name: str | None = None, overwrite: bool = True,
+                         **kwargs) -> "MgImage":
+    """A plate of silhouette panels of this recording, as an `MgImage`.
+
+    The method form of `silhouette_panels`; see that function for the arguments. Further
+    keyword arguments are passed on to it.
+
+    Args:
+        landmarks (optional): Pose landmarks for the stick figure, or True to extract
+            them from the whole video with `extract_pose_landmarks` first, which takes
+            about as long as playing it.
+        target_name (str, optional): Output name. Defaults to "_silhouette_panels.png".
+        overwrite (bool, optional): Overwrite or auto-increment. Defaults to True.
+
+    Returns:
+        MgImage: the picture. What `silhouette_panels` reports about it, including the
+        number of empty panels, is in its `data` attribute.
+    """
+    if landmarks is True:
+        from musicalgestures._posetools import extract_pose_landmarks
+        result = extract_pose_landmarks(self.filename, quiet=True, verbose=False)
+        landmarks, landmark_times = result["landmarks"], result.get("time")
+        landmark_width = result.get("width") or landmark_width
+
+    target_name = resolve_filename(self.of, '_silhouette_panels.png', target_name, overwrite)
+    picture, info = silhouette_panels(
+        self.filename, n_panels=n_panels, start=start, step=step, times=times,
+        landmarks=landmarks, landmark_times=landmark_times, landmark_width=landmark_width,
+        held=held, segmenter=segmenter, width=width, cols=cols, panel_height=panel_height,
+        paper=paper, ink=ink, line=line, ground=ground, title=title, **kwargs)
+    cv2.imwrite(target_name, picture)
+    image = MgImage(target_name)
+    image.data = info
+    self.silhouette_panels_image = image
+    return image
 
 
 # ---------------------------------------------------------------------------
@@ -228,7 +830,7 @@ def mg_stroboscope(self: "musicalgestures.MgVideo", n_samples: int = 12, method:
 
 def mg_silhouette_waterfall(self: "musicalgestures.MgVideo", n_samples: int = 40, method: str = 'auto', threshold: float = 0.1, kernel_size: int = 5,
                             keep_largest: bool = False, axis: str = 'horizontal', cmap: str = 'viridis', dpi: int = 200,
-                            elev: float = 35, azim: float = -60, axes: bool = True, crop: bool = False, target_name: str | None = None, overwrite: bool = True) -> "MgFigure":
+                            elev: float = 35, azim: float = -60, axes: bool = True, crop: bool = False, held: bool = False, target_name: str | None = None, overwrite: bool = True) -> "MgFigure":
     """
     Renders a 3D silhouette waterfall: the per-frame silhouette projected onto one spatial
     axis and stacked as cascading curves along a time (depth) axis, so the body's occupancy
@@ -252,6 +854,9 @@ def mg_silhouette_waterfall(self: "musicalgestures.MgVideo", n_samples: int = 40
             render with all axes and text removed. Defaults to True.
         crop (bool, optional): Tighten the spatial axis to the occupied (nonzero) extent and trim
             the surrounding whitespace, so the figure shows mostly the data. Defaults to False.
+        held (bool, optional): Include what the person holds, such as an instrument, in the
+            silhouette (`held_silhouette`). Needs a fixed camera, since it compares each frame
+            with the empty room. Defaults to False.
         target_name (str, optional): Output name. Defaults to None ("_silhouette_waterfall.png").
         overwrite (bool, optional): Overwrite or auto-increment the filename. Defaults to True.
 
@@ -267,6 +872,7 @@ def mg_silhouette_waterfall(self: "musicalgestures.MgVideo", n_samples: int = 40
     avg = _average_frame(self)
     bg_gray = cv2.cvtColor(avg, cv2.COLOR_BGR2GRAY).astype(np.float32)
     seg_fn = _make_segmenter(method)
+    room = _held_plate(self) if held else None
 
     total = int(self.length)
     sample_idx = sorted(set(np.linspace(0, total - 1, min(n_samples, total)).astype(int).tolist()))
@@ -278,7 +884,7 @@ def mg_silhouette_waterfall(self: "musicalgestures.MgVideo", n_samples: int = 40
     i = 0
     for frame in _iter_frames(self):
         if i in sample_set:
-            mask = _silhouette(frame, seg_fn, bg_gray, threshold, kernel_size, keep_largest)
+            mask = _silhouette(frame, seg_fn, bg_gray, threshold, kernel_size, keep_largest, plate=room)
             if axis == 'horizontal':
                 profiles.append(mask.sum(axis=0).astype(np.float32))   # over x (length W)
             else:
@@ -426,7 +1032,7 @@ def mg_motionhistory(self: "musicalgestures.MgVideo", threshold: float = 0.05, d
 
 def mg_spacetime_volume(self: "musicalgestures.MgVideo", n_samples: int = 50, downsample: int = 8, method: str = 'auto', threshold: float = 0.1,
                         kernel_size: int = 5, keep_largest: bool = False, cmap: str = 'viridis', dpi: int = 200,
-                        elev: float = 20, azim: float = -60, target_name: str | None = None, overwrite: bool = True) -> "MgFigure":
+                        elev: float = 20, azim: float = -60, held: bool = False, target_name: str | None = None, overwrite: bool = True) -> "MgFigure":
     """
     Renders a 3D space-time scatter of the person's silhouette: points (x, y, t) where the
     silhouette is present, with time on the depth axis and colour, showing how the body
@@ -443,6 +1049,9 @@ def mg_spacetime_volume(self: "musicalgestures.MgVideo", n_samples: int = 50, do
         dpi (int, optional): Output DPI. Defaults to 200.
         elev (float, optional): 3D elevation angle. Defaults to 20.
         azim (float, optional): 3D azimuth angle. Defaults to -60.
+        held (bool, optional): Include what the person holds, such as an instrument, in the
+            silhouette (`held_silhouette`). Needs a fixed camera, since it compares each frame
+            with the empty room. Defaults to False.
         target_name (str, optional): Output name. Defaults to None ("_spacetime_volume.png").
         overwrite (bool, optional): Overwrite or auto-increment the filename. Defaults to True.
 
@@ -458,6 +1067,7 @@ def mg_spacetime_volume(self: "musicalgestures.MgVideo", n_samples: int = 50, do
     avg = _average_frame(self)
     bg_gray = cv2.cvtColor(avg, cv2.COLOR_BGR2GRAY).astype(np.float32)
     seg_fn = _make_segmenter(method)
+    room = _held_plate(self) if held else None
 
     total = int(self.length)
     sample_idx = set(np.linspace(0, total - 1, min(n_samples, total)).astype(int).tolist())
@@ -467,7 +1077,7 @@ def mg_spacetime_volume(self: "musicalgestures.MgVideo", n_samples: int = 50, do
     i = 0
     for frame in _iter_frames(self):
         if i in sample_idx:
-            mask = _silhouette(frame, seg_fn, bg_gray, threshold, kernel_size, keep_largest)
+            mask = _silhouette(frame, seg_fn, bg_gray, threshold, kernel_size, keep_largest, plate=room)
             sub = mask[::downsample, ::downsample]
             yy, xx = np.nonzero(sub)
             xs.append(xx * downsample)

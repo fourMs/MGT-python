@@ -1,6 +1,6 @@
 # Pose timeline
 
-Postures and trajectories over time, flat enough to read at a glance. Three views of one
+Postures and trajectories over time, flat enough to read at a glance. Four views of one
 pose pipeline, behind one function.
 
 ```python
@@ -10,9 +10,10 @@ video = mg.MgVideo("session.mp4")
 video.pose_timeline(view='strip', trajectories='traces')   # postures, each with a history
 video.pose_timeline(view='room')                           # skeletons where they stood
 video.pose_timeline(view='bands')                          # an hour compressed to a strip
+video.pose_timeline(view='marey', every=15)                # every posture, overlapping
 ```
 
-## The three views
+## The four views
 
 **`strip`**—postures at regular instants, each centred and scaled so two can be compared
 even if the dancer was at different distances, with the body's path underneath.
@@ -38,6 +39,40 @@ so the two can be read row for row.
 
 *The same recording as bands: the arm and hand rows carry the dance, the legs hold
 still, and the white columns are frames the detector missed—gaps stay gaps.*
+
+**`marey`** draws every posture as thin light lines with dots at the joints on black, at
+its true size and place, and moves each one `step` pixels further right than the one before.
+Postures overlap, time runs left to right, and the picture is brightest where the body
+dwelt. It follows Étienne-Jules Marey's chronophotographs on a fixed plate, which show a
+figure in a black suit with white stripes as a train of overlapping line figures.
+
+![pose_timeline marey view of the bundled dancer example](../images/examples/dancer_pose_timeline_marey.png)
+
+*The first 20 seconds of the bundled `dancer.avi`, 500 postures at 3 pixels apart: the arms
+rise and fall while the legs stay in place.*
+
+Where `strip` picks a dozen postures and normalises each, `marey` draws them all and
+normalises none, so it shows the motion between the moments and keeps a step to the side as
+a step to the side. It needs pixel landmarks from a fixed camera, in the 33-point or the
+17-point topology.
+
+- `step` is the shift per posture in output pixels (default 3). The strip is the body's width
+  plus `step` for every posture after the first, plus margins.
+- `every` draws every n-th frame. A few seconds can be drawn frame by frame. For a quarter
+  of an hour at 30 frames a second, `every=15` gives two postures a second: about 1,800
+  postures and 5,400 pixels. A strip wider than 32,000 pixels is refused with an error that
+  names the two parameters.
+- `times` gives the axis in seconds, and in minutes and seconds from two minutes on.
+- `segments` takes one extra line per frame, `(frames, 4)` as `x1, y1, x2, y2`, drawn in a
+  second colour and moved with its posture. It is meant for the axis of a held instrument
+  from [`held_axes`](_spacetime.md). The method form computes it with `held=True`:
+
+```python
+video.pose_timeline(view='marey', every=15, held=True)     # body and instrument
+```
+
+A posture the detector missed is left out and its place in time stays open. The figure is
+laid out in pixels, so save it at the `dpi` it was made with.
 
 ## Trajectories on the strip
 

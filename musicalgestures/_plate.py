@@ -30,7 +30,7 @@ from __future__ import annotations
 import numpy as np
 
 __all__ = ["sample_frame_indices", "plate_from_stack", "occupancy_from_plate",
-           "refine_indices", "room_plate", "occupancy_track",
+           "refine_indices", "room_plate", "room_plate_colour", "occupancy_track",
            "restless_map", "restless_regions"]
 
 
@@ -245,6 +245,53 @@ def room_plate(video, n_samples: int = 400, width: int = 320,
             f"anything standing there will be treated as furniture",
             RuntimeWarning, stacklevel=2)
     return refined, used
+
+
+def room_plate_colour(video, n_samples: int = 300, width: int = 960,
+                      stratify: bool = True, max_frames: int | None = None):
+    """The empty room in colour, from the frames the grey plate was built from.
+
+    `room_plate` works in greyscale at a small width, which is enough to choose frames.
+    Compositing and differencing need colour at a working width, so the median is taken
+    again, in colour, over the very frames the grey pass chose; a fresh draw would be a
+    different room.
+
+    Args:
+        video: Path to the video.
+        n_samples (int): Frames the grey pass samples. Defaults to 300.
+        width (int): Width of the colour plate in pixels. Defaults to 960.
+        stratify (bool): Spread the grey pass's second selection over the recording.
+            Defaults to True.
+        max_frames (int, optional): Use at most this many of the chosen frames, evenly
+            spread, which bounds memory at large widths. Defaults to None, meaning all.
+
+    Returns:
+        tuple: `(plate, indices_used)`, the plate as BGR uint8.
+
+    Raises:
+        ValueError: when no frame could be read, so that there is no room to return.
+    """
+    import cv2
+
+    _, used = room_plate(video, n_samples=n_samples, width=width, stratify=stratify)
+    used = np.asarray(used, dtype=int)
+    if max_frames is not None and len(used) > max_frames:
+        used = used[np.linspace(0, len(used) - 1, int(max_frames)).round().astype(int)]
+    capture = cv2.VideoCapture(str(video))
+    stack = []
+    for i in used:
+        capture.set(cv2.CAP_PROP_POS_FRAMES, int(i))
+        ok, frame = capture.read()
+        if ok:
+            h = max(1, int(frame.shape[0] * width / frame.shape[1]))
+            stack.append(cv2.resize(frame, (width, h)))
+    capture.release()
+    if not stack:
+        raise ValueError(f"{video}: no frames could be read, so no room plate can be built")
+    #: The stack stays uint8: the median of whole numbers is the same either way, and a
+    #: float copy of a few hundred colour frames is gigabytes.
+    plate: np.ndarray = np.median(np.asarray(stack), axis=0).astype(np.uint8)
+    return plate, used
 
 
 def occupancy_track(video, plate, every_n: int = 25, width: int = 320,
