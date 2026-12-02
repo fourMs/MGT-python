@@ -1,6 +1,8 @@
-# Examples and Tutorials
+# Examples
 
-This page provides working examples for common MGT-python tasks.
+This page gives working examples for common tasks, each run on the example videos that
+come with the toolbox. The [Quick Start](quickstart.md) is the shorter first read; the
+[Gallery](gallery.md) indexes every picture by what it looks like.
 
 ## The two example videos
 
@@ -68,8 +70,8 @@ import musicalgestures as mg
 
 mv = mg.MgVideo(mg.examples.pianist)
 
-# Video visualizations
-motiongrams = mv.motiongrams()   # MgList: [vertical MgImage, horizontal MgImage]
+# Video visualisations
+motiongrams = mv.motiongrams()   # MgList: [x-motiongram (tall), y-motiongram (wide)]
 average_img = mv.average()       # MgImage: pixel average of all frames
 
 motiongrams[0].show()   # x-motiongram
@@ -206,11 +208,11 @@ import musicalgestures as mg
 
 mv = mg.MgVideo(mg.examples.dance)
 
-# Dense optical flow — colors encode direction, brightness encodes speed
+# Dense optical flow: colours encode direction, brightness encodes speed
 flow_dense = mv.flow.dense()
 flow_dense.show()
 
-# Sparse optical flow — tracks a set of feature points
+# Sparse optical flow: tracks a set of feature points
 flow_sparse = mv.flow.sparse()
 flow_sparse.show()
 
@@ -284,7 +286,7 @@ print(md.data['motion_entropy'], md.data['dominant_freq'])
 md.show()                                    # QoM time series + power spectrum
 ```
 
-![Motion descriptors of dance.avi](images/examples/motiondescriptors.png)
+![Motion descriptors of the dance example](images/examples/motiondescriptors.png)
 
 ### Example 8c: Pose waterfall and segment statistics
 
@@ -444,7 +446,7 @@ spectrogram = mv.audio.spectrogram(title='Spectrogram')
 tempogram = mv.audio.tempogram(title='Tempogram')
 descriptors = mv.audio.descriptors(title='Descriptors')
 
-# motiongrams() returns MgList — index 0 is horizontal, 1 is vertical
+# motiongrams() returns an MgList: index 0 is the x-motiongram, 1 the y-motiongram
 motiongrams = mv.motiongrams()
 
 # Combine into a single stacked time-aligned figure
@@ -478,7 +480,7 @@ mg.MgVideo(mg.examples.dance, skip=15).motionvideo().average().show()
 
 ## Gallery
 
-A visual tour of the outputs produced by the methods above. Each image was rendered from one of the bundled example clips (`mg.examples.dance` or `mg.examples.pianist`).
+A visual tour of the outputs produced by the methods above; the [Gallery](gallery.md) page links each kind of picture to the page that explains it. Each image was rendered from one of the bundled example clips (`mg.examples.dance` or `mg.examples.pianist`).
 
 ### Motion
 
@@ -544,15 +546,16 @@ A visual tour of the outputs produced by the methods above. Each image was rende
 
 ### Space-time
 
-**Stroboscope**
+**Multishot**
 
-![Stroboscope](images/examples/stroboscope.png)
+![Multishot, evenly sampled](images/examples/stroboscope.png)
 
-**Multishot build-up** — `multishot(animate=True)`
+*`mv.multishot(select='even', background='average', colorize=True)`: successive
+moments superimposed in one frame.*
+
+**Multishot build-up**: `multishot(animate=True)`
 
 ![Animated multishot build-up](images/examples/dancer_multishot_build.gif)
-
-*`mv.stroboscope()`—successive poses superimposed in one frame.*
 
 **Silhouette waterfall**
 
@@ -658,7 +661,7 @@ A visual tour of the outputs produced by the methods above. Each image was rende
 
 ![Pose center](images/examples/pose_center.png)
 
-*Trajectory of the body's centre of mass.*
+*Pose data centred on its overall centroid (`pose_center`).*
 
 **Pose distance**
 
@@ -744,6 +747,6 @@ A visual tour of the outputs produced by the methods above. Each image was rende
 
 ## Next Steps
 
-- **[User Guide](user-guide/loading.md)**—Loading, preprocessing, and all analysis methods
-- **[API Reference](musicalgestures/index.md)**—Complete function reference
-- **[Wiki](https://github.com/fourMs/MGT-python/wiki)**—Visual examples and how-tos
+- [User Guide](user-guide/loading.md): loading, preprocessing, and all analysis methods
+- [API Reference](musicalgestures/index.md): the complete function reference
+- [Wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter

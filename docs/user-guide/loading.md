@@ -1,4 +1,4 @@
-# Loading and Showing Videos
+# Loading and Showing
 
 The `MgVideo` class is the entry point for working with video files: it holds a reference to the file, applies preprocessing at load time, and exposes all analysis methods. This page is a task reference; the topic is taught in course form in [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/2-%E2%80%90-Loading-and-showing-videos).
 

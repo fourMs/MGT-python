@@ -1,4 +1,10 @@
-# Quick Start Guide
+# Quick Start
+
+This page is your first five minutes with the toolbox. It uses the two example videos
+that come with it, a dancer and a pianist, so every line runs before you have any
+footage of your own. Type the lines into a Jupyter notebook, or into Python started
+from a terminal. If a term is new, [Concepts](concepts.md#words-you-will-meet)
+explains it in a few lines.
 
 ## Three lines, one picture
 
@@ -13,8 +19,9 @@ v.motiongrams().show()
 ```
 
 That draws motiongrams: images tracing where motion happens in the frame over time,
-like a spectrogram for the body. The video is bundled, so this runs before you have any
-footage of your own—`mg.examples.dance` and `mg.examples.pianist` are both there.
+like a spectrogram for the body. The video comes with the package, so this runs before
+you have any footage of your own; `mg.examples.dance` and `mg.examples.pianist` are
+both there.
 
 You can also run it in the browser with nothing installed:
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fourMs/MGT-python/blob/master/musicalgestures/MusicalGesturesToolbox.ipynb)
@@ -27,7 +34,7 @@ is detail to come back for once these make sense.
 ```python
 v = mg.MgVideo(mg.examples.dance)
 
-v.motion()                # motion video, plus QoM, CoM and AoM per frame as a CSV
+v.motion()                # motion video, plus quantity, centroid and area of motion per frame as a CSV
 v.motiongrams()           # where motion happened, over time
 v.audio.spectrogram()     # the accompanying sound
 ```
@@ -42,9 +49,9 @@ v = mg.MgVideo(mg.examples.dance)
 print(v.filename, v.duration, v.fps)   # .duration is seconds; .length is the frame count
 ```
 
-## Core Concepts
+## The two main classes
 
-### MgVideo Class
+### MgVideo
 
 The `MgVideo` class is your main interface for video analysis:
 
@@ -63,7 +70,7 @@ mv = mg.MgVideo(
 )
 ```
 
-### MgAudio Class
+### MgAudio
 
 For audio-only analysis:
 
@@ -80,12 +87,13 @@ ma = mv.audio  # Get the audio component
 
 ### 1. Motion Analysis
 
-Extract motion information from your video:
+Extract motion information from your video. The CSV file holds one row per frame with
+the quantity of motion (QoM), the centroid of motion (CoM) and the area of motion (AoM):
 
 ```python
-mv = mg.MgVideo(examples.dance)
+mv = mg.MgVideo(mg.examples.dance)
 
-# Perform motion analysis — returns MgVideo pointing to the motion video
+# Motion analysis: returns an MgVideo pointing to the motion video
 motion_video = mv.motion()
 motion_video.show()           # watch the motion video
 mv.show(key='motion')         # equivalent shorthand via source MgVideo
@@ -103,9 +111,9 @@ print(data.head())
 Generate various visualisations:
 
 ```python
-mv = mg.MgVideo(examples.pianist)
+mv = mg.MgVideo(mg.examples.pianist)
 
-# Motiongrams — returns MgList with [vertical_mgram, horizontal_mgram]
+# Motiongrams: an MgList with [x-motiongram (tall), y-motiongram (wide)]
 motiongrams = mv.motiongrams()
 motiongrams[0].show()  # x-motiongram
 motiongrams[1].show()  # y-motiongram
@@ -132,7 +140,7 @@ blurred.show(mode='notebook')
 Analyse the audio component:
 
 ```python
-mv = mg.MgVideo(examples.pianist)
+mv = mg.MgVideo(mg.examples.pianist)
 
 # Get audio object
 audio = mv.audio
@@ -152,8 +160,11 @@ print(f"Descriptors: {descriptors}")
 
 ### 4. Pose Estimation
 
+Pose estimation finds points on the body, such as wrists and knees, in every frame. It
+needs the optional extra: `pip install "musicalgestures[pose]"`.
+
 ```python
-mv = mg.MgVideo(examples.dance)
+mv = mg.MgVideo(mg.examples.dance)
 
 # pose() defaults to the MediaPipe backend: fast on plain CPU, no CUDA-enabled
 # OpenCV build needed, 33 landmarks with depth + visibility (best for one person).
@@ -172,7 +183,7 @@ On first use, pose estimation downloads the requested model weights if they are 
 `pose_segments()` draws a polar rose plot and circular statistics for each body segment (the bone between two joints):
 
 ```python
-mv = mg.MgVideo(examples.dance)
+mv = mg.MgVideo(mg.examples.dance)
 mv.pose_segments().show()         # reuses cached pose keypoints if available
 ```
 
@@ -183,7 +194,7 @@ mv.pose_segments().show()         # reuses cached pose keypoints if available
 `tempo_similarity()` compares the audio tempo with the motion tempo and cross-correlates the two envelopes:
 
 ```python
-mv = mg.MgVideo(examples.pianist)
+mv = mg.MgVideo(mg.examples.pianist)
 ts = mv.tempo_similarity()
 ts.show()
 print(ts.data['audio_tempo_bpm'], ts.data['motion_tempo_bpm'])
@@ -191,7 +202,7 @@ print(ts.data['audio_tempo_bpm'], ts.data['motion_tempo_bpm'])
 
 ![Audio–motion tempo similarity](images/examples/tempo_similarity.png)
 
-See the dedicated [Audio-Video Processing & Analysis](user-guide/audio-video.md) page for the full suite (phase synchrony, structure comparison, body–audio and dynamics coupling).
+See the [Audio–Video Analysis](user-guide/audio-video.md) page for the full suite (phase synchrony, structure comparison, body–audio and dynamics coupling).
 
 ## Options and performance
 
@@ -202,7 +213,7 @@ does not need either.
 ### Optional GPU acceleration
 
 ```python
-mv = mg.MgVideo(examples.dance)
+mv = mg.MgVideo(mg.examples.dance)
 
 # CPU is the default for flow and blur_faces.
 dense_cpu = mv.flow.dense()
@@ -222,7 +233,7 @@ print(mg.get_cuda_device_count())
 `resample()` returns a new `MgVideo` (the original is untouched) re-timed by frame rate, playback speed, or frame decimation:
 
 ```python
-mv = mg.MgVideo(examples.dance)
+mv = mg.MgVideo(mg.examples.dance)
 
 mv25 = mv.resample(fps=25)        # retime to 25 fps (duration-preserving)
 fast = mv.resample(speed=2.0)     # 2× faster, video + audio in sync
@@ -251,11 +262,11 @@ mv = mg.MgVideo(
 # 2. Perform motion analysis
 motion = mv.motion()
 
-# 3. Create visualizations
+# 3. Create visualisations
 motiongrams = mv.motiongrams()
 average = mv.average()
 
-# 4. Analyze audio
+# 4. Analyse audio
 audio_analysis = mv.audio.spectrogram()
 
 print("Analysis complete")
@@ -286,21 +297,14 @@ By default, outputs are saved in the same directory as your input video. Use `ta
 
 ### Jupyter Notebooks
 
-MGT-python works great in Jupyter notebooks:
+In a Jupyter notebook, results display inline under the cell:
 
 ```python
 import musicalgestures as mg
-import matplotlib.pyplot as plt
 
-# Load video
 mv = mg.MgVideo(mg.examples.dance)
-
-# Create motion analysis
 motion = mv.motion()
-
-# Display results inline
-plt.figure(figsize=(12, 4))
-mv.show()  # Shows the video player
+motion.show()  # the motion video, embedded in the notebook
 ```
 
 ### Batch Processing
@@ -325,14 +329,15 @@ for video_file in video_files:
 
 ## Next Steps
 
-Now that you know the basics, explore more advanced features:
-
-- **[Loading & Showing](user-guide/loading.md)** - How to load videos and display results
-- **[Preprocessing](user-guide/preprocessing.md)** - Trim, crop, rotate, and adjust videos
-- **[Video Analysis](user-guide/video-analysis.md)** - Motion analysis, optical flow, pose estimation
-- **[Audio Analysis](user-guide/audio-analysis.md)** - Waveforms, spectrograms, and audio features
-- **[Working with Results](user-guide/results.md)** - MgFigure, MgImage, MgList, and chaining
-- **[API Reference](musicalgestures/index.md)** - Complete method documentation
+- [The wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by
+  chapter, basics first
+- [Gallery](gallery.md): every picture the toolbox makes, each linked to its page
+- [Loading and Showing](user-guide/loading.md): how to load videos and display results
+- [Preprocessing](user-guide/preprocessing.md): trim, crop, rotate, and adjust videos
+- [Video Analysis](user-guide/video-analysis.md): motion analysis, optical flow, pose estimation
+- [Audio Analysis](user-guide/audio-analysis.md): waveforms, spectrograms, and audio features
+- [Working with Results](user-guide/results.md): MgFigure, MgImage, MgList, and chaining
+- [API Reference](musicalgestures/index.md): complete method documentation
 
 ## Common Issues
 
@@ -368,4 +373,4 @@ mv = mg.MgVideo('large_video.mp4', skip=2)
 mv = mg.MgVideo('large_video.mp4').resample(fps=15)
 ```
 
-The comprehensive [User Guide](user-guide/core-classes.md) covers the rest of the toolbox.
+The [user guide](user-guide/loading.md) covers the rest of the toolbox, and [Core Classes](user-guide/core-classes.md) describes the objects in detail.

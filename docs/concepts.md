@@ -6,6 +6,34 @@ call them, and so that readers from different fields can see where their own lit
 connects. Everything here deepens gradually: read to where your question is answered and
 stop there.
 
+## Words you will meet
+
+A handful of terms appear on almost every page. Each is explained further down or on the
+page linked from it.
+
+- **Motion video**: a video of what changed from one frame to the next. Everything that
+  stands still turns black, and everything that moves shows up as a bright outline.
+- **Motiongram**: one image that shows a whole motion video over time. Each frame of the
+  motion video is squeezed into a single line, and the lines are laid side by side, so
+  a lifted arm becomes a streak, much as a spectrogram shows sound over time. The
+  x-motiongram keeps the horizontal position (a tall picture), the y-motiongram the
+  vertical position (a wide picture).
+- **Videogram**: the same squeezing done to the original video rather than to the motion
+  video, so the picture shows what the camera saw, compressed into one image.
+- **Average image**: all frames of a video blended into one, like a long-exposure
+  photograph. What held still is sharp, and what moved is a blur.
+- **Quantity of motion (QoM)**: one number per frame saying how much changed, computed
+  from the motion video or from body landmarks. Two companions come with it in the
+  toolbox's output: the centroid of motion (CoM), which is where in the frame the change
+  is centred, and the area of motion (AoM), which is the box that encloses it.
+- **Pose estimation**: a machine-learning model that finds points on the body, such as
+  wrists, elbows and knees, in every frame of an ordinary video. The points are called
+  landmarks, and their positions over time are landmark trajectories. See
+  [Pose estimation, and swapping detectors](#pose-estimation-and-swapping-detectors)
+  below and the [Pose Tracking](user-guide/pose-tracking.md) page.
+
+The [Gallery](gallery.md) shows a picture of each.
+
 ## Two rows, three levels
 
 The toolbox describes movement at three levels. Motion is continuous displacement in

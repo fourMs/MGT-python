@@ -13,8 +13,8 @@ the index to use.
 | motion video | motiongram | videogram |
 | [![Average image](images/examples/average.png)](user-guide/video-analysis.md) | [![History video](images/examples/history.gif)](user-guide/video-analysis.md) | [![Motion heatmap](images/examples/heatmap.png)](user-guide/video-analysis.md) |
 | average image | history video | motion heatmap |
-| [![Stroboscope](images/examples/stroboscope.png)](user-guide/video-analysis.md) | [![Silhouette waterfall](images/examples/silhouette_waterfall.png)](user-guide/video-analysis.md) | [![Motion history image](images/examples/motionhistory.png)](user-guide/video-analysis.md) |
-| stroboscope | silhouette waterfall | motion history image |
+| [![Multishot, evenly sampled](images/examples/stroboscope.png)](user-guide/video-analysis.md) | [![Silhouette waterfall](images/examples/silhouette_waterfall.png)](user-guide/video-analysis.md) | [![Motion history image](images/examples/motionhistory.png)](user-guide/video-analysis.md) |
+| multishot, evenly sampled | silhouette waterfall | motion history image |
 | [![Contact sheet](images/examples/filmstrip.png)](musicalgestures/_contactsheet.md) | [![Multi-shot](images/examples/dancer_multishot.png)](musicalgestures/_multishot.md) | [![Eulerian magnification](images/examples/eulerian.gif)](user-guide/video-analysis.md) |
 | contact sheet | multi-shot | Eulerian magnification |
 

@@ -81,8 +81,8 @@ mv.flow         # Flow object exposing flow.dense() and flow.sparse()
 `MgVideo` also has an informative `repr`, so printing one tells you everything at a glance:
 
 ```python
-mv = mg.MgVideo('dance.avi')
-print(mv)   # MgVideo('dance.avi', 1572 frames, 25fps, 518x496, audio=True)
+mv = mg.MgVideo(mg.examples.dance)
+print(mv)   # MgVideo('.../examples/dancer.avi', 1571 frames, 25fps, 518x496, audio=True)
 ```
 
 !!! warning "`length` means different things on `MgVideo` and `MgAudio`"
@@ -126,7 +126,7 @@ collecting outputs into a folder without hunting for the auto-named files next t
 video:
 
 ```python
-mv = mg.MgVideo('dance.avi')
+mv = mg.MgVideo(mg.examples.dance)
 
 mv.average().save('out/average.png')        # MgImage.save  → MgImage('out/average.png')
 mv.motiontempo().save('out/tempo.png')      # MgFigure.save → MgImage('out/tempo.png')
@@ -139,7 +139,7 @@ mv.heatmap().save('out/heatmap.png').show()
 
 ## Next steps
 
-- [Loading & Showing](loading.md)—how to load videos and display results
+- [Loading and Showing](loading.md)—how to load videos and display results
 - [Preprocessing](preprocessing.md)—trim, crop, rotate, and adjust at load time
 - [Video Analysis](video-analysis.md)—motion, optical flow, pose estimation, and more
 - [Audio Analysis](audio-analysis.md)—waveforms, spectrograms, and audio features

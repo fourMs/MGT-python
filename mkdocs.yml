@@ -5,6 +5,11 @@ repo_url: https://github.com/fourMs/MGT-python
 repo_name: fourMs/MGT-python
 edit_uri: edit/master/docs/
 
+# docs/README.md is the landing page for browsing this folder on GitHub; index.md is the
+# site's home page, so the README is left out of the site rather than shadowing it.
+exclude_docs: |
+  README.md
+
 theme:
   name: material
   palette:
@@ -34,17 +39,17 @@ nav:
       - Examples: examples.md
   - Concepts: concepts.md
   - Ways of looking:
-      - Loading & Showing: user-guide/loading.md
+      - Loading and Showing: user-guide/loading.md
       - Preprocessing: user-guide/preprocessing.md
       - Video Analysis: user-guide/video-analysis.md
       - Working with Results: user-guide/results.md
-  - Measuring & segmenting:
+  - Measuring and segmenting:
       - Pose Tracking: user-guide/pose-tracking.md
       - Audio Analysis: user-guide/audio-analysis.md
-      - Audio-Video Analysis: user-guide/audio-video.md
+      - Audio–Video Analysis: user-guide/audio-video.md
       - Sound–Movement Analysis Toolkit: user-guide/sound-movement-toolkit.md
-      - Eye Tracking, Events & the Canvas: user-guide/eye-tracking-events-canvas.md
-      - People on Stage & Camera Motion: user-guide/people-and-camera.md
+      - Eye Tracking, Events and the Canvas: user-guide/eye-tracking-events-canvas.md
+      - People on Stage and Camera Motion: user-guide/people-and-camera.md
   - Reference:
       - Overview: musicalgestures/index.md
       - Core Classes: user-guide/core-classes.md
@@ -73,7 +78,7 @@ nav:
           - People on stage: musicalgestures/_performers.md
           - Masks per object: musicalgestures/_masks.md
           - Camera cuts and PTZ: musicalgestures/_camera.md
-      - Annotating & interpreting:
+      - Annotating and interpreting:
           - Annotate: musicalgestures/_annotate.md
           - Timeline: musicalgestures/_timeline.md
           - Select: musicalgestures/_select.md

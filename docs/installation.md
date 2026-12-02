@@ -1,18 +1,35 @@
-# Installation Guide
+# Installation
 
-## Quick Installation
-
-The easiest way to install MGT-python is via pip:
+Installing the toolbox involves two things: Python, which runs the analysis, and FFmpeg,
+which reads and writes the video files. If you have Python 3.10 or newer, the toolbox
+itself is one line in a terminal (the Command Prompt or PowerShell on Windows, Terminal
+on macOS):
 
 ```bash
 pip install musicalgestures
 ```
 
+FFmpeg is installed separately; see [FFmpeg](#ffmpeg-required) below. Everything else
+on this page is for when something on your machine differs from the common case. The
+wiki chapter [Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation)
+walks through the same steps for readers who have never installed a Python package.
+
+## Try it without installing: Google Colab
+
+The tutorial notebook runs in Google Colab, in the browser, with nothing installed on
+your computer. Open it, uncomment and run the first code cell (it installs the toolbox
+and FFmpeg in the Colab session), restart the session when Colab asks, and run the
+cells in order:
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fourMs/MGT-python/blob/master/musicalgestures/MusicalGesturesToolbox.ipynb)
+
 ## System Requirements
 
 ### Python Version
 
-MGT-python requires Python 3.10 or higher. The latest stable version of Python is recommended.
+MGT-python requires Python 3.10 or higher. If you do not have Python yet, the installer
+from [python.org](https://www.python.org/downloads/) or the
+[Anaconda](https://www.anaconda.com/download) distribution both work.
 
 ```bash
 python --version  # Should be 3.10+
@@ -66,9 +83,14 @@ brew install ffmpeg
 ```
 
 #### Windows
-1. Download FFmpeg from [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
-2. Extract and add to your system PATH
-3. Or use Chocolatey: `choco install ffmpeg`
+1. With the Windows package manager: `winget install Gyan.FFmpeg`, or with Chocolatey:
+   `choco install ffmpeg`
+2. Or by hand: download a build from [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html),
+   extract it, and add its `bin` folder to your system PATH. The wiki chapter
+   [Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation#windows)
+   gives the commands step by step.
+
+Open a new terminal after installing, so that it finds FFmpeg on the PATH.
 
 #### Verify FFmpeg Installation
 ```bash
@@ -81,23 +103,28 @@ OpenCV is typically installed automatically with `opencv-python`. If you encount
 
 #### Linux additional packages
 ```bash
-sudo apt install libgl1-mesa-glx libglib2.0-0
+sudo apt install libgl1 libglib2.0-0
 ```
 
 ## Optional Dependencies (Extras)
 
 The core `pip install musicalgestures` already covers the large majority of features, including motion
  analysis, motiongrams/videograms, average/blend, heatmap, space-time visualisations
-(stroboscope, silhouette waterfall, motion history), audio analysis (librosa), optical flow
+(multishot, silhouette waterfall, motion history), audio analysis (librosa), optical flow
 on the CPU, face blurring, and more. A few capabilities need an optional dependency or a
-specially-built OpenCV. Install only what you need:
+specially-built OpenCV. Install only what you need. The quotation marks around the
+package name keep the square brackets from being read by the shell (zsh on macOS needs
+them; they do no harm elsewhere):
 
 | Feature | Install / requirement |
 |---|---|
-| Everything in the table below | `pip install musicalgestures[full]` |
-| **Pose estimation—default backend (MediaPipe)** | `pip install musicalgestures[pose]` |
-| **C3D motion-capture export** (`pose(data_format='c3d')`) | `pip install musicalgestures[c3d]` |
-| **GPU acceleration** (`flow.dense(use_gpu=True)`, `flow.sparse(use_gpu=True)`, `blur_faces(use_gpu=True)`, OpenPose `device='gpu'`) | OpenCV built with CUDA (see [GPU / CUDA acceleration](#gpu--cuda-acceleration) below) |
+| Everything in the table below, and the other extras | `pip install "musicalgestures[full]"` |
+| **Pose estimation, default backend (MediaPipe)** | `pip install "musicalgestures[pose]"` |
+| **Pose estimation, YOLO backend** | `pip install "musicalgestures[yolo]"` |
+| **Pose estimation, RTMPose backend** | `pip install "musicalgestures[rtmpose]"` |
+| **C3D motion-capture import and export** (`pose(data_format='c3d')`, `read_c3d`) | `pip install "musicalgestures[c3d]"` |
+| **Motion vectors as numbers** (`motionvectordata()`) | `pip install "musicalgestures[motionvectors]"` |
+| **GPU acceleration** (`flow.dense(use_gpu=True)`, `flow.sparse(use_gpu=True)`, `blur_faces(use_gpu=True)`, OpenPose `device='gpu'`) | OpenCV built with CUDA (see [GPU / CUDA acceleration](#gpu-cuda-acceleration) below) |
 
 ### Pose estimation
 
@@ -110,9 +137,8 @@ Which backends you can use depends on your OpenCV:
   `body_25` backend. This uses OpenCV's DNN module and auto-downloads ~200 MB of Caffe
   weights on first use.
 - **On OpenCV 5, the OpenPose backends cannot run at all.** OpenCV removed its Caffe importer
-  in 5.0, and `body_25`, `coco` and `mpi` are Caffe models. From 1.11.0 `pose()` says so with
-  an `MgDependencyError` before looking for weights, instead of failing deep in the run after
-  offering a download the environment could never use. Install MediaPipe, or install OpenCV 4
+  in 5.0, and `body_25`, `coco` and `mpi` are Caffe models. `pose()` says so with an
+  `MgDependencyError` before looking for weights. Install MediaPipe, or install OpenCV 4
   (`pip install 'opencv-python<5'`) if you need the OpenPose skeletons. They are not
   interchangeable: 33 landmarks against BODY_25's 25 is a different skeleton.
 
@@ -122,13 +148,14 @@ Pose model weights are downloaded automatically on first use via Python's `urlli
 ### C3D export
 
 `pose(data_format='c3d')` writes a `.c3d` motion-capture file and needs the optional
-`c3d` package (`pip install musicalgestures[c3d]`). All other `data_format` values
+`c3d` package (`pip install "musicalgestures[c3d]"`). All other `data_format` values
 (`'csv'`, `'tsv'`, `'txt'`) work with the core install.
 
 ### GPU / CUDA acceleration
 
-`flow.dense(use_gpu=True)`, `flow.sparse(use_gpu=True)`, `blur_faces(use_gpu=True)`, and the
-OpenPose backends with `device='gpu'` all require an OpenCV built with CUDA support (the
+`flow.dense()`, `flow.sparse()` and `blur_faces()` run on the CPU by default
+(`use_gpu=False`). `flow.dense(use_gpu=True)`, `flow.sparse(use_gpu=True)`,
+`blur_faces(use_gpu=True)`, and the OpenPose backends with `device='gpu'` all require an OpenCV built with CUDA support (the
 standard pip `opencv-python` wheels are CPU-only). Every one of these calls falls back to the
 CPU automatically when CUDA is unavailable, so code stays portable. Check what your build
 offers:
@@ -148,7 +175,8 @@ GPU through MediaPipe's own delegate with the standard pip OpenCV, no CUDA build
 
 `musicalgestures[ml]` (scikit-learn/torch), `musicalgestures[cli]` (the `musicalgestures`
 command-line tool), and `musicalgestures[soundscape]` (the ambiscape bridge) are also available;
-`musicalgestures[full]` installs `pose`, `c3d`, `ml`, `cli`, and `soundscape` together.
+`musicalgestures[full]` installs `pose`, `c3d`, `ml`, `cli`, `soundscape` and
+`motionvectors` together; `yolo` and `rtmpose` are installed on their own.
 
 ## Installation Methods
 
@@ -248,7 +276,7 @@ ImportError: libGL.so.1: cannot open shared object file
 ```
 **Solution** (Linux):
 ```bash
-sudo apt install libgl1-mesa-glx
+sudo apt install libgl1
 ```
 
 #### 3. Permission errors on Windows
@@ -285,9 +313,10 @@ If you encounter installation issues:
 
 Once installed successfully:
 
-- **[Quick Start Guide](quickstart.md)** - Your first steps with MGT-python
-- **[Examples](examples.md)** - Sample code and tutorials
-- **[User Guide](user-guide/core-classes.md)** - Comprehensive documentation
+- [Quick Start](quickstart.md): your first five minutes, with the example videos
+- [Examples](examples.md): sample code and the pictures it makes
+- [Loading and Showing](user-guide/loading.md): the first page of the user guide
+- [The wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter
 
 ## Performance Optimisation
 
@@ -299,10 +328,10 @@ Consider installing additional optimised libraries:
 pip install mkl
 ```
 
-> **GPU acceleration** is *not* provided by the PyPI `opencv-python`/`opencv-contrib-python`
+> GPU acceleration is not provided by the PyPI `opencv-python`/`opencv-contrib-python`
 > wheels. They are CPU-only. The CUDA-accelerated paths (`flow.dense(use_gpu=True)`,
 > `flow.sparse(use_gpu=True)`, `blur_faces(use_gpu=True)`, OpenPose `device='gpu'`) require an
-> OpenCV built from source with CUDA. See [GPU / CUDA acceleration](#gpu--cuda-acceleration).
+> OpenCV built from source with CUDA. See [GPU / CUDA acceleration](#gpu-cuda-acceleration).
 
 ### Memory Management
 For processing large videos, ensure adequate RAM and consider:

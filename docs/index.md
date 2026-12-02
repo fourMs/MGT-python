@@ -14,13 +14,42 @@ further computation.
 
 ![MGT python demo](https://raw.githubusercontent.com/fourMs/MGT-python/master/musicalgestures/documentation/figures/promo/ipython_example.gif)
 
-## Two doors in
+## What it is for
 
-- **[Gallery](gallery.md)** — every kind of picture the toolbox makes, each linking to
+You have a video of people doing something: a pianist playing, a dancer improvising, a
+teacher in a classroom, a patient walking, an athlete training, a conversation around a
+table. The toolbox helps you see and measure how they move. It turns the video into
+pictures that show a whole recording at a glance, such as the motiongram, and into
+numbers that can go into a statistics program or a spreadsheet, such as the quantity of
+motion per frame. It reads the sound of the same recording as well, so motion and sound
+can be compared on one clock. If these words are new, [Concepts](concepts.md#words-you-will-meet)
+explains them in a few lines each.
+
+You write short Python commands to use it, typically in a Jupyter notebook. No earlier
+programming experience is assumed on the [Quick Start](quickstart.md) page, and the
+tutorial notebook runs in the browser with nothing installed.
+
+## Start here
+
+1. Try it without installing anything: open the tutorial notebook in Google Colab.
+   [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fourMs/MGT-python/blob/master/musicalgestures/MusicalGesturesToolbox.ipynb)
+2. Install it on your own computer, Windows, macOS or Linux: the
+   [Installation](installation.md) page.
+3. Spend five minutes with the two example videos that come with the toolbox, a dancer
+   and a pianist: the [Quick Start](quickstart.md) page.
+4. Go on from there in one of two ways. The
+   [wiki](https://github.com/fourMs/MGT-python/wiki) is the course: numbered chapters
+   that read in order, basics first, with exercises on the example videos. This site is
+   the reference: it answers "how do I do X" and "what exactly does this return", and
+   the two link to each other throughout.
+
+Two pages on this site help you find your way:
+
+- **[Gallery](gallery.md)**: every kind of picture the toolbox makes, each linking to
   the page that makes it. Start here if you know what you want an analysis to look
   like but not what it is called.
-- **[Concepts](concepts.md)** — the ideas the toolbox is organised around: motion,
-  action, and gesture; position, posture, and pose; quantity of motion and its limits;
+- **[Concepts](concepts.md)**: the ideas the toolbox is organised around: motion,
+  action and gesture; position, posture and pose; quantity of motion and its limits;
   visualisation as a way of looking; the effort layer. Start here if you want the
   function names to make sense before you call them.
 
@@ -30,89 +59,73 @@ further computation.
   a glance; [Concepts](concepts.md) connects them to the musical-gestures literature;
   the [Quick Start](quickstart.md) gets a first motiongram out of your own video in
   minutes.
-- **Psychologists**: [Concepts](concepts.md) maps posture and pose onto your
-  literature's terms; [pose tracking](user-guide/pose-tracking.md) turns video into
-  codeable trajectories; the annotation and co-occurrence tools (see the
-  [API reference](musicalgestures/index.md)) carry the step from video to coded units.
-- **Human movement scientists**: [pose tracking](user-guide/pose-tracking.md) gives
-  landmark trajectories from plain video; the
-  [sound–movement toolkit](user-guide/sound-movement-toolkit.md) holds the
+- **Dance and the performing arts**: the motiongram and the other
+  [ways of looking](user-guide/video-analysis.md#choosing-a-method) show a whole
+  performance in one picture; [Concepts](concepts.md#movement-quality-the-effort-layer)
+  describes the effort layer, which relates the measurements to Laban Movement Analysis.
+- **Psychologists and social scientists**: [Concepts](concepts.md) maps posture and
+  pose onto your literature's terms; [pose tracking](user-guide/pose-tracking.md) turns
+  video into codeable trajectories; the annotation and co-occurrence tools (see the
+  [API reference](musicalgestures/index.md)), with ELAN import, carry the step from
+  video to coded units.
+- **Health, sport and human movement science**:
+  [pose tracking](user-guide/pose-tracking.md) gives landmark trajectories from plain
+  video; the [sound–movement toolkit](user-guide/sound-movement-toolkit.md) holds the
   array-level functions, postural sway included; [Concepts](concepts.md) states
   exactly what is meant by position and posture here.
-- **Computer scientists**: the [API reference](musicalgestures/index.md) and
-  [core classes](user-guide/core-classes.md) describe the machinery;
+- **Computer scientists and programmers**: the [API reference](musicalgestures/index.md)
+  and [core classes](user-guide/core-classes.md) describe the machinery;
   [contributing](contributing.md) and [testing](testing.md) describe the workshop.
 
-## Quick start
+## A first look
 
 ```bash
 pip install musicalgestures
 ```
 
-The package installs its Python dependencies automatically. Install `ffmpeg`
+The package installs its Python dependencies automatically. Install FFmpeg
 separately to enable video processing; see the [installation guide](installation.md).
 
 ```python
 import musicalgestures as mg
 
-# Load a video
-v = mg.MgVideo('dance.mp4')
+# Load the dance video that comes with the toolbox, or your own file
+v = mg.MgVideo(mg.examples.dance)   # mg.MgVideo('my_video.mp4')
 
-# Create visualisations — call .show() to display the result
+# Pictures of the whole recording; .show() displays each result
 v.motiongrams().show()
 v.average().show()
 
-# Motion and audio analysis
+# Motion and sound
 v.motion().show()
 v.audio.spectrogram().show()
 ```
 
-Analysis methods return result objects (`MgVideo`, `MgImage`, or `MgFigure`) and do
-not auto-render; `.show()` displays them.
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fourMs/MGT-python/blob/master/musicalgestures/MusicalGesturesToolbox.ipynb)
+Analysis methods return result objects (`MgVideo`, `MgImage`, `MgFigure` or `MgList`)
+and do not display anything until you call `.show()`. The
+[Quick Start](quickstart.md) explains each line.
 
 ## What the toolbox does
 
 - **Video analysis**: motion detection, optical flow, motion vectors, motion tempo, Eulerian video magnification, and motion descriptors (energy, smoothness, entropy, spectral)
-- **Visualisations**: motiongrams, videograms, motion history, heatmaps, and space-time displays (stroboscope, silhouette waterfall, 3D space-time volume)
+- **Visualisations**: motiongrams, videograms, motion history, heatmaps, and space-time displays (multishot chronophotography, silhouette waterfall, 3D space-time volume)
 - **Pose estimation**: MediaPipe (default), YOLO, RTMPose and OpenPose backends on one trajectory contract, with trajectory summaries, motion trails, and per-segment statistics
 - **Segmentation**: actions cut from motion envelopes, postures cut from landmark trajectories, pulse and cycle segmentation, long-video segmentation, and person tracking
 - **Audio analysis**: waveforms, spectrograms, MFCC, chromagrams, tempo and beat tracking, and sonomotiongrams (motion turned into sound)
 - **Audio–motion analysis**: tempo similarity, phase synchrony, structural similarity, and per-body-part motion–audio coupling for a single performer
-- **Sound–movement research toolkit**: lower-level, array-based functions for pulse and cycle segmentation, cross-modal alignment, quantity of motion, postural sway, physiology, and motion-capture I/O—see the [Sound–Movement Analysis Toolkit](user-guide/sound-movement-toolkit.md)
-- **360 video**: projection handling, per-direction views, the anglegram, and audio-energy-map overlays—see [Video Analysis](user-guide/video-analysis.md)
+- **Sound–movement research toolkit**: lower-level, array-based functions for pulse and cycle segmentation, cross-modal alignment, quantity of motion, postural sway, physiology, and motion-capture I/O; see the [Sound–Movement Analysis Toolkit](user-guide/sound-movement-toolkit.md)
+- **360 video**: projection handling, per-direction views, the anglegram, and audio-energy-map overlays; see [Video Analysis](user-guide/video-analysis.md)
 - **Integration**: works with the NumPy, SciPy, librosa, and Matplotlib ecosystems, on Linux, macOS, and Windows
-
-## Learning path
-
-The [wiki](https://github.com/fourMs/MGT-python/wiki) is the course: numbered chapters
-that read in order, basics first, with exercises on the bundled example videos. This
-site is the reference: it answers "how do I do X" and "what exactly does this
-return". The two link to each other throughout.
-
-- **[Installation Guide](installation.md)**—detailed setup instructions
-- **[Quick Start Tutorial](quickstart.md)**—up and running in minutes
-- **[Examples](examples.md)**—sample code and use cases
-- **[User Guide](user-guide/core-classes.md)**—task-oriented documentation
-
-## Runtime behaviour
-
-- `pose()` defaults to the MediaPipe backend and downloads its weights on demand; the OpenPose models download their larger Caffe weights on first use instead.
-- In notebook and batch execution, pose weight downloads are attempted automatically instead of prompting for stdin.
-- If CUDA-backed OpenCV DNN support is unavailable, `pose(device='gpu')` runs on the CPU instead (switching to the MediaPipe backend when it is installed).
-- `flow.dense()`, `flow.sparse()`, and `blur_faces()` run on CPU by default (`use_gpu=False`); pass `use_gpu=True` to attempt CUDA acceleration with automatic CPU fallback.
-- `get_cuda_device_count()` can be used to check CUDA visibility from OpenCV.
 
 ## Related toolboxes
 
 Four toolboxes come out of the [fourMs lab](https://github.com/fourMs) at the University of Oslo. They are separate packages with separate release cycles, but they are built to be used together and share several implementations, so a measure computed in one agrees with the same measure computed in another.
 
-- [ambiscape](https://github.com/fourMs/ambiscape)—soundscapes: the sonic ambience of a place, across level, spectral, spatial, temporal, ecological and source descriptors
-- [musiscape](https://github.com/fourMs/musiscape)—music collections: comparing many tracks and albums held as audio files in folders
-- [micromotion](https://github.com/fourMs/micromotion)—human micromotion: quantity of motion from optical markers, accelerometers, respiration belts and force plates
+- [ambiscape](https://github.com/fourMs/ambiscape): soundscapes: the sonic ambience of a place, across level, spectral, spatial, temporal, ecological and source descriptors
+- [musiscape](https://github.com/fourMs/musiscape): music collections: comparing many tracks and albums held as audio files in folders
+- [micromotion](https://github.com/fourMs/micromotion): human micromotion: quantity of motion from optical markers, accelerometers, respiration belts and force plates
 
-MGT-python and ambiscape divide the work cleanly: MGT owns the pixels (motion analysis, pose, 360 handling, video visualisation), while ambiscape owns the samples (soundscape levels, spatial audio, sound-event taxonomies). MGT's audio functions cover quick looks; for serious soundscape work, install the bridge—`pip install "musicalgestures[soundscape]"`—and pull ambiscape's session features straight into `MgFeatures` on a shared wall-clock time base (see `musicalgestures._soundscape` and `musicalgestures._timecode`).
+MGT-python and ambiscape divide the work cleanly: MGT owns the pixels (motion analysis, pose, 360 handling, video visualisation), while ambiscape owns the samples (soundscape levels, spatial audio, sound-event taxonomies). MGT's audio functions cover quick looks; for serious soundscape work, install the bridge (`pip install "musicalgestures[soundscape]"`) and pull ambiscape's session features straight into `MgFeatures` on a shared wall-clock time base (see `musicalgestures._soundscape` and `musicalgestures._timecode`).
 
 ## Academic background
 
@@ -129,7 +142,7 @@ This toolbox builds on the [Musical Gestures Toolbox for Matlab](https://github.
 If you use MGT-python in your research, please cite the article and the software:
 
 - Laczkó, B., & Jensenius, A. R. (2021). [Reflections on the Development of the Musical Gestures Toolbox for Python](http://urn.nb.no/URN:NBN:no-91935). *Proceedings of the Nordic Sound and Music Computing Conference*, Copenhagen.
-- Jensenius, A. R., Laczkó, B., Poutaraud, J., Widmer, M., & Furmyr, F. (2026). *Musical Gestures Toolbox for Python* [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.21965729>
+- Jensenius, A. R., Laczkó, B., Poutaraud, J., Widmer, M., Furmyr, F., Guo, J., Clim, A., Upham, F., & von Arnim, H. A. (2026). *Musical Gestures Toolbox for Python* [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.21965729>
 
 The Zenodo DOI above is the concept DOI and always resolves to the newest version;
 where the exact behaviour matters, cite the version-specific DOI of the release you

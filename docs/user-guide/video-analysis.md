@@ -56,22 +56,22 @@ mv.folded(period=21.3)                     # temporal: one period per row (MgFig
 mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column over time (MgFigure)
 ```
 
-![Time-coloured composite of dance.avi](../images/examples/dancer_time_composite.png)
+![Time-coloured composite of the dance example](../images/examples/dancer_time_composite.png)
 *`time_composite()`: every pixel that moved, in the colour of the moment it moved most.*
 
 `time_composite()` paints each moving pixel in the hue of its moment, early to late, over the dimmed average frame, with a colour bar for time. Where a pixel moved more than once the strongest moment wins; `combine='latest'` lets the last one win. `mask=` restricts it to one tracked person. See [`_spacetime`](../musicalgestures/_spacetime.md).
 
-![Activity raster of dance.avi](../images/examples/dancer_activity_raster.png)
+![Activity raster of the dance example](../images/examples/dancer_activity_raster.png)
 *`activity_raster()`: one row per body region, each scaled to its own range; grey is missing.*
 
 `activity_raster()` draws one row per body region from pose landmarks, or one row per person when you pass a `MaskTrack` as `track`. Rows are scaled each to its own range by default, since hands move faster than a torso; `scale='shared'` compares amounts. A missing measurement is grey and not zero. See [`_raster`](../musicalgestures/_raster.md).
 
-![Folded view of dance.avi](../images/examples/dancer_folded.png)
+![Folded view of the dance example](../images/examples/dancer_folded.png)
 *`folded(period=21.3)`: the dancer's quantity of motion, one time through the music per row.*
 
 `folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated: `search='tempo'` (the default) looks for a steady pulse, `search='slow'` for a passage that comes round again after tens of seconds. When the signal has no clear period, an error says so and no period is guessed. The dancer above is a recording with no tempo and one slow repetition, the same music three times; the pianist is one with several simultaneous levels and no repetition, for which `motion_tempogram()` is the picture to use. The [examples page](../examples.md#the-two-example-videos) describes both videos. See [`_fold`](../musicalgestures/_fold.md).
 
-![Slit-scan of dance.avi](../images/examples/dancer_slitscan.png)
+![Slit-scan of the dance example](../images/examples/dancer_slitscan.png)
 *`slitscan(axis='x', position='motion')`: one pixel column of every frame, side by side.*
 
 `slitscan()` keeps one pixel column (`axis='x'`) or row (`axis='y'`) of every frame, in colour, with time along the long side. A videogram averages across the frame; the slit keeps one line sharp. Put the line at a pixel, at the strongest motion (`position='motion'`), or on a tracked point (`follow=`). See [`_videograms`](../musicalgestures/_videograms.md).
@@ -135,7 +135,7 @@ motiongrams.show(key='horizontal')    # select a panel by orientation
 mv.show(key='vertical')               # shorthand from the source MgVideo
 ```
 
-![x-motiongram of dance.avi](../images/examples/motiongram_v.png)
+![x-motiongram of the dance example](../images/examples/motiongram_v.png)
 *x-motiongram: horizontal motion collapsed onto the x-axis, stacked top→bottom over time.*
 
 ## Motion heatmap
@@ -148,7 +148,7 @@ heat = mv.heatmap(blur=3, gamma=0.4, colormap='viridis', overlay=False)
 heat.show()
 ```
 
-![Motion heatmap of dance.avi](../images/examples/heatmap.png)
+![Motion heatmap of the dance example](../images/examples/heatmap.png)
 *Heatmap: accumulated frame-to-frame difference on the dimmed average frame.*
 
 ## Space-time visualisations
@@ -163,12 +163,12 @@ mv.spacetime_volume(n_samples=50).show()                          # 3D (x, y, t)
 mv.motionhistory().show()            # Motion History Image (MgImage); no silhouette needed
 ```
 
-![Multishot chronophotograph of dance.avi](../images/examples/dancer_multishot.png)
+![Multishot chronophotograph of the dance example](../images/examples/dancer_multishot.png)
 *Multishot: several moments of the recording composited into one picture.*
 
 `silhouette_panels()` shows one person as a dark silhouette in a row of numbered, timed panels that share one crop, the layout of Muybridge's locomotion plates. Choose the instants with `n_panels`, with `start` and `step` in seconds, or with `times`; pass `landmarks` for a stick figure on each silhouette. With `held=True` (the default) the silhouette includes what the person holds, such as an instrument: whatever differs from the empty room next to the body. This needs a fixed camera, one person, and an object that differs from the room. A panel without a person stays empty and is counted in the returned image's `data`. `silhouette_waterfall()` and `spacetime_volume()` take `held=True` as well. The [`_spacetime`](../musicalgestures/_spacetime.md) page lists the assumptions.
 
-![Silhouette panels of dance.avi](../images/examples/dancer_silhouette_panels.png)
+![Silhouette panels of the dance example](../images/examples/dancer_silhouette_panels.png)
 *Silhouette panels: eight instants under one crop, with the pose drawn on top.*
 
 `motionhistory()` encodes recency (order-dependent), while `heatmap()`/`motion().average()` encode density (order-independent). Its `decay` sets trail length as a fraction of the clip; `normalize` defaults to `False` because normalising over-brightens residual trails on clips that end in stillness. Chapter 4 of the wiki works through the density-against-recency distinction.
@@ -276,7 +276,7 @@ combined.show()
 videossm = mv.ssm(features='videograms')
 ```
 
-![Combined motion self-similarity matrix of dance.avi](../images/examples/ssm.png)
+![Combined motion self-similarity matrix of the dance example](../images/examples/ssm.png)
 *Combined motion SSM: both axes of motion in a single matrix.*
 
 ## Background subtraction
@@ -346,7 +346,7 @@ mv.pose_distance().show()               # cumulative distance travelled per mark
 
 ## Audio–motion analysis
 
-Reports comparing a performer's sound with their movement have their own page: [Audio-Video Processing & Analysis](audio-video.md).
+Reports comparing a performer's sound with their movement have their own page: [Audio–Video Analysis](audio-video.md).
 
 ```python
 mv.tempo_similarity().show()      # audio tempo vs motion tempo
@@ -367,7 +367,7 @@ velocity = mv.flow.dense(velocity=True)
 xvel = velocity.data['xvel']
 ```
 
-![Dense optical flow of dance.avi](../images/examples/flow_dense.gif)
+![Dense optical flow of the dance example](../images/examples/flow_dense.gif)
 *Dense optical flow: hue encodes direction, brightness encodes speed.*
 
 ## Face anonymisation

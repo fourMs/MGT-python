@@ -1,4 +1,4 @@
-# Audio-Video Processing & Analysis
+# Audio–Video Analysis
 
 MGT-python treats sound and movement as two views of the same performance. This page collects the
 tools that cross the two domains, converting between them, aligning them, and measuring how
@@ -9,7 +9,7 @@ All methods below are called on an `MgVideo`:
 
 ```python
 import musicalgestures as mg
-mv = mg.MgVideo('/path/to/video.avi')
+mv = mg.MgVideo(mg.examples.pianist)   # or your own file
 ```
 
 The analysis methods require the video to have an audio track and return an `MgFigure` (numeric
@@ -55,7 +55,7 @@ them, quantifying how similar the sound and the movement are.
 ### Tempo similarity
 
 `tempo_similarity()` compares the audio tempo (from the onset-strength envelope) with the
-**motion** tempo (from the quantity-of-motion envelope). The two-panel figure overlays the
+motion tempo (from the quantity-of-motion envelope). The two-panel figure overlays the
 normalised envelopes and shows their cross-correlation; the report lists audio BPM, motion BPM,
 their ratio and nearest harmonic relationship, the peak cross-correlation and its lag, and the
 zero-lag correlation. The motion tempo is the one `motiontempo()` reports, estimated in
@@ -86,7 +86,7 @@ ps.show()
 print(ps.data)                                 # PLV, mean phase difference, …
 ```
 
-![Audio–motion phase synchrony of dance.avi](../images/examples/phase_synchrony.png)
+![Audio–motion phase synchrony of the dance example](../images/examples/phase_synchrony.png)
 *Left: the band-passed audio and motion signals. Right: a polar histogram of the phase difference with the PLV.*
 
 ### Structure comparison
@@ -102,7 +102,7 @@ sc = mv.structure_comparison(n=200, cmap='magma')   # returns MgFigure
 sc.show()
 ```
 
-![Audio vs. video structure comparison of dance.avi](../images/examples/structure_comparison.png)
+![Audio vs. video structure comparison of the dance example](../images/examples/structure_comparison.png)
 *Audio SSM (MFCC) vs. video SSM (frame appearance) and their absolute difference.*
 
 ### Body–audio coupling
@@ -117,7 +117,7 @@ bc = mv.motion_audio_coupling(cmap='coolwarm')   # returns MgFigure (+ CSV)
 bc.show()
 ```
 
-![Per-body-part motion–audio coupling of dance.avi](../images/examples/body_audio_coupling.png)
+![Per-body-part motion–audio coupling of the dance example](../images/examples/body_audio_coupling.png)
 *Each marker coloured by how strongly its speed correlates with the audio onset envelope, plus a ranked bar chart.*
 
 ### Dynamics coupling
@@ -132,7 +132,7 @@ dc = mv.dynamics_coupling(max_lag=2.0)         # returns MgFigure
 dc.show()
 ```
 
-![Audio RMS level vs. quantity of motion of dance.avi](../images/examples/dynamics_coupling.png)
+![Audio RMS level vs. quantity of motion of the dance example](../images/examples/dynamics_coupling.png)
 *Audio RMS level overlaid on quantity of motion, with the RMS-vs-motion scatter and correlation.*
 
 ---

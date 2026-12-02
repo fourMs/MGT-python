@@ -8,7 +8,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21965729.svg)](https://doi.org/10.5281/zenodo.21965729)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fourMs/MGT-python/blob/master/musicalgestures/MusicalGesturesToolbox.ipynb)
 
-The **Musical Gestures Toolbox for Python** (`musicalgestures`) is a collection of tools for visualising and analysing motion in video recordings, along with the accompanying sound. It was developed for research on music-related body motion, but it works on any video or audio file.
+The Musical Gestures Toolbox for Python (`musicalgestures`) is for you if you have a video of people moving, such as a musician, a dancer, a lecture, a rehabilitation session or a training session, and want to see and measure how they move. It turns the video into pictures that show a whole recording at once, and into numbers per frame that can be analysed further, together with the sound of the same recording. It was developed for research on music-related body motion, but it works on any video or audio file.
 
 ![MGT python](https://raw.githubusercontent.com/fourMs/MGT-python/master/musicalgestures/documentation/figures/promo/ipython_example.gif)
 
@@ -18,7 +18,7 @@ The **Musical Gestures Toolbox for Python** (`musicalgestures`) is a collection 
 pip install musicalgestures
 ```
 
-You also need [FFmpeg](https://ffmpeg.org) on your system; everything else installs automatically. The [installation guide](https://fourms.github.io/MGT-python/installation/) covers optional extras such as posture estimation.
+This needs Python 3.10 or newer. You also need [FFmpeg](https://ffmpeg.org) on your system; everything else installs automatically. The [installation guide](https://fourms.github.io/MGT-python/installation/) covers FFmpeg on Windows, macOS and Linux, and optional extras such as pose estimation (`pip install "musicalgestures[pose]"`).
 
 ## Quickstart
 
@@ -29,7 +29,7 @@ v = mg.MgVideo(mg.examples.dance)   # or your own file: mg.MgVideo('dance.mp4')
 v.motiongrams().show()
 ```
 
-This draws motiongrams: images that trace where motion happens in the frame over time, like a spectrogram for the body. Analysis methods return result objects, and `.show()` displays them.
+This draws motiongrams: images that trace where motion happens in the frame over time, like a spectrogram for the body. `mg.examples.dance` and `mg.examples.pianist` are two short videos that come with the toolbox. Analysis methods return result objects, and `.show()` displays them. The [Quick Start](https://fourms.github.io/MGT-python/quickstart/) continues from here, and [Concepts](https://fourms.github.io/MGT-python/concepts/#words-you-will-meet) explains the terms.
 
 You can also try the toolbox in the browser, with no installation:
 
@@ -37,9 +37,9 @@ You can also try the toolbox in the browser, with no installation:
 
 ## Documentation
 
-- [Documentation site](https://fourms.github.io/MGT-python/) — installation, user guide, and API reference
-- [Wiki](https://github.com/fourMs/MGT-python/wiki) — examples and discussion of the methods
-- [Contributing](docs/contributing.md) — how to report issues and submit changes
+- [Wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter, basics first
+- [Documentation site](https://fourms.github.io/MGT-python/): installation, gallery, user guide and API reference
+- [Contributing](docs/contributing.md): how to report issues and submit changes
 
 ## What you can reuse
 
@@ -58,16 +58,16 @@ musicalgestures is file-based and non-real-time. It does not track expressive qu
 
 ## The four toolboxes
 
-As the toolbox has grown, we split it into four related packages, each released separately on PyPI. They are complementary but focus on different things:
+The fourMs lab maintains four related packages, each released separately on PyPI. They are complementary but focus on different things:
 
 | you have | use | it gives you |
 |---|---|---|
 | a video file, with or without sound | musicalgestures (this one) | motiongrams, videograms, motion analysis from video |
 | a motion time series from markers or sensors | [micromotion](https://github.com/fourMs/micromotion) | quantity of motion (0.2–5 Hz), posture, balance |
-| environmental audio recordings — mono, stereo, binaural or ambisonic | [ambiscape](https://github.com/fourMs/ambiscape) | level, spectrum, space, time, sources |
+| environmental audio recordings (mono, stereo, binaural or ambisonic) | [ambiscape](https://github.com/fourMs/ambiscape) | level, spectrum, space, time, sources |
 | long music recordings (concerts or in environments) | [musiscape](https://github.com/fourMs/musiscape) | many tracks compared at a glance |
 
-The toolboxes are designed to call relevant functions between them using a single implementation, so results don't depend on which package you called. 
+The toolboxes are designed to call relevant functions between them using a single implementation, so results do not depend on which package you called.
 
 ## Citing
 

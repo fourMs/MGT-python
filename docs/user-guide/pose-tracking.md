@@ -15,10 +15,10 @@ pip install musicalgestures[pose]   # MediaPipe backend (default)
 ```python
 import musicalgestures as mg
 
-mv = mg.MgVideo('dance.avi')
+mv = mg.MgVideo(mg.examples.dance)
 mv.pose().show()                          # MediaPipe: 33 landmarks, single person
 mv.pose(model='body_25')                  # OpenPose: multi-person, needs opencv-python<5
-traj = mg.extract_pose_landmarks('dance.avi', fps=30, width=640)
+traj = mg.extract_pose_landmarks(mg.examples.dance, fps=30, width=640)
 ```
 
 `pose()` returns an `MgVideo` with the skeleton overlaid and writes a keypoint data file

@@ -63,6 +63,6 @@ Every analysis method accepts these two parameters. `target_name` sets the outpu
 ## Further
 
 - Course: [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/3-%E2%80%90-Preprocessing)
-- [Loading & Showing](loading.md)—how to load and display results
+- [Loading and Showing](loading.md)—how to load and display results
 - [Video Analysis](video-analysis.md)—run motion analysis, optical flow, and more
 - API: [_video](../musicalgestures/_video.md), [_cropvideo](../musicalgestures/_cropvideo.md), [_videoadjust](../musicalgestures/_videoadjust.md)

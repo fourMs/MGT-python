@@ -1,4 +1,4 @@
-# People on stage and camera motion
+# People on Stage and Camera Motion
 
 A concert video answers two questions a motion measure cannot: *how many people are
 performing*, and *is the picture moving because they move or because the camera does*.
