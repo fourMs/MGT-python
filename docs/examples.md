@@ -41,7 +41,7 @@ tempogram beneath.*
 
 ## Basic Examples
 
-### Example 1: Simple Motion Analysis
+### Simple Motion Analysis
 
 ```python
 import musicalgestures as mg
@@ -63,7 +63,7 @@ print(df.head())
 
 *The motion video the example produces.*
 
-### Example 2: Audio–Video Analysis
+### Audio–Video Analysis
 
 ```python
 import musicalgestures as mg
@@ -92,7 +92,7 @@ descriptors = mv.audio.descriptors()
 
 ## Advanced Examples
 
-### Example 3: Custom Video Preprocessing
+### Custom Video Preprocessing
 
 ```python
 import musicalgestures as mg
@@ -120,7 +120,7 @@ print(f"Duration: {mv.duration:.2f}s at {mv.fps} fps")
 
 *The same frame as recorded and after the preprocessing chain.*
 
-### Example 4: Batch Processing Multiple Videos
+### Batch Processing Multiple Videos
 
 ```python
 import musicalgestures as mg
@@ -150,7 +150,7 @@ def analyze_video_batch(video_pattern):
 
 *The same call over three clips: one motiongram each.*
 
-### Example 5: Detailed Audio Analysis
+### Detailed Audio Analysis
 
 ```python
 import musicalgestures as mg
@@ -176,7 +176,7 @@ spectrogram.figure   # matplotlib Figure
 
 *The pianist's audio descriptors, and the tempogram from the same file.*
 
-### Example 6: Pose Estimation
+### Pose Estimation
 
 ```python
 import musicalgestures as mg
@@ -201,7 +201,7 @@ except Exception as e:
 
 *Postures from the pose pipeline, as a timeline strip.*
 
-### Example 7: Optical Flow
+### Optical Flow
 
 ```python
 import musicalgestures as mg
@@ -226,7 +226,7 @@ yvel = velocity.data['yvel']
 
 *Dense optical flow of the dancer.*
 
-### Example 8: Custom Visualisation Parameters
+### Custom Visualisation Parameters
 
 ```python
 import musicalgestures as mg
@@ -256,7 +256,7 @@ average_img.show()
 
 *The pianist's y-motiongram under the custom settings.*
 
-### Example 8b: Resampling (frame rate and speed)
+### Resampling (frame rate and speed)
 
 ```python
 import musicalgestures as mg
@@ -275,7 +275,7 @@ mv25.show()
 
 *The same recording's motiongram before and after resample(skip=2).*
 
-### Example: Motion descriptors
+### Motion descriptors
 
 ```python
 import musicalgestures as mg
@@ -288,7 +288,7 @@ md.show()                                    # QoM time series + power spectrum
 
 ![Motion descriptors of the dance example](images/examples/motiondescriptors.png)
 
-### Example 8c: Pose waterfall and segment statistics
+### Pose waterfall and segment statistics
 
 ```python
 import musicalgestures as mg
@@ -307,7 +307,7 @@ print(seg.data['stats'])          # mean angle, R, circular std, ROM, angular sp
 
 ![Pose segment circular statistics](images/examples/pose_segments.png)
 
-### Example 8d: Audio–motion analysis
+### Audio–motion analysis
 
 ```python
 import musicalgestures as mg
@@ -328,7 +328,7 @@ mv.dynamics_coupling().show()     # RMS level vs. quantity of motion
 
 ![Audio–motion tempo similarity](images/examples/tempo_similarity.png)
 
-### Example 12b: Sound–movement toolkit (pulse segmentation)
+### Sound–movement toolkit (pulse segmentation)
 
 The [sound–movement analysis toolkit](user-guide/sound-movement-toolkit.md) is a set of
 plain-numpy functions (not `MgVideo`/`MgAudio` methods) ported from the author's ro /
@@ -359,7 +359,7 @@ alignment, posturography, physiology, mocap-I/O and pose-trajectory function fam
 
 ## Research Examples
 
-### Example 9: Motion Feature Extraction
+### Motion Feature Extraction
 
 ```python
 import musicalgestures as mg
@@ -393,7 +393,7 @@ for key, value in features.items():
 
 *Motion descriptors of the dancer.*
 
-### Example 10: Comparative Motion Analysis
+### Comparative Motion Analysis
 
 ```python
 import musicalgestures as mg
@@ -434,7 +434,7 @@ plt.show()
 
 *The comparison figure the example saves.*
 
-### Example 11: Stacking Figures with MgList
+### Stacking Figures with MgList
 
 ```python
 import musicalgestures as mg
@@ -459,7 +459,7 @@ fig.show()
 
 *The stacked, time-aligned figure MgList builds.*
 
-### Example 12: Method Chaining
+### Method Chaining
 
 ```python
 import musicalgestures as mg
