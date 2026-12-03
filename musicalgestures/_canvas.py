@@ -97,7 +97,8 @@ def painting_content(video, fps_sample: float | None = None, reference_s: float 
         hue_bins (int): Bins of the hue histogram. Defaults to 36 (10° each).
         palette_every_s (float): Interval of the dominant-colour palette. Defaults to 60 s.
         n_colours (int): Colours per palette entry. Defaults to 5.
-        warm, cool: Hue ranges in degrees counted as warm and cool.
+        warm (tuple): Hue ranges in degrees counted as warm. Defaults to 0 to 60 and 330 to 360.
+        cool (tuple): Hue ranges in degrees counted as cool. Defaults to 160 to 260.
 
     Returns:
         dict: ``t`` (bin centres), ``painted``, ``coverage`` (monotone), ``chromatic``,

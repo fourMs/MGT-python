@@ -668,7 +668,8 @@ def mg_motionvectorwaterfall(self: "musicalgestures.MgVideo", n_samples: int = 4
         cmap (str, optional): Matplotlib colormap, applied over time. Defaults to
             `'viridis'`.
         dpi (int, optional): Defaults to 200.
-        elev, azim (float, optional): 3D view angles. Default to 35 and -60.
+        elev (float, optional): 3D view elevation. Defaults to 35.
+        azim (float, optional): 3D view azimuth. Defaults to -60.
         target_name (str, optional): Output path. Defaults to the input name with
             `_motionvectorwaterfall`.
         overwrite (bool, optional): Defaults to True.

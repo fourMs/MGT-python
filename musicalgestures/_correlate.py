@@ -200,7 +200,8 @@ def cross_recurrence(x, y, fs: float, dim: int = 3, delay_s: float = 1.0, radius
     get from two smooth series that have nothing to do with each other.
 
     Args:
-        x, y: The two series, equal length and rate; NaN is filled with the mean.
+        x: The first series; NaN is filled with the mean.
+        y: The second series, of the same length and rate as `x`; NaN is filled with the mean.
         fs (float): Sampling rate.
         dim (int): Embedding dimension. Defaults to 3.
         delay_s (float): Embedding delay in seconds. Defaults to 1.0.

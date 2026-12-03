@@ -112,10 +112,15 @@ class PupilRecording:
         events_all (pandas.DataFrame): Every row of events.csv, with a `t` column in
             seconds after `start_ns`.
         scene_size (tuple): Scene camera (width, height) in pixels.
-        gaze, eye_states, imu, fixations, saccades, blinks, world_timestamps
-            (pandas.DataFrame or None): The tables, each with a `t` column in seconds
-            after `start_ns`. Missing files give None rather than an error, because a
-            partial export (gaze only, no IMU) is still worth aligning.
+        gaze (pandas.DataFrame or None): The gaze table. Each table below has a `t`
+            column in seconds after `start_ns`. Missing files give None rather than an
+            error, because a partial export (gaze only, no IMU) is still worth aligning.
+        eye_states (pandas.DataFrame or None): The eye-state table.
+        imu (pandas.DataFrame or None): The IMU table.
+        fixations (pandas.DataFrame or None): The fixations table.
+        saccades (pandas.DataFrame or None): The saccades table.
+        blinks (pandas.DataFrame or None): The blinks table.
+        world_timestamps (pandas.DataFrame or None): The scene camera's frame times.
         wearer (str): The wearer's name from info.json, if any.
     """
     folder: Path

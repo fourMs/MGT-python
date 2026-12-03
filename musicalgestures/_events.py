@@ -120,7 +120,8 @@ def event_xcorr(events, reference, duration_s: float, bin_s: float = 0.1, max_la
     """Cross-correlation of two event trains, binned.
 
     Args:
-        events, reference: Event times in seconds.
+        events: Event times in seconds.
+        reference: Event times of the reference train in seconds.
         duration_s (float): Recording length.
         bin_s (float): Bin width. Defaults to 0.1 s.
         max_lag_s (float): Lag range. Defaults to ±3 s.

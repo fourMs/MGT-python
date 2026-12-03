@@ -214,16 +214,18 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
         n_bodies (int): Moments to place. Defaults to 8. Past a dozen or so they overlap
             whatever the selection does, because a room is finite.
         n_candidates (int): Frames examined before choosing. Defaults to 120.
-        start, end (float, optional): Seconds. Restrict to one section --- **worth doing**,
-            since a whole recording is usually mostly setup and the picture fills with
-            people standing about rather than with the work.
+        start (float, optional): Start of the section, in seconds.
+        end (float, optional): End of the section, in seconds. Restrict to one section
+            --- **worth doing**, since a whole recording is usually mostly setup and the
+            picture fills with people standing about rather than with the work.
         plate (optional): The room, from `room_plate`, in colour at `width`. Measured here
             when not given.
         width (int): Working width. Defaults to 960.
         tolerance (float): Difference from the plate counting as somebody.
         feather (int): Edge softening in pixels, so a cut-out does not read as a sticker.
-        min_area, max_area (float): How much of the frame a body may cover, as a
-            fraction. The defaults --- 0.4 to 6 per cent --- describe a whole person at
+        min_area (float): Least fraction of the frame a body may cover.
+        max_area (float): Largest fraction of the frame a body may cover.
+            The defaults --- 0.4 to 6 per cent --- describe a whole person at
             studio distance, which is what this is tuned for. **Move them when the
             framing differs**: a closer camera or a larger performer needs `max_area`
             raised, a wide room or a distant performer needs `min_area` lowered. Too

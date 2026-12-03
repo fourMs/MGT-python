@@ -300,7 +300,13 @@ def held_axis(person, frame, plate, tolerance: float = HELD_TOLERANCE,
     follow where it points.
 
     Args:
-        person, frame, plate, tolerance, reach, near, min_area: As for `held_silhouette`.
+        person: As for `held_silhouette`.
+        frame: As for `held_silhouette`.
+        plate: As for `held_silhouette`.
+        tolerance (float): As for `held_silhouette`.
+        reach (float): As for `held_silhouette`.
+        near (float): As for `held_silhouette`.
+        min_area (float): As for `held_silhouette`.
         margin (float): Width of a band around the body left out of the object, as a
             fraction of the person's height. A segmentation mask rarely ends exactly
             where the body does, and the rim it leaves is not an object. Defaults to
@@ -410,7 +416,12 @@ def held_axes(video, times=None, every: int = 1, segmenter="auto", plate=None,
         width (int, optional): Working width in pixels; a narrower video keeps its own.
             Defaults to 1280.
         threshold (float): Cutoff on the segmenter's mask. Defaults to 0.5.
-        tolerance, reach, near, min_area, margin, stick_out: As for `held_axis`.
+        tolerance (float): As for `held_axis`.
+        reach (float): As for `held_axis`.
+        near (float): As for `held_axis`.
+        min_area (float): As for `held_axis`.
+        margin (float): As for `held_axis`.
+        stick_out (float): As for `held_axis`.
         min_person (float): A person covers at least this fraction of the frame.
             Defaults to 0.004.
 
@@ -585,11 +596,16 @@ def silhouette_panels(video, n_panels: int = 12, start: float = 0.0, step: float
             Defaults to 1280.
         cols (int, optional): Panels per row. Defaults to all in one row up to 12.
         panel_height (int): Height of one panel in pixels. Defaults to 420.
-        paper, ink, line, ground (tuple): RGB colours of the panel ground, the silhouette,
-            the stick figure and the sheet behind the panels.
+        paper (tuple): RGB colour of the panel ground.
+        ink (tuple): RGB colour of the silhouette.
+        line (tuple): RGB colour of the stick figure.
+        ground (tuple): RGB colour of the sheet behind the panels.
         title (str, optional): A line of text above the panels.
         threshold (float): Cutoff on the segmenter's mask. Defaults to 0.5.
-        tolerance, reach, near, min_area: As for `held_silhouette`.
+        tolerance (float): As for `held_silhouette`.
+        reach (float): As for `held_silhouette`.
+        near (float): As for `held_silhouette`.
+        min_area (float): As for `held_silhouette`.
         min_person (float): A person covers at least this fraction of the frame; smaller
             masks count as nobody. Defaults to 0.004.
         min_visibility (float): Landmarks below this are not drawn. Defaults to 0.5.
@@ -1130,7 +1146,8 @@ def time_composite(video, combine: str = "strongest", threshold: float = 0.05,
             perceptually ordered and stays visible on a dark ground at both ends.
         width (int): Working width in pixels. Defaults to 640.
         max_frames (int): Most frames read. Defaults to 20,000.
-        start, end (float, optional): The span to show, in seconds.
+        start (float, optional): Start of the span to show, in seconds.
+        end (float, optional): End of the span to show, in seconds.
         mask (optional): A `MaskTrack`, to colour only the motion of one tracked object,
             or a function that takes an RGB frame and returns a mask (boolean, or float
             in 0..1), such as a person segmenter.

@@ -188,8 +188,12 @@ def extract_tracks(video, out_dir=None, filtertype="Regular", threshold=0.05, vi
     Args:
         video: path to the recording.
         out_dir: where `analysis/<stem>/` goes. Defaults to beside the video.
-        filtertype, threshold, blur, use_median, kernel_size: passed to the same
-            ffmpeg filter chain `mg_motion` uses, so the motion frames are identical.
+        filtertype: Passed to the same ffmpeg filter chain `mg_motion` uses, as are the
+            next four, so the motion frames are identical.
+        threshold: As for `mg_motion`.
+        blur: As for `mg_motion`.
+        use_median: As for `mg_motion`.
+        kernel_size: As for `mg_motion`.
         plate_every: keep one raw frame in this many for the room plate, or None to
             keep none. The frames are sampled across the whole recording, so a plate
             built from them describes the whole room rather than one stretch.

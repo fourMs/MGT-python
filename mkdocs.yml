@@ -117,6 +117,12 @@ plugins:
           paths: [.]
           options:
             docstring_style: auto
+            docstring_options:
+              per_style_options:
+                google:
+                  warn_missing_types: false
+                numpy:
+                  warn_missing_types: false
             show_source: true
             members_order: source
             merge_init_into_class: true

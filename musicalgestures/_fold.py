@@ -187,8 +187,9 @@ def tempo_over_time(signal, fs: float, window: float = 12.0, hop: float = 4.0,
             slowest tempo looked for, which is enough for a spectral peak, and at most a
             few bars, over which a tempo is close to constant.
         hop (float): Seconds between window starts. Defaults to 4.
-        min_bpm, max_bpm (float): The tempo range. Defaults to 40 to 240 per minute, the
-            range of musical pulse and of walking, swaying, bowing and beating.
+        min_bpm (float): Slowest tempo looked for. Defaults to 40 per minute.
+        max_bpm (float): Fastest tempo looked for. Defaults to 240 per minute. From 40 to
+            240 is the range of musical pulse and of walking, swaying, bowing and beating.
         tolerance (float): How far a window may be from the median and agree, as a
             share of the median. Defaults to 0.08, a little more than tempo moves within
             a phrase.
@@ -285,10 +286,10 @@ def estimate_period(signal, fs: float, min_period: float | None = None,
     Args:
         signal: One-dimensional signal, such as a quantity of motion.
         fs (float): Its sampling rate in Hz.
-        min_period, max_period (float, optional): The periods searched, in seconds.
-            Default to the range of `search`: 0.25 to 10 s for `'tempo'`, from a fast
-            tremolo to a slow sway or a breath; 8 s to two fifths of the signal for
-            `'slow'`.
+        min_period (float, optional): Shortest period searched, in seconds.
+        max_period (float, optional): Longest period searched, in seconds. Both default
+            to the range of `search`: 0.25 to 10 s for `'tempo'`, from a fast tremolo to
+            a slow sway or a breath; 8 s to two fifths of the signal for `'slow'`.
         search (str): `'tempo'` or `'slow'`.
         min_correlation (float): For `'slow'`, the least autocorrelation at the period.
             Defaults to 0.25.
@@ -413,7 +414,11 @@ def folded_view(signal, fs: float, period: float | None = None, bins: int | None
     is a pulse slower than the folding period, one that slants to the left is faster.
 
     Args:
-        signal, fs, period, bins, **estimate: As for `fold_signal`.
+        signal: As for `fold_signal`.
+        fs (float): As for `fold_signal`.
+        period (float, optional): As for `fold_signal`.
+        bins (int, optional): As for `fold_signal`.
+        **estimate: As for `fold_signal`.
         cmap (str): Matplotlib colour map. Defaults to `'magma'`.
         label (str): What the colour is, for the colour bar.
         title (str, optional): Placed before the period in the title.
@@ -469,7 +474,10 @@ def mg_folded(self: "musicalgestures.MgVideo", period: float | None = None, sign
             frames, and the frame difference jumps there; that jump is periodic, so
             without this step the period found is the encoder's. It is not applied to
             your own `signal`.
-        bins, cmap, dpi, **estimate: As for `folded_view`.
+        bins (int, optional): As for `folded_view`.
+        cmap (str): As for `folded_view`.
+        dpi (int): As for `folded_view`.
+        **estimate: As for `folded_view`.
         target_name (str, optional): Output name. Defaults to "_folded.png".
         overwrite (bool, optional): Overwrite or auto-increment. Defaults to True.
 

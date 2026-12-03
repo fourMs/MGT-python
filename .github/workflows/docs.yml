@@ -39,7 +39,7 @@ jobs:
           pip install -r docs/requirements.txt
           
       - name: Build documentation
-        run: mkdocs build --clean
+        run: mkdocs build --clean --strict
         
       - name: Setup Pages
         uses: actions/configure-pages@v5

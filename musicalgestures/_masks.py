@@ -205,7 +205,8 @@ def track_masks(filename, boxes=None, *, fps: float = 2.0, width: int = 960, gri
         chunk_s: Seconds per tracking chunk.
         redetect: Refresh carried boxes from new detections at each chunk start.
         probes: Seconds (from `start`) at which to look for people to prompt from.
-        start, duration: The span of the video to track, in seconds.
+        start: Where the span of the video to track begins, in seconds.
+        duration: Length of the span to track, in seconds.
         crop: An ffmpeg crop ``w:h:x:y`` in source pixels, applied before scaling (one view of a
             split-screen recording, for example).
         model: The SAM 2 checkpoint on Hugging Face.

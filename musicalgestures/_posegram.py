@@ -287,7 +287,12 @@ def mg_posegram_spatial(self: "musicalgestures.MgVideo", landmarks=None, times=N
             quantity; `'presence'` for where the body is regardless of motion. Defaults
             to `'speed'`.
         bins (int, optional): Rows. Defaults to 200.
-        colormap, gamma, max_width, dpi, target_name, overwrite: as `posegram()`.
+        colormap (str, optional): As `posegram()`.
+        gamma (float, optional): As `posegram()`.
+        max_width (int, optional): As `posegram()`.
+        dpi (int, optional): As `posegram()`.
+        target_name (str, optional): As `posegram()`.
+        overwrite (bool, optional): As `posegram()`.
 
     Returns:
         MgFigure: the gram, with the array in `.data`.
@@ -366,7 +371,8 @@ def pose_spatial_map(landmarks, width, height, bins=(180, 320), weight="speed",
 
     Args:
         landmarks (np.ndarray): `(frames, 33, 3)` in pixel coordinates.
-        width, height (int): The frame the landmarks were extracted in. Not inferred from
+        width (int): Width of the frame the landmarks were extracted in.
+        height (int): Height of that frame. Neither is inferred from
             the data --- MediaPipe places landmarks it cannot see outside the picture, and
             the maximum is one of those rather than the body.
         bins (tuple, optional): `(rows, columns)` of the output image. Defaults to
@@ -475,7 +481,12 @@ def mg_posegrams(self: "musicalgestures.MgVideo", landmarks=None, times=None,
             MediaPipe placing unseen landmarks outside the picture.
         bins (int, optional): Cells along the spatial axis. Defaults to 200.
         weight (str, optional): `'speed'` or `'presence'`. Defaults to `'speed'`.
-        colormap, gamma, max_width, dpi, target_name, overwrite: as elsewhere.
+        colormap (str, optional): As `posegram()`.
+        gamma (float, optional): As `posegram()`.
+        max_width (int, optional): As `posegram()`.
+        dpi (int, optional): As `posegram()`.
+        target_name (str, optional): As `posegram()`.
+        overwrite (bool, optional): As `posegram()`.
 
     Returns:
         MgList: the horizontal and vertical posegrams, in that order.

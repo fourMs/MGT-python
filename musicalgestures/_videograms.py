@@ -212,7 +212,8 @@ def slitscan(video, axis: str = "x", position=None, position_times=None,
         position_times (optional): Seconds for each entry of a `position` sequence.
         max_columns (int): Most lines kept. Defaults to 4000: an hour is then sampled at
             about one line a second.
-        start, end (float, optional): The span to show, in seconds.
+        start (float, optional): Start of the span to show, in seconds.
+        end (float, optional): End of the span to show, in seconds.
 
     Returns:
         tuple: `(strip, info)`. `strip` is BGR uint8, `(height, lines, 3)` for
@@ -297,7 +298,12 @@ def mg_slitscan(self, axis: str = "x", position=None, position_times=None, follo
     answers the spatial-temporal question.
 
     Args:
-        axis, position, position_times, max_columns, start, end: As for `slitscan`.
+        axis (str): As for `slitscan`.
+        position (optional): As for `slitscan`.
+        position_times (optional): As for `slitscan`.
+        max_columns (int): As for `slitscan`.
+        start (float, optional): As for `slitscan`.
+        end (float, optional): As for `slitscan`.
         follow (optional): What the slit follows, in place of a `position` sequence: a
             `MaskTrack`, whose object `follow_object` gives the centre of its mask, or
             `(frames, landmarks, 3)` pose landmarks in the video's pixels, of which

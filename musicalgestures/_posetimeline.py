@@ -752,7 +752,8 @@ def pose_timeline(landmarks, view: str = "strip", n_samples: int = 12,
         n_samples (int): Postures to draw, for `strip` and `room`.
         min_visibility (float): Landmarks below this are not trusted.
         times (optional): Seconds per frame, for a real time axis.
-        width, height (int): The frame's size, for the `room` view's aspect.
+        width (int): The frame's width, for the `room` view's aspect.
+        height (int): The frame's height, for the `room` view's aspect.
         trajectories (str or sequence, optional): For `strip`, singly or together.
             `'temporal'` gives every landmark a fading history behind its own posture ---
             what that figure did around its instant. `'spatial'` draws head, pelvis and

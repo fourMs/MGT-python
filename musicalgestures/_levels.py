@@ -286,8 +286,10 @@ def motion_levels(signal, fs: float, window: float = 12.0, hop: float = 4.0,
         signal: One value per frame, such as a quantity of motion. Any envelope works,
             such as a sound's onset strength (see `sound_levels`).
         fs (float): Its sampling rate in Hz.
-        window, hop (float): Window length and step in seconds for the fast range.
-            Default to 12 and 4, as `motiontempo()`.
+        window (float): Window length in seconds for the fast range. Defaults to 12, as
+            `motiontempo()`.
+        hop (float): Step between windows in seconds for the fast range. Defaults to 4,
+            as `motiontempo()`.
         min_rate (float): Where the fast range starts and the slow one ends, per minute.
             Defaults to 20, four cycles in a window of 12 s.
         max_rate (float): Fastest rate looked for, per minute. Defaults to 480, eight
@@ -398,9 +400,11 @@ def motion_tempogram(signal, fs: float, window: float = 12.0, hop: float = 1.0,
     Args:
         signal: One value per frame, such as a quantity of motion, cleaned.
         fs (float): Its sampling rate in Hz.
-        window, hop (float): Window length and step in seconds. Default to 12 and 1.
-        min_rate, max_rate (float): The rates shown, per minute. Default to 20 and 480;
-            `max_rate` is capped at two fifths of the sampling rate.
+        window (float): Window length in seconds. Defaults to 12.
+        hop (float): Step between windows in seconds. Defaults to 1.
+        min_rate (float): Slowest rate shown, per minute. Defaults to 20.
+        max_rate (float): Fastest rate shown, per minute. Defaults to 480, capped at two
+            fifths of the sampling rate.
         per_octave (int): Rows per octave. Defaults to 24.
 
     Returns:
@@ -473,12 +477,16 @@ def motion_tempogram_view(signal, fs: float, levels: dict | None = None, sound=N
     above chance, pale when below chance but present in the sound, grey on a frame lattice.
 
     Args:
-        signal, fs: The motion signal and its sampling rate, cleaned.
+        signal: The motion signal, cleaned.
+        fs (float): Its sampling rate in Hz.
         levels (dict, optional): A `motion_levels` result to mark. Defaults to None,
             which computes it with `clean=False`.
         sound (tuple, optional): `(envelope, fs, levels)` of the recording's sound, as
             `sound_levels` returns the parts, for a second panel on the same axes.
-        window, hop, min_rate, max_rate: As `motion_tempogram`.
+        window (float): As `motion_tempogram`.
+        hop (float): As `motion_tempogram`.
+        min_rate (float): As `motion_tempogram`.
+        max_rate (float): As `motion_tempogram`.
         title (str, optional): Figure title.
         dpi (int): Figure DPI. Defaults to 150.
 

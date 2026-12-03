@@ -234,7 +234,9 @@ def mg_activity_raster(self: "musicalgestures.MgVideo", track=None, landmarks=No
         track (MaskTrack, optional): Masks per person, from `track_masks`.
         landmarks (optional): `(frames, 33, 3)` pose landmarks, with their `times`.
         times (optional): Seconds per landmark frame. Defaults to the video's frame rate.
-        scale, cmap, max_columns: As for `activity_raster`.
+        scale (str): As for `activity_raster`.
+        cmap (str): As for `activity_raster`.
+        max_columns (int): As for `activity_raster`.
         min_visibility (float): For landmarks. Defaults to 0.5.
         fps (float): For masks, the rate motion is measured at. Defaults to 25.
         labels (sequence, optional): Row names in place of the default ones.
