@@ -97,6 +97,7 @@ nav:
           - Mocap import: musicalgestures/_mocap.md
           - 360 Video: musicalgestures/_360video.md
           - Anglegram (360): musicalgestures/_anglegram.md
+      - Command line: musicalgestures/cli.md
       - Complete Reference: MODULES.md
   - Development:
       - Contributing: contributing.md
