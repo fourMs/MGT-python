@@ -1,6 +1,6 @@
 # Release Notes
 
-The current stable release is **MGT-python 1.32.0**.
+The current stable release is **MGT-python 1.33.0**.
 
 Install or upgrade from PyPI:
 
@@ -15,6 +15,22 @@ maintained in the [CHANGELOG](https://github.com/fourMs/MGT-python/blob/master/C
 which is the single source of truth for release notes.
 
 ## Recent highlights
+
+### 1.33.0
+
+Where, when and whose motion, and tempo figures that no longer read the encoder.
+
+New ways of looking: a time-coloured composite, an activity raster, a folded view and a
+slit-scan show where, when and both at once; silhouette panels and a Marey-style pose timeline
+draw the body through time. New measures: the levels of a motion signal, the motion tempogram
+and slow periods. Masks per object (SAM 2) separate the motion of each person or instrument,
+and new modules count people on stage, label camera cuts and pan-tilt-zoom moves, align events,
+compute cross-recurrence, read a painting as a time series, find head turns from an eye
+tracker's IMU, and read TRC, C3D and FreeMoCap recordings. Several tempo figures changed: the
+encoder's own frame rhythm is now removed before a tempo is estimated, and values that were
+named tempos or periodicities are now named for what they measure. The bundled dancer and
+pianist are reference cases in the test suite. Every docstring matches its signature, and the
+documentation builds strictly.
 
 ### 1.32.0
 

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.0] — 2026-12-03
+
 - Documentation: README gains "What you can reuse" and "What it does not do", naming Kinetics Toolkit, PyEyesWeb and librosa as the tools for what this package leaves out (2026-09-18).
 - Documentation: every docstring parameter list matches its function's signature (grouped entries such as `start, end` are split, one per parameter), and the documentation site builds with `mkdocs build --strict`, locally and in CI (2026-12-03).
 
