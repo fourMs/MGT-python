@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0  # full history, so page revision dates are right and the strict build has no warning
         
       - name: Setup Python
         uses: actions/setup-python@v6
