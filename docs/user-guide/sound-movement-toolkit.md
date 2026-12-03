@@ -149,6 +149,6 @@ images.
 
 ## Further
 
-- [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment)—the course treatment of peak-picking, cycle segmentation and cross-modal alignment
-- [Chapter 13: Motion, Audio and Posturography Toolkit](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit)—the course treatment of QoM, audio features, sway and physiology
+- [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment): the course treatment of peak-picking, cycle segmentation and cross-modal alignment
+- [Chapter 13: Motion, Audio and Posturography Toolkit](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit): the course treatment of QoM, audio features, sway and physiology
 - API reference: [`_peaks`](../musicalgestures/_peaks.md), [`_pulse`](../musicalgestures/_pulse.md), [`_alignment`](../musicalgestures/_alignment.md), [`_qom`](../musicalgestures/_qom.md), [`_posture`](../musicalgestures/_posture.md), [`_physio`](../musicalgestures/_physio.md), [`_audiofeatures`](../musicalgestures/_audiofeatures.md), [`_mocap`](../musicalgestures/_mocap.md), [`_motionanalysis`](../musicalgestures/_motionanalysis.md)

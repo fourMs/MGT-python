@@ -141,13 +141,13 @@ dc.show()
 
 These analyse rhythm within one domain but are natural companions to the comparisons above:
 
-- `beat_statistics(source='motion')`—circular timing statistics of the motion onsets (use
+- `beat_statistics(source='motion')`: circular timing statistics of the motion onsets (use
   `source='audio'` for the audio track). Its rate is the number of onsets the detector accepts
   per minute, not a periodicity. See [Audio Analysis](audio-analysis.md).
-- `motiontempo()`—one motion tempo (Hz/BPM), the level strongest in most windows of the beat
+- `motiontempo()`: one motion tempo (Hz/BPM), the level strongest in most windows of the beat
   range, with the encoder's keyframe rhythm removed first; NaN when the motion has no clear
   tempo. See [Video Analysis](video-analysis.md).
-- `motion_levels()` / `motion_tempogram()`—every periodicity in the motion, each marked as
+- `motion_levels()` / `motion_tempogram()`: every periodicity in the motion, each marked as
   present in the recording's sound or not, and the two tempograms on the same axes. See
   [`_levels`](../musicalgestures/_levels.md).
-- `tempogram()` / `tempo()`—audio tempo and beat tracking. See [Audio Analysis](audio-analysis.md).
+- `tempogram()` / `tempo()`: audio tempo and beat tracking. See [Audio Analysis](audio-analysis.md).

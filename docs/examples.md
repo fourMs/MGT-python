@@ -488,25 +488,25 @@ A visual tour of the outputs produced by the methods above; the [Gallery](galler
 
 ![Motion video](images/examples/motion.gif)
 
-*`mv.motion()`—frame-difference motion video.*
+*`mv.motion()`: frame-difference motion video.*
 
 **y-motiongram**
 
 ![y-motiongram](images/examples/motiongram_h.png)
 
-*`mv.motiongrams()[1]`—motion collapsed over rows, time on the x-axis.*
+*`mv.motiongrams()[1]`: motion collapsed over rows, time on the x-axis.*
 
 **x-motiongram**
 
 ![x-motiongram](images/examples/motiongram_v.png)
 
-*`mv.motiongrams()[0]`—motion collapsed over columns, time on the y-axis.*
+*`mv.motiongrams()[0]`: motion collapsed over columns, time on the y-axis.*
 
 **Motion history**
 
 ![Motion history](images/examples/motionhistory.png)
 
-*`mv.motionhistory()`—accumulated motion trails in a single image.*
+*`mv.motionhistory()`: accumulated motion trails in a single image.*
 
 **Motion heatmap**
 
@@ -518,19 +518,19 @@ A visual tour of the outputs produced by the methods above; the [Gallery](galler
 
 ![Average image](images/examples/average.png)
 
-*`mv.average()`—pixel-wise average of all frames.*
+*`mv.average()`: pixel-wise average of all frames.*
 
 **History video**
 
 ![History video](images/examples/history.gif)
 
-*`mv.history()`—recent frames overlaid on the current frame.*
+*`mv.history()`: recent frames overlaid on the current frame.*
 
 **Motion descriptors**
 
 ![Motion descriptors](images/examples/motiondescriptors.png)
 
-*`mv.motiondescriptors()`—quantity-of-motion time series and its power spectrum.*
+*`mv.motiondescriptors()`: quantity-of-motion time series and its power spectrum.*
 
 **Motion tempo**
 
@@ -569,19 +569,19 @@ moments superimposed in one frame.*
 
 ![Motion vectors](images/examples/motionvectors.gif)
 
-*`mv.motionvectors()`—block motion vectors overlaid on the video.*
+*`mv.motionvectors()`: block motion vectors overlaid on the video.*
 
 **Dense optical flow**
 
 ![Dense optical flow](images/examples/flow_dense.gif)
 
-*`mv.flow.dense()`—colour encodes direction, brightness encodes speed.*
+*`mv.flow.dense()`: colour encodes direction, brightness encodes speed.*
 
 **Sparse optical flow**
 
 ![Sparse optical flow](images/examples/flow_sparse.gif)
 
-*`mv.flow.sparse()`—tracked feature points and their trajectories.*
+*`mv.flow.sparse()`: tracked feature points and their trajectories.*
 
 ### Eulerian
 
@@ -597,19 +597,19 @@ moments superimposed in one frame.*
 
 ![Horizontal videogram](images/examples/videogram_h.png)
 
-*`mv.videograms()[1]`—raw frames collapsed over rows.*
+*`mv.videograms()[1]`: raw frames collapsed over rows.*
 
 **Vertical videogram**
 
 ![Vertical videogram](images/examples/videogram_v.png)
 
-*`mv.videograms()[0]`—raw frames collapsed over columns.*
+*`mv.videograms()[0]`: raw frames collapsed over columns.*
 
 **Self-similarity matrix**
 
 ![Self-similarity matrix](images/examples/ssm.png)
 
-*`mv.ssm()`—recurrence structure of the visual content over time.*
+*`mv.ssm()`: recurrence structure of the visual content over time.*
 
 ### Directograms & impacts
 
@@ -643,19 +643,19 @@ moments superimposed in one frame.*
 
 ![Pose waterfall trajectories](images/examples/pose_waterfall_trajectories.png)
 
-*`mv.pose_waterfall(style='trajectories')`—3D spatio-temporal landmark paths.*
+*`mv.pose_waterfall(style='trajectories')`: 3D spatio-temporal landmark paths.*
 
 **Pose waterfall (skeleton)**
 
 ![Pose waterfall skeleton](images/examples/pose_waterfall_skeleton.png)
 
-*`mv.pose_waterfall(style='skeleton')`—stacked skeletons through time.*
+*`mv.pose_waterfall(style='skeleton')`: stacked skeletons through time.*
 
 **Pose segments**
 
 ![Pose segments](images/examples/pose_segments.png)
 
-*`mv.pose_segments()`—circular statistics per body segment.*
+*`mv.pose_segments()`: circular statistics per body segment.*
 
 **Pose center**
 
@@ -675,13 +675,13 @@ moments superimposed in one frame.*
 
 ![Waveform](images/examples/waveform.png)
 
-*`mv.audio.waveform()`—amplitude envelope.*
+*`mv.audio.waveform()`: amplitude envelope.*
 
 **Spectrogram**
 
 ![Spectrogram](images/examples/spectrogram.png)
 
-*`mv.audio.spectrogram()`—time-frequency energy.*
+*`mv.audio.spectrogram()`: time-frequency energy.*
 
 **MFCC**
 
@@ -699,7 +699,7 @@ moments superimposed in one frame.*
 
 ![Tempogram](images/examples/tempogram.png)
 
-*`mv.audio.tempogram()`—local tempo estimates.*
+*`mv.audio.tempogram()`: local tempo estimates.*
 
 **Tempo**
 
@@ -711,7 +711,7 @@ moments superimposed in one frame.*
 
 ![Audio descriptors](images/examples/descriptors.png)
 
-*`mv.audio.descriptors()`—combined audio feature summary.*
+*`mv.audio.descriptors()`: combined audio feature summary.*
 
 ### Audio–motion
 
@@ -719,31 +719,31 @@ moments superimposed in one frame.*
 
 ![Tempo similarity](images/examples/tempo_similarity.png)
 
-*`mv.tempo_similarity()`—audio tempo vs. motion tempo.*
+*`mv.tempo_similarity()`: audio tempo vs. motion tempo.*
 
 **Phase synchrony**
 
 ![Phase synchrony](images/examples/phase_synchrony.png)
 
-*`mv.phase_synchrony()`—phase-locking between the audio and motion envelopes.*
+*`mv.phase_synchrony()`: phase-locking between the audio and motion envelopes.*
 
 **Structure comparison**
 
 ![Structure comparison](images/examples/structure_comparison.png)
 
-*`mv.structure_comparison()`—audio SSM vs. video SSM.*
+*`mv.structure_comparison()`: audio SSM vs. video SSM.*
 
 **Body–audio coupling**
 
 ![Motion–audio coupling](images/examples/body_audio_coupling.png)
 
-*`mv.motion_audio_coupling()`—which body parts track the music.*
+*`mv.motion_audio_coupling()`: which body parts track the music.*
 
 **Dynamics coupling**
 
 ![Dynamics coupling](images/examples/dynamics_coupling.png)
 
-*`mv.dynamics_coupling()`—RMS level vs. quantity of motion.*
+*`mv.dynamics_coupling()`: RMS level vs. quantity of motion.*
 
 ## Next Steps
 

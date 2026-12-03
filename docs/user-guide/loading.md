@@ -73,7 +73,7 @@ mv.color        # True for colour, False for grayscale
 
 ## The frame rate, and what it costs to be wrong about it
 
-Almost every number MGT produces from a video is a rate or a frequency, and every one of them is the frame rate multiplied or divided by something. A wrong frame rate does not produce an error or an implausible figure—it rescales the answer linearly and leaves it looking entirely normal. Take the rate from the file rather than typing it:
+Almost every number MGT produces from a video is a rate or a frequency, and every one of them is the frame rate multiplied or divided by something. A wrong frame rate does not produce an error or an implausible figure. It rescales the answer linearly and leaves it looking entirely normal. Take the rate from the file rather than typing it:
 
 ```python
 mv = mg.MgVideo('/path/to/video.mp4')
@@ -119,7 +119,7 @@ A disagreement means the container is describing a stream it does not contain, w
 ## Further
 
 - Course: [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/2-%E2%80%90-Loading-and-showing-videos)
-- [Preprocessing](preprocessing.md)—trim, crop, rotate, and adjust before analysis
-- [Video Analysis](video-analysis.md)—motion, optical flow, pose, and more
-- [Working with Results](results.md)—MgFigure, MgImage, MgList, and method chaining
+- [Preprocessing](preprocessing.md): trim, crop, rotate, and adjust before analysis
+- [Video Analysis](video-analysis.md): motion, optical flow, pose, and more
+- [Working with Results](results.md): MgFigure, MgImage, MgList, and method chaining
 - API: [_video](../musicalgestures/_video.md), [_show](../musicalgestures/_show.md), [_info](../musicalgestures/_info.md), [_utils](../musicalgestures/_utils.md) (get_fps, get_framecount, get_length)

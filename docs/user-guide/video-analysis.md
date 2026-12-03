@@ -16,11 +16,11 @@ Several methods have overlapping or similar-sounding names. This table disambigu
 
 | Method | Use it when you want… |
 |---|---|
-| `average()` | a long-exposure mean of all frames—it is a convenience alias for `blend(component_mode='average')`. |
+| `average()` | a long-exposure mean of all frames. It is a convenience alias for `blend(component_mode='average')`. |
 | `blend()` | to composite all frames with a chosen mode (`'average'`, `'lighten'`, `'darken'`, …). |
 | `history()` | a **video** where each frame carries a trail of overlaid past frames. |
-| `motionhistory()` | a single **Motion History Image**—one image where brightness encodes *when* motion last happened (recency; order-dependent). |
-| `motion().average()` / `heatmap()` | a single motion-**density** image—*where and how much* motion happened (order-independent). |
+| `motionhistory()` | a single **Motion History Image**, one image where brightness encodes *when* motion last happened (recency; order-dependent). |
+| `motion().average()` / `heatmap()` | a single motion-**density** image: *where and how much* motion happened (order-independent). |
 | `motiongrams()` | how **motion** (frame differences) is distributed in space over time. |
 | `videograms()` | how the **raw pixel intensity** (the whole scene, not motion) is distributed in space over time. |
 | `ssm()` on `MgVideo` | self-similarity from **visual** features (`features='motiongrams'`/`'videograms'`). |
@@ -211,7 +211,7 @@ Compressed video carries a keyframe rhythm in its frame differences: the differe
 
 | descriptor | meaning |
 |---|---|
-| `motion_energy` | mean squared QoM—the overall amount of motion. |
+| `motion_energy` | mean squared QoM, the overall amount of motion. |
 | `motion_smoothness` | SPARC (spectral arc length); non-positive, less negative = smoother. |
 | `motion_entropy` | normalised (0–1) Shannon entropy of the QoM distribution. |
 | `dominant_freq` | the largest bin of the whole recording's spectrum (Hz); usually near the bottom of the band, and a periodicity only when `motion_levels()` has a level there. |

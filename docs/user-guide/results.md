@@ -132,9 +132,9 @@ Every analysis method returns its result object, so calls chain as long as the t
 
 ## Further
 
-- [Chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/6-%E2%80%90-Figures,-Images,-Lists)—the course chapter on figures, images, and lists
-- [Video Analysis](video-analysis.md)—full list of video analysis methods
-- [Audio Analysis](audio-analysis.md)—full list of audio analysis methods
-- [API Reference](../musicalgestures/_utils.md)—MgFigure and MgImage signatures
-- [MgList Reference](../musicalgestures/_mglist.md)—MgList method signatures
-- [Show Reference](../musicalgestures/_show.md)—`show()` and its `key` values
+- [Chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/6-%E2%80%90-Figures,-Images,-Lists): the course chapter on figures, images, and lists
+- [Video Analysis](video-analysis.md): full list of video analysis methods
+- [Audio Analysis](audio-analysis.md): full list of audio analysis methods
+- [API Reference](../musicalgestures/_utils.md): MgFigure and MgImage signatures
+- [MgList Reference](../musicalgestures/_mglist.md): MgList method signatures
+- [Show Reference](../musicalgestures/_show.md): `show()` and its `key` values

@@ -44,22 +44,22 @@ MGT-python runs on recent versions of Windows, macOS and Linux.
 MGT-python automatically installs the following core dependencies:
 
 ### Core Scientific Libraries
-- `numpy` - Numerical computing
-- `pandas` - Data manipulation and analysis  
-- `scipy` - Scientific computing
-- `matplotlib` - Plotting and visualisation
+- `numpy`: Numerical computing
+- `pandas`: Data manipulation and analysis  
+- `scipy`: Scientific computing
+- `matplotlib`: Plotting and visualisation
 
 ### Computer Vision & Media Processing
-- `opencv-python` - Computer vision algorithms
-- `scikit-image` - Image processing
-- `librosa` - Audio analysis
-- `micromotion` - Shared quantity-of-motion, posturography, physiology, and mocap cores
-- `tqdm` - Progress bars
+- `opencv-python`: Computer vision algorithms
+- `scikit-image`: Image processing
+- `librosa`: Audio analysis
+- `micromotion`: Shared quantity-of-motion, posturography, physiology, and mocap cores
+- `tqdm`: Progress bars
 
 These dependencies are declared in the package metadata and are installed automatically with `pip install musicalgestures`.
 
 ### Interactive Computing
-- `ipython>=7.12` - Enhanced Python shell
+- `ipython>=7.12`: Enhanced Python shell
 
 ## External Dependencies
 

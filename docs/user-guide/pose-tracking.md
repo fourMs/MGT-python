@@ -119,10 +119,10 @@ re-exported here.
 
 ## Further
 
-- [Chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture)—the course chapter this page summarises
-- [`_posetools`](../musicalgestures/_posetools.md)—landmark extraction and derived signals
-- [`_postures`](../musicalgestures/_postures.md)—posture segmentation and matching
-- [`_posegram`](../musicalgestures/_posegram.md) · [`_posetimeline`](../musicalgestures/_posetimeline.md)—the pose pictures
-- [`_pose`](../musicalgestures/_pose.md) · [`_pose_visualize`](../musicalgestures/_pose_visualize.md)—the `MgVideo.pose()` pipeline
-- [`_mocap`](../musicalgestures/_mocap.md)—mocap I/O re-exports
-- [Video Analysis](video-analysis.md#pose-estimation)—full `MgVideo.pose()` signature
+- [Chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture): the course chapter this page summarises
+- [`_posetools`](../musicalgestures/_posetools.md): landmark extraction and derived signals
+- [`_postures`](../musicalgestures/_postures.md): posture segmentation and matching
+- [`_posegram`](../musicalgestures/_posegram.md) · [`_posetimeline`](../musicalgestures/_posetimeline.md): the pose pictures
+- [`_pose`](../musicalgestures/_pose.md) · [`_pose_visualize`](../musicalgestures/_pose_visualize.md): the `MgVideo.pose()` pipeline
+- [`_mocap`](../musicalgestures/_mocap.md): mocap I/O re-exports
+- [Video Analysis](video-analysis.md#pose-estimation): full `MgVideo.pose()` signature

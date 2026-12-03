@@ -75,8 +75,8 @@ against circular-shift surrogates, so two smooth series are not mistaken for a c
 
 ## The painting as a time series (`painting()`)
 
-Every other tool follows the performer. `painting()` follows the work. Given a video --- or a
-crop --- that frames the canvas, it reduces each second to one frame from which the painter's hand
+Every other tool follows the performer. `painting()` follows the work. Given a video—or a crop—that
+frames the canvas, it reduces each second to one frame from which the painter's hand
 has been removed by a temporal median, and measures that frame:
 
 ```python
@@ -89,7 +89,7 @@ fig.data["composition"]["symmetry_lr"], fig.data["palette"]
 
 Per second: painted share and a monotone coverage that ignores occlusion, chromatic share, the hue
 histogram (the *colourgram*, the painting's own gram), warm and cool shares, edge density as
-structural detail, and the composition --- paint centre and spread, left--right symmetry, edge
+structural detail, and the composition: paint centre and spread, left--right symmetry, edge
 orientation and anisotropy. Per minute, the dominant colours. The standalone
 `painting_content(video)` and `composition(frame)` do the same without an `MgVideo`.
 

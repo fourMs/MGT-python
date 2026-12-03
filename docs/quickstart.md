@@ -277,17 +277,17 @@ print("Analysis complete")
 MGT-python creates several types of output files:
 
 ### Video Files
-- `*_motion.*` - Motion video (same container as the source: an mp4 in gives `_motion.mp4`)
-- `*_history.*` - Motion history video (same container as the source)
+- `*_motion.*`: Motion video (same container as the source: an mp4 in gives `_motion.mp4`)
+- `*_history.*`: Motion history video (same container as the source)
 
 ### Image Files
-- `*_average.png` - Average of all frames
-- `*_mgh.png` - y-motiongram
-- `*_mgv.png` - x-motiongram
+- `*_average.png`: Average of all frames
+- `*_mgh.png`: y-motiongram
+- `*_mgv.png`: x-motiongram
 
 ### Data Files
-- `*_motion.csv` - Numerical motion data
-- `*_descriptors.csv` - Audio feature data
+- `*_motion.csv`: Numerical motion data
+- `*_descriptors.csv`: Audio feature data
 
 ### Working Directory
 
