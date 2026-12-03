@@ -37,11 +37,7 @@ python --version  # Should be 3.10+
 
 ### Operating Systems
 
-MGT-python is cross-platform and supports:
-
-- **Linux** (Ubuntu, CentOS, etc.)
-- **macOS** (10.14+)
-- **Windows** (10+)
+MGT-python runs on recent versions of Windows, macOS and Linux.
 
 ## Dependencies
 
@@ -321,12 +317,6 @@ Once installed successfully:
 ## Performance Optimisation
 
 ### For Large Video Files
-Consider installing additional optimised libraries:
-
-```bash
-# For faster NumPy operations
-pip install mkl
-```
 
 > GPU acceleration is not provided by the PyPI `opencv-python`/`opencv-contrib-python`
 > wheels. They are CPU-only. The CUDA-accelerated paths (`flow.dense(use_gpu=True)`,
