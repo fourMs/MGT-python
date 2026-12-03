@@ -1,5 +1,7 @@
 # Working with Results
 
+This page assumes that you know NumPy arrays and pandas DataFrames; if you do not, start with [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html).
+
 Analysis methods return one of three result types: `MgFigure`, `MgImage`, or `MgList`. All three implement `show()`, can be combined into stacked, time-aligned figures, and are also stored as named attributes on the video they came from. This page is the task reference; the walk-through of the three types is [chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/6-%E2%80%90-Figures,-Images,-Lists).
 
 ## Showing results

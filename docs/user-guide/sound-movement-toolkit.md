@@ -1,5 +1,7 @@
 # Sound–Movement Analysis Toolkit
 
+This page assumes that you know NumPy arrays and pandas DataFrames; if you do not, start with [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html).
+
 Alongside the `MgVideo`/`MgAudio` methods, MGT-python ships a lower-level toolkit of
 plain-numpy sound–movement analysis functions, ported from the author's research pipelines.
 They operate directly on arrays—onset times, trajectories, waveforms—with no video decoding
