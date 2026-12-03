@@ -156,7 +156,7 @@ will meet" section on the Concepts page is the only new explanatory text. No cod
    Linux" and deleting the `mkl` block.]
 5. Wiki `0-‐-Installation.md` asks Linux users to install GStreamer plugins for H.264. The pip
    OpenCV wheels read video through FFmpeg, so this may be obsolete. [I recommend checking on a
-   clean Ubuntu machine and removing it if the examples run without it.]
+   clean Ubuntu machine and removing it if the examples run without it.] Left by decision.
 6. Single em dashes used as list separators or asides remain throughout the user guide and the
    wiki (hundreds, many in code comments). I fixed them only on the entry pages and where I
    edited a sentence. [I recommend a separate mechanical sweep, with code comments left alone.]
@@ -164,7 +164,7 @@ will meet" section on the Concepts page is the only new explanatory text. No cod
    recommend dropping the numbers and keeping the titles; no page links to them.]
 8. Wiki chapter titles and docs page titles differ for the same topic ("Video‐based
    Processes" and "Video Analysis", "Pose and Motion Capture" and "Pose Tracking"). Renaming
-   wiki pages changes their URLs. [I recommend leaving them; both are linked from each other.]
+   wiki pages changes their URLs. [I recommend leaving them; both are linked from each other.] Left by decision.
 9. The wiki Home section "Functionality" divides the toolbox into three categories
    (preprocessing, visualisation, processing) that no other page uses. [I recommend deleting
    it, since "The course, chapter by chapter" now does that job.]
@@ -172,6 +172,53 @@ will meet" section on the Concepts page is the only new explanatory text. No cod
     assume NumPy and pandas without saying so. The docs home now says which pages are for
     programmers. [I recommend one sentence at the top of each of those three pages saying that
     they assume NumPy arrays and pandas DataFrames.]
+
+## Carried out on 2026-12-03 (afternoon)
+
+The items of "Found but not changed" that ARJ approved, each as its own commit. Nothing is
+pushed.
+
+1. `mkdocs.yml` gives the mkdocstrings handler `warn_missing_types: false` for the Google and
+   NumPy styles. That left 30 warnings, all one kind: a docstring entry naming several
+   parameters at once (`start, end`, `width, height`, `bins, cmap, dpi, **estimate`) or, in
+   `PupilRecording`, several attributes. Each entry is now split into one per parameter, checked
+   against `inspect.signature` of the function; where the old entry gave defaults, the split
+   entries give the same ones. Only docstrings changed. `mkdocs build --strict` passes with 0
+   warnings (372 before the option, 30 after it), and `.github/workflows/docs.yml` now builds
+   with `--strict`, so a broken link or a docstring that names a parameter the signature lacks
+   fails CI. The tests of the 19 modules touched pass (164 tests); the full suite gives 1279
+   passed and 7 skipped. CHANGELOG has a line under Unreleased.
+2. The pose-timeline design note is now `plans/2026-08-28-pose-timeline-design.md`, moved with
+   `git mv`; `docs/superpowers/` is gone. Nothing linked to it. `plans/2026-07-25-remap360.md`
+   pointed to its spec through the old `docs/superpowers/` path and now names
+   `plans/2026-07-25-gopro-max-support-design.md`.
+3. `cli.md` is in the Reference section of the nav, as "Command line", before Complete
+   Reference.
+4. `docs/installation.md` says the toolbox runs on recent versions of Windows, macOS and Linux;
+   the `pip install mkl` block is deleted.
+5. Left by decision: the GStreamer note in wiki `0-‐-Installation.md` stays.
+6. Dash sweep, one commit in each repository. Lone em dashes became a colon (after a term or a
+   link in a list, before an explanation), a comma or ", which" (before an aside), or a full
+   stop; spaced hyphens used as separators (the dependency list, the output-file list, the wiki
+   chapter list) became colons; spaced triple hyphens used as a pair became an unspaced em-dash
+   pair. Code blocks, inline code, code comments, quotations and the API pages were not
+   touched. Counts, in prose outside code blocks and inline code, of lines with exactly one em
+   dash and of lines with a spaced dash: site pages 67 and 20 before, 0 and 0 after; wiki 174
+   and 25 before, 16 and 0 after. The 16 wiki lines are eight em-dash pairs whose two halves
+   fall on consecutive lines of hard-wrapped prose. Counted by paragraph, those with an odd
+   number of em dashes went from 67 to 0 on the site and from 159 to 0 in the wiki.
+7. `docs/examples.md` headings no longer carry numbers ("Example 1:" to "Example 12:", 8b, 8c,
+   8d, 12b) or the "Example:" prefix; the titles are kept. No page linked to them by number or
+   anchor; the only links into the page are to `#the-two-example-videos`, which is unchanged.
+8. Left by decision: wiki and site page titles stay as they are.
+9. The "Functionality" section of the wiki Home is deleted; no page linked to its anchor.
+10. `sound-movement-toolkit.md`, `results.md` and `core-classes.md` open with one sentence
+    saying that the page assumes NumPy arrays and pandas DataFrames, linking to "NumPy for
+    absolute beginners" and "10 minutes to pandas" (both URLs return 200).
+
+Verified at the end: `mkdocs build --strict` passes with 0 warnings; the wiki link check finds
+55 internal links, 0 broken, no orphan page; no site page links to an anchor of
+`examples.md` other than `#the-two-example-videos`.
 
 ## Pages before and after
 
