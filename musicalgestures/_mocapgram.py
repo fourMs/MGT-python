@@ -120,7 +120,7 @@ def _thr(min_score, label):
 
 
 def marker_heights(xy, score, times, groups: dict, ref=None, torso=None, min_score=0.5,
-                   smooth_s: float = 0.0) -> dict:
+                   smooth_s: float = 0.0, frame=None) -> dict:
     """Height of chosen keypoints over time, in torso lengths above a body reference.
 
     The use of vertical space: how high the hands, the head or the instrument are held, and
@@ -140,6 +140,9 @@ def marker_heights(xy, score, times, groups: dict, ref=None, torso=None, min_sco
             gives one per marker label (a half-hidden far knee needs a lower one), with
             `'default'` for the rest. Defaults to 0.5.
         smooth_s (float): Moving median in seconds. Defaults to 0 (none).
+        frame (tuple, optional): `(width, height)` of the image; points outside it are gaps,
+            since a pose model places points it cannot see (feet below the frame) with a fair
+            confidence. Defaults to None, no check.
 
     Returns:
         dict: `t`, `heights` (label to array, NaN in gaps), `missing_pct` (label to the share of
@@ -153,6 +156,10 @@ def marker_heights(xy, score, times, groups: dict, ref=None, torso=None, min_sco
         thr = _thr(min_score, None) if thr is None else thr
         p = X[:, idx, :].copy()
         p[S[:, idx] < thr] = np.nan
+        if frame is not None:
+            # a model places points it cannot see, below the frame among them; those are gaps
+            out_ = (p[..., 0] < 0) | (p[..., 0] >= frame[0]) | (p[..., 1] < 0) | (p[..., 1] >= frame[1])
+            p[out_] = np.nan
         with np.errstate(all="ignore"):
             return np.nanmean(p, axis=1)
     labels = list(groups)
@@ -187,7 +194,7 @@ def marker_heights(xy, score, times, groups: dict, ref=None, torso=None, min_sco
 
 
 def marker_velocity(xy, score, times, groups: dict, torso=None, min_score=0.5,
-                    lo: float = 0.2, hi: float = 5.0, min_run_s: float = 2.0) -> dict:
+                    lo: float = 0.2, hi: float = 5.0, min_run_s: float = 2.0, frame=None) -> dict:
     """Speed and horizontal velocity of chosen keypoints, in torso lengths per second.
 
     The velocity is micromotion's band-limited one (`velocity_from_position`: band-pass
@@ -207,6 +214,7 @@ def marker_velocity(xy, score, times, groups: dict, torso=None, min_score=0.5,
         lo (float): Lower band edge, Hz. Defaults to 0.2.
         hi (float): Upper band edge, Hz; must be below half the frame rate. Defaults to 5.
         min_run_s (float): Shorter visible stretches are left out. Defaults to 2 s.
+        frame (tuple, optional): As in `marker_heights`.
 
     Returns:
         dict: `t`, `speed` and `vx` (label to array; `vx` is positive to the right of the
@@ -225,6 +233,10 @@ def marker_velocity(xy, score, times, groups: dict, torso=None, min_score=0.5,
         thr = _thr(min_score, None) if thr is None else thr
         p = X[:, idx, :].copy()
         p[S[:, idx] < thr] = np.nan
+        if frame is not None:
+            # a model places points it cannot see, below the frame among them; those are gaps
+            out_ = (p[..., 0] < 0) | (p[..., 0] >= frame[0]) | (p[..., 1] < 0) | (p[..., 1] >= frame[1])
+            p[out_] = np.nan
         with np.errstate(all="ignore"):
             return np.nanmean(p, axis=1)
     unit = 1.0

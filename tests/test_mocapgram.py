@@ -90,3 +90,15 @@ def test_the_classic_columns_span_the_whole_recording():
     g = pose_mocapgram(W, t, points=[1], variant="rgb", bin_s=0.25, scale=0.2)
     col = g["times"][1] - g["times"][0]
     assert abs(g["times"][-1] + col / 2 - (t[-1] + 1 / 15.0)) < col
+
+
+def test_points_placed_outside_the_frame_are_gaps():
+    from musicalgestures._mocapgram import marker_heights
+    n = 50
+    t = np.arange(n) / 10.0
+    xy = np.zeros((n, 3, 2)); sc = np.ones((n, 3))
+    xy[:, 0, 1], xy[:, 1, 1] = 300, 100
+    xy[:, 2, 1] = 900            # a foot "seen" below a 720 px frame
+    h = marker_heights(xy, sc, t, {"hip": [0], "shoulder": [1], "foot": [2]}, ref=[0], torso=([1], [0]),
+                       frame=(1280, 720))
+    assert h["missing_pct"]["foot"] == 100.0
