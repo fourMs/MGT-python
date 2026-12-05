@@ -130,6 +130,41 @@ mv.motionvideo().history().average().show()
 
 Every analysis method returns its result object, so calls chain as long as the types are compatible. See [chapter 7 of the wiki](https://github.com/fourMs/MGT-python/wiki/7-%E2%80%90-Chaining) for the pattern.
 
+## A player page with timed notes
+
+```python
+from musicalgestures import player_page, player_proxy
+player_proxy('take1.mov', 'page/take1.mp4')            # H.264 copy every browser plays
+player_page('page/index.html', [dict(
+    label='Take 1', video='take1.mp4', duration=600.0,
+    sections=[dict(name='Piece 1', start=10, end=200)],
+    strips=[dict(name='spectrogram', image=spec, start=0, end=600)],
+    curves=[dict(name='pitch', t=t, y=midi, ticks=[[48, 'C3'], [60, 'C4']])],
+    annotations=[dict(start=42.0, end=43.0, kind='listen', text='Listen to this note.')])])
+```
+
+`player_page()` writes one self-contained HTML file that plays the video with a cursor
+running over strips (images over time), curves and a lane of annotations, and lists the
+annotations as sentences beside the video. Clicking any of them seeks the video. Keypoint
+tracks (`keypoints=`) are drawn over the video as short trails. Several takes can be shown
+side by side, and `sync=` pairs of matching times keep two takes at the same place in the
+music. The video is referenced by a relative path and never embedded; an absolute path is
+refused. See [`_playerpage`](../musicalgestures/_playerpage.md).
+
+## Trimming a recording to the performance
+
+```python
+from musicalgestures import trim_to_performance
+trim_to_performance('take.mp4', 'take_trimmed.mp4', active=note_spans, avoid=speech_spans,
+                    lead=2.0, tail=3.0)
+```
+
+Only the start and the end are cut, which is what an audition asking for one unedited take
+allows: from a lead before the first active span (a played note) to a tail after the last,
+never inside speech at either end. A stream copy keeps the original quality and starts on
+the last keyframe before the lead; `precise=True` re-encodes for an exact start. The cut
+points are written beside the output as JSON. See [`_trim`](../musicalgestures/_trim.md).
+
 ## Further
 
 - [Chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/6-%E2%80%90-Figures,-Images,-Lists): the course chapter on figures, images, and lists

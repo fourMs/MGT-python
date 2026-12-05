@@ -59,6 +59,7 @@ nav:
           - Utils: musicalgestures/_utils.md
       - Looking:
           - Posegram: musicalgestures/_posegram.md
+          - Keypoint trajectories: musicalgestures/_trajectories.md
           - Contact sheet: musicalgestures/_contactsheet.md
           - Multi-shot: musicalgestures/_multishot.md
           - Activity raster: musicalgestures/_raster.md
@@ -68,9 +69,13 @@ nav:
           - Flow: musicalgestures/_flow.md
           - Motion vectors: musicalgestures/_motionvectors.md
           - Noise floor: musicalgestures/_noisefloor.md
+          - Rod tip tracking: musicalgestures/_rodtrack.md
+          - Sway modes: musicalgestures/_posemodes.md
           - Effort: musicalgestures/_effort.md
       - Segmenting:
           - Actions: musicalgestures/_actions.md
+          - Action functions: musicalgestures/_functions.md
+          - Trim to the performance: musicalgestures/_trim.md
           - Postures: musicalgestures/_postures.md
           - Hierarchy: musicalgestures/_hierarchy.md
           - Tracks: musicalgestures/_tracks.md
@@ -93,6 +98,7 @@ nav:
           - Canvas and painting content: musicalgestures/_canvas.md
           - Annotation views: musicalgestures/_views.md
           - Zoomable page: musicalgestures/_zoomview.md
+          - Player page: musicalgestures/_playerpage.md
       - Special formats:
           - Mocap import: musicalgestures/_mocap.md
           - 360 Video: musicalgestures/_360video.md

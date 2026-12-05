@@ -41,6 +41,72 @@ All return `MgVideo` or `MgFigure` objects and reuse cached keypoints from a pri
 `pose()` call. `pose()` also saves an average-pose image and a marker-trajectories image
 by default (`save_average_pose`, `save_trajectories`), each with a companion stats CSV.
 
+## Keypoint trajectories
+
+```python
+mv.keypoint_trajectories(markers=['nose', {'right hand': [16, 18, 20, 22]}], start=60, end=90)
+
+from musicalgestures import keypoint_trajectories
+keypoint_trajectories(traj['landmarks'], traj['time'], markers=[0, 15, 16],
+                      background=still_rgb, target_name='hands.png')
+```
+
+Chosen points are drawn over a still of the scene, each path coloured by time on one
+shared scale, with each point's horizontal and vertical position over time beside it.
+Use it for a handful of points: the hands, the head, the shoulders. A marker can be a
+name, an index, the mean of a group (`{'shoulders': ['lsh', 'rsh']}`) or any other track
+on the same frames (`{'slide end': array}`), such as the tip from `track_rod_tip`. An
+unknown name is an error. See [`_trajectories`](../musicalgestures/_trajectories.md).
+
+## Instrument parts: the tip of a rod
+
+```python
+from musicalgestures import track_rod_tip
+res = track_rod_tip('trombone.mp4', anchor=mouth_xy, times=pose_t, anchor_size=(1280, 720),
+                    hint=hand_xy, windows=[(60, 90)], hwaccel='cuda')
+res['length']      # px from the anchor to the tip, per video frame
+```
+
+A pose model finds the hand, not what it holds. `track_rod_tip()` finds the far end of a
+thin rigid part (a trombone slide, a bow, a drumstick) in the pixels: it removes the static
+scene with rolling median backgrounds, keeps what is thin, and casts rays from an anchor
+keypoint (the mouth for a trombone, the hand for a bow) to the end of the longest thin
+stretch. It runs at the video's own frame rate. The length is in pixels; turning it into
+something musical, such as a slide position, is a calibration the caller makes. A tip
+hidden behind something in front of the rod is reported too short. See
+[`_rodtrack`](../musicalgestures/_rodtrack.md).
+
+## Sway modes
+
+```python
+from musicalgestures import pose_modes
+m = pose_modes(traj['landmarks'], traj['time'], points=[0, 11, 12, 23, 24, 25, 26],
+               scale=torso_px, n_components=3)
+m['explained'], m['period_s'], m['horizontal_share'], m['translation']
+```
+
+A principal component analysis of several keypoints at once separates the ways a body
+sways (a lean, a rock over the hips, a nod) into modes, each with a time series and a
+dominant period. Include a point that should stay still (the knees, the ankles) and check
+its share of each mode: a mode in which it moves as much as the head is a step or camera
+shake, not sway. A period at the band edge (`at_band_edge`) means none was found. See
+[`_posemodes`](../musicalgestures/_posemodes.md).
+
+## Action functions
+
+```python
+from musicalgestures import function_spans, function_summary
+spans = function_spans(times, labels, energy=speed, part='right arm')
+function_summary(spans, {'piece 1': (10, 200)})
+```
+
+The taxonomy of music-related body motion sorts a performer's motion by function:
+sound-producing, sound-facilitating, sound-accompanying and communicative
+(`ACTION_FUNCTIONS`). Deciding a label needs rules about the instrument and the sound, which
+are yours; these functions turn per-frame labels (`'sound-facilitating: phrasing'`) into
+spans and give the share of time and of motion energy per function. See
+[`_functions`](../musicalgestures/_functions.md).
+
 ## Centring and normalising
 
 ```python
@@ -123,6 +189,7 @@ re-exported here.
 - [`_posetools`](../musicalgestures/_posetools.md): landmark extraction and derived signals
 - [`_postures`](../musicalgestures/_postures.md): posture segmentation and matching
 - [`_posegram`](../musicalgestures/_posegram.md) · [`_posetimeline`](../musicalgestures/_posetimeline.md): the pose pictures
+- [`_trajectories`](../musicalgestures/_trajectories.md) · [`_rodtrack`](../musicalgestures/_rodtrack.md): keypoint paths and instrument tips
 - [`_pose`](../musicalgestures/_pose.md) · [`_pose_visualize`](../musicalgestures/_pose_visualize.md): the `MgVideo.pose()` pipeline
 - [`_mocap`](../musicalgestures/_mocap.md): mocap I/O re-exports
 - [Video Analysis](video-analysis.md#pose-estimation): full `MgVideo.pose()` signature

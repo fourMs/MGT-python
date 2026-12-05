@@ -214,6 +214,7 @@ class MgVideo(MgAudio):
     pose_trajectories_image: MgImage
     pose_video: "musicalgestures.MgVideo"
     pose_waterfall_figure: MgFigure
+    keypoint_trajectories_figure: MgFigure
     silhouette_panels_image: MgImage
     time_composite_figure: MgFigure
     slitscan_figure: MgFigure
@@ -355,6 +356,7 @@ class MgVideo(MgAudio):
         mg_plate as plate,
     )
     from musicalgestures._zoomview import mg_zoompage as zoompage  # type: ignore[misc]
+    from musicalgestures._trajectories import mg_keypoint_trajectories as keypoint_trajectories  # type: ignore[misc]
     from musicalgestures._eulerian import mg_eulerian as eulerian  # type: ignore[misc]
     from musicalgestures._sonification import mg_sonomotiongram as sonomotiongram  # type: ignore[misc]
     from musicalgestures._spacetime import (  # type: ignore[misc]

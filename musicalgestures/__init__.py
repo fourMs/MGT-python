@@ -103,6 +103,12 @@ from musicalgestures._views import (
     structure_map,
 )
 from musicalgestures._zoomview import zoomable_page
+from musicalgestures._playerpage import player_page, player_proxy, timeline_pairs
+from musicalgestures._trajectories import keypoint_trajectories
+from musicalgestures._rodtrack import track_rod_tip
+from musicalgestures._trim import performance_cut, trim_to_performance
+from musicalgestures._posemodes import pose_modes
+from musicalgestures._functions import ACTION_FUNCTIONS, function_spans, function_summary
 from musicalgestures._plate import (
     room_plate,
     room_plate_colour,
