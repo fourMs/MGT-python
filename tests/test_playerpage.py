@@ -131,4 +131,17 @@ def test_the_description_can_be_folded_away(tmp_path):
     html = player_page(tmp_path / "p.html", [_take()], description="Long text.",
                        description_label="Summary and how to read this").read_text()
     assert _payload(html)["description_label"] == "Summary and how to read this"
-    assert "localStorage" in html and "try {" in html          # remembered where allowed, never required
+    assert "det.open = false" in html                          # closed when the page opens, every time
+
+
+def test_long_text_is_folded_closed_and_short_text_is_not(tmp_path):
+    long = "A paragraph of explanation. " * 20
+    tk = _take(); tk["summary"] = long
+    html = player_page(tmp_path / "p.html", [tk], description=long).read_text()
+    d = _payload(html)
+    assert d["fold_over"] == 200 and len(d["description"]) > d["fold_over"]
+    # the description and a take's summary fold when longer than fold_over, with a title
+    assert "D.description.length > D.fold_over" in html and "T.summary.length > D.fold_over" in html
+    assert "'About this page'" in html and "'Summary'" in html
+    short = player_page(tmp_path / "q.html", [_take()], description="Two takes.").read_text()
+    assert _payload(short)["description_label"] is None and len(_payload(short)["description"]) < 200

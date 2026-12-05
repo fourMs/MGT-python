@@ -170,7 +170,8 @@ def _take_payload(tk, max_points):
 
 def player_page(out, takes, title: str = "Recording", description: str = "",
                 sync=None, legend=None, max_points: int = 20000, pair=None,
-                trails: bool = True, labels: dict | None = None, description_label: str | None = None):
+                trails: bool = True, labels: dict | None = None, description_label: str | None = None,
+                fold_over: int = 200):
     """Write a self-contained page that plays videos with synchronised views and notes.
 
     Args:
@@ -210,12 +211,15 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
         max_points (int): Ceiling on samples per curve and keypoint track. Defaults to 20000.
         trails (bool): Whether the keypoint trails are drawn over the video when the page opens.
             A button turns them on and off either way. Defaults to True.
-        description_label (str, optional): With a label, the description is folded into a
-            section with this title, closed when the page opens so the video is in view; the
-            viewer's choice is remembered in the browser where that is allowed. Defaults to None,
-            the description shown in full.
+        description_label (str, optional): The title of the folded description. A description
+            longer than `fold_over` is folded whether or not a label is given (the label then
+            defaults to `labels['about']`, "About this page"); it is closed when the page opens.
         labels (dict, optional): Button texts in the page's language: `trails`, `skeleton`,
-            `side`, `link`. Defaults to English.
+            `side`, `link`, and the titles of folded text, `about` and `summary`. Defaults to
+            English.
+        fold_over (int): Text longer than this many characters (the description, a take's
+            summary) is folded into a closed section with a short title, so the video and the
+            views are in view when the page opens; shorter text is shown as is. Defaults to 200.
         pair (tuple, optional): Indices of the two takes shown side by side when the page
             opens. With more than two takes the page has two pickers to choose any pair.
             Defaults to the first two.
@@ -231,7 +235,8 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
                    colours=KIND_COLOURS, legend=dict(legend or {}),
                    pair=[int(i) for i in pair] if pair is not None else None,
                    trails=bool(trails), labels=dict(labels or {}),
-                   description_label=str(description_label) if description_label else None)
+                   description_label=str(description_label) if description_label else None,
+                   fold_over=int(fold_over))
     html = (_TEMPLATE.replace("__TITLE__", _esc(title))
             .replace("__DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":"))))
     out = Path(out)
@@ -339,13 +344,13 @@ document.getElementById('ttl').textContent = D.title;
 const desc = document.getElementById('desc');
 // with a label, the description folds away so the video is in view on opening; the choice is
 // remembered per viewer when the browser allows it, and the page works when it does not
+// long text is folded into a closed section, so the video is in view when the page opens
+const fold = (parent, label, text) => { if (text.length <= D.fold_over && !label) return parent;
+  const det = $('details', 'descfold', parent); const sm = $('summary', '', det);
+  sm.textContent = label; det.open = false; return det; };
 let descBox = desc;
-if (D.description_label){
-  const det = $('details', 'descfold', desc); const sm = $('summary', '', det); sm.textContent = D.description_label;
-  const key = 'mgt-player-desc:' + D.title;
-  try { det.open = localStorage.getItem(key) === 'open'; } catch (e) { det.open = false; }
-  det.addEventListener('toggle', () => { try { localStorage.setItem(key, det.open ? 'open' : 'closed'); } catch (e) {} });
-  descBox = det;
+if (D.description_label || D.description.length > D.fold_over){
+  descBox = fold(desc, D.description_label || (D.labels.about || 'About this page'), D.description);
 }
 D.description.split(/\n\s*\n/).filter(s => s.trim()).forEach(s => { $('p', '', descBox).textContent = s; });
 const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - 60 * m;
@@ -389,7 +394,8 @@ function makePanel(T, ti){
   P.groups = []; const gi = {};
   T.curves.forEach(cv => { if (!(cv.band in gi)){ gi[cv.band] = P.groups.length;
     P.groups.push({name: cv.band, curves: [], height: cv.height}); } P.groups[gi[cv.band]].curves.push(cv); });
-  if (T.summary){ const s = $('div', 'summary', box);
+  if (T.summary){ const s0 = $('div', 'summary', box);
+    const s = T.summary.length > D.fold_over ? fold(s0, D.labels.summary || 'Summary', T.summary) : s0;
     T.summary.split(/\n\s*\n/).filter(x => x.trim()).forEach(x => { $('p', '', s).textContent = x; }); }
   const ol = $('ol', 'notes', box); P.items = [];
   T.annotations.forEach(a => { const li = $('li', '', ol);
