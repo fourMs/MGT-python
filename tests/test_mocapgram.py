@@ -82,3 +82,11 @@ def test_marker_velocity_refuses_a_band_above_nyquist():
     from musicalgestures._mocapgram import marker_velocity
     with pytest.raises(ValueError):
         marker_velocity(np.zeros((50, 1, 2)), np.ones((50, 1)), np.arange(50) / 8.0, {"a": [0]}, hi=5.0)
+
+
+def test_the_classic_columns_span_the_whole_recording():
+    pytest.importorskip("micromotion")
+    W, t = _world(n=600, fs=15.0)
+    g = pose_mocapgram(W, t, points=[1], variant="rgb", bin_s=0.25, scale=0.2)
+    col = g["times"][1] - g["times"][0]
+    assert abs(g["times"][-1] + col / 2 - (t[-1] + 1 / 15.0)) < col

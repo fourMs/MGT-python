@@ -965,7 +965,8 @@ def mg_silhouette_waterfall(self: "musicalgestures.MgVideo", n_samples: int = 40
 # ---------------------------------------------------------------------------
 
 def mg_motionhistory(self: "musicalgestures.MgVideo", threshold: float = 0.05, decay: float = 0.3, normalize: bool = False, blur: int = 0,
-                     cmap: str = 'hot', dpi: int = 300, target_name: str | None = None, overwrite: bool = True) -> "MgImage":
+                     cmap: str = 'hot', dpi: int = 300, target_name: str | None = None, overwrite: bool = True,
+                     title: str | None = 'Motion History Image (bright = recent motion)') -> "MgImage":
     """
     Renders a Motion History Image (Bobick & Davis): a single image where intensity encodes
     how recently motion occurred at each pixel (recent motion bright, older motion fades out).
@@ -991,6 +992,9 @@ def mg_motionhistory(self: "musicalgestures.MgVideo", threshold: float = 0.05, d
         dpi (int, optional): Output DPI. Defaults to 300.
         target_name (str, optional): Output name. Defaults to None ("_mhi.png").
         overwrite (bool, optional): Overwrite or auto-increment the filename. Defaults to True.
+        title (str, optional): Title drawn above the image. None draws none, for an image placed
+            in a figure that has its own caption. Defaults to 'Motion History Image (bright =
+            recent motion)'.
 
     Returns:
         MgImage: the motion history image.
@@ -1033,7 +1037,8 @@ def mg_motionhistory(self: "musicalgestures.MgVideo", threshold: float = 0.05, d
     fig, ax = plt.subplots(figsize=(12, 12 * self.height / self.width), dpi=dpi)
     fig.patch.set_facecolor('white')
     ax.imshow(mhi, cmap=cmap, vmin=0.0, vmax=1.0)
-    ax.set_title('Motion History Image (bright = recent motion)')
+    if title:
+        ax.set_title(title)
     ax.axis('off')
     fig.tight_layout()
     fig.savefig(target_name, facecolor='white', bbox_inches='tight')

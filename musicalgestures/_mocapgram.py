@@ -84,7 +84,10 @@ def pose_mocapgram(world, times, points=None, names=None, variant: str = "rgb", 
         import micromotion as mm
         g = mm.mocapgram([W[:, i, :] for i in idx], fs, bin_s=bin_s, scale=scale, vertical=1)
         cols = g["image"].shape[1]
-        return dict(image=g["image"], times=t[0] + (np.arange(cols) + 0.5) * bin_s, names=labels,
+        # micromotion puts round(bin_s * fs) samples in a column, so a column is that many
+        # frame periods long, not bin_s: at 15 fps and 0.25 s it is 4 frames, 0.267 s
+        col_s = max(1, int(round(bin_s * fs))) / fs
+        return dict(image=g["image"], times=t[0] + (np.arange(cols) + 0.5) * col_s, names=labels,
                     scale=g["scale"], variant="rgb")
     if variant != "depth":
         raise ValueError(f"variant must be 'rgb' or 'depth', not {variant!r}")
