@@ -57,7 +57,9 @@ def performance_cut(active, duration: float, avoid=None, keyframes=None, lead: f
     after = [a for a, b in av if a >= last]
     talk_end = max(before) if before else 0.0
     talk_next = min(after) if after else None
-    latest = first - float(lead)
+    # a recording that starts with the playing keeps its start: the lead cannot reach
+    # before the first frame
+    latest = max(first - float(lead), 0.0)
     if keyframes is not None:
         cands = [float(k) for k in keyframes if talk_end <= float(k) <= latest]
         if not cands:

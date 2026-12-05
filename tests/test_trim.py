@@ -65,3 +65,8 @@ def test_a_stream_copy_of_a_real_video(tmp_path):
     c = trim_to_performance(src, out, [(3.0, 6.0)], lead=1.0, tail=1.0)
     assert out.exists() and (tmp_path / "out_trim.json").exists()
     assert c["cut_start_s"] <= 2.0 and c["cut_end_s"] == 7.0
+
+
+def test_playing_from_the_first_frame_keeps_the_start():
+    c = performance_cut([(0.4, 30.0)], 60.0, keyframes=[0.0, 1.0, 2.0], lead=2.0)
+    assert c["cut_start_s"] == 0.0
