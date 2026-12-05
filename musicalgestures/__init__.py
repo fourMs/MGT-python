@@ -111,7 +111,7 @@ from musicalgestures._posemodes import pose_modes
 from musicalgestures._functions import ACTION_FUNCTIONS, function_spans, function_summary
 from musicalgestures._coherent import coherent_figure, cqt_rows, relative_tempo, relative_loudness, phrase_contrast
 from musicalgestures._mocapgram import pose_mocapgram, hue_key, marker_heights, marker_velocity
-from musicalgestures._frameaverage import average_image
+from musicalgestures._frameaverage import average_image, draw_typical, typical_frame
 from musicalgestures._plate import (
     room_plate,
     room_plate_colour,
