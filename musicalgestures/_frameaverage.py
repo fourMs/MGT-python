@@ -171,3 +171,56 @@ def mg_pixelarray_stats(self, width=640, include_stats=True):
         })
     
     return result
+
+
+def average_image(video, start: float | None = None, end: float | None = None, width: int = 640,
+                  n_frames: int = 300, hwaccel: str | None = None):
+    """The mean of frames sampled evenly over a stretch of a video, as an RGB image.
+
+    Where the body and the room were on average: a still the eye can read the rest of a
+    recording against. Frames are sampled evenly between `start` and `end` and decoded by
+    FFmpeg (on the GPU with `hwaccel='cuda'`), so memory holds one running sum, not the video.
+
+    Args:
+        video: Path to the video.
+        start (float, optional): First second. Defaults to the start.
+        end (float, optional): Last second. Defaults to the end.
+        width (int): Width of the image; the height keeps the aspect ratio. Defaults to 640.
+        n_frames (int): Frames to average. Defaults to 300.
+        hwaccel (str, optional): `'cuda'` decodes on the GPU. Defaults to None.
+
+    Returns:
+        np.ndarray: `(h, w, 3)` uint8, RGB.
+
+    Raises:
+        ValueError: when no frame could be read in the stretch.
+    """
+    import subprocess
+
+    import numpy as np
+
+    from musicalgestures._utils import get_length, get_widthheight
+
+    w0, h0 = get_widthheight(str(video))
+    h = int(round(h0 * width / w0 / 2) * 2)
+    a = float(start or 0.0)
+    b = float(end) if end is not None else float(get_length(str(video)))
+    rate = max(n_frames / max(b - a, 1e-6), 1e-3)
+    cmd = ["ffmpeg", "-v", "error"] + (["-hwaccel", hwaccel] if hwaccel else []) + \
+          ["-ss", f"{a:.3f}", "-i", str(video), "-t", f"{b - a:.3f}", "-vf", f"fps={rate:.6f},scale={width}:{h}",
+           "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    total, n, size = np.zeros((h, width, 3)), 0, width * h * 3
+    try:
+        while True:
+            buf = p.stdout.read(size)
+            if len(buf) < size:
+                break
+            total += np.frombuffer(buf, np.uint8).reshape(h, width, 3)
+            n += 1
+    finally:
+        p.stdout.close()
+        p.wait()
+    if n == 0:
+        raise ValueError(f"no frame read from {video} between {a} and {b} s")
+    return (total / n).round().astype(np.uint8)

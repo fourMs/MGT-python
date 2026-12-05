@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["pose_mocapgram", "hue_key"]
+__all__ = ["pose_mocapgram", "hue_key", "marker_heights", "marker_velocity"]
 
 
 def _bin(x, t, bin_s):
@@ -107,3 +107,139 @@ def pose_mocapgram(world, times, points=None, names=None, variant: str = "rgb", 
     rgb[~np.isfinite(hsv).all(axis=-1)] = np.nan
     return dict(image=np.transpose(rgb, (1, 0, 2)), times=tc, names=labels, scale=sc, variant="depth",
                 depth_range=(float(lo), float(hi)))
+
+
+def _thr(min_score, label):
+    """A visibility threshold: one for all markers, or per marker label (`'default'` for the rest)."""
+    if isinstance(min_score, dict):
+        return float(min_score.get(label, min_score.get("default", 0.5)))
+    return float(min_score)
+
+
+def marker_heights(xy, score, times, groups: dict, ref=None, torso=None, min_score=0.5,
+                   smooth_s: float = 0.0) -> dict:
+    """Height of chosen keypoints over time, in torso lengths above a body reference.
+
+    The use of vertical space: how high the hands, the head or the instrument are held, and
+    when they rise and fall. Image y points down, so it is flipped: up is up.
+
+    Args:
+        xy (np.ndarray): `(F, K, 2)` image positions in pixels.
+        score (np.ndarray): `(F, K)` visibility or confidence.
+        times (np.ndarray): `(F,)` seconds.
+        groups (dict): label to a list of keypoint indices; the mean of the group's visible
+            points is the marker (a group is missing where none of its points is visible).
+        ref (list, optional): Indices whose mean is height zero (the hips). Defaults to the
+            first group's points.
+        torso (tuple, optional): Two lists of indices, upper and lower (shoulders and hips),
+            whose median distance is the unit. Defaults to the pixel height of the image.
+        min_score (float or dict): Frames below this are gaps, never interpolated across; a dict
+            gives one per marker label (a half-hidden far knee needs a lower one), with
+            `'default'` for the rest. Defaults to 0.5.
+        smooth_s (float): Moving median in seconds. Defaults to 0 (none).
+
+    Returns:
+        dict: `t`, `heights` (label to array, NaN in gaps), `missing_pct` (label to the share of
+        frames without the marker), and `unit_px` (the torso length in pixels).
+    """
+    X = np.asarray(xy, float)
+    S = np.asarray(score, float)
+    t = np.asarray(times, float)
+
+    def mean_of(idx, thr=None):
+        thr = _thr(min_score, None) if thr is None else thr
+        p = X[:, idx, :].copy()
+        p[S[:, idx] < thr] = np.nan
+        with np.errstate(all="ignore"):
+            return np.nanmean(p, axis=1)
+    labels = list(groups)
+    ref_idx = ref if ref is not None else groups[labels[0]]
+    r = mean_of(ref_idx)[:, 1]
+    if torso is not None:
+        up, lo = mean_of(torso[0]), mean_of(torso[1])
+        unit = float(np.nanmedian(np.linalg.norm(up - lo, axis=1)))
+    else:
+        unit = float(np.nanmax(X[..., 1]) - np.nanmin(X[..., 1]))
+    # the reference itself, smoothed over a second, so its own jitter does not move every line
+    fs = 1.0 / float(np.median(np.diff(t)))
+    w = max(1, int(round(fs)))
+    ok = np.isfinite(r)
+    if ok.sum() > w:
+        rr = np.interp(np.arange(len(r)), np.where(ok)[0], r[ok])
+        r = np.convolve(np.pad(rr, (w // 2, w - 1 - w // 2), mode="edge"), np.ones(w) / w, mode="valid")
+    out, miss = {}, {}
+    for lab in labels:
+        y = mean_of(groups[lab], _thr(min_score, lab))[:, 1]
+        h = (r - y) / unit
+        if smooth_s and smooth_s > 0:
+            k = max(1, int(round(smooth_s * fs)))
+            hh = h.copy()
+            for i in range(len(h)):
+                seg = h[max(0, i - k // 2): i + k // 2 + 1]
+                hh[i] = np.nanmedian(seg) if np.isfinite(seg).any() and np.isfinite(h[i]) else np.nan
+            h = hh
+        out[lab] = h
+        miss[lab] = float(100 * np.mean(~np.isfinite(h)))
+    return dict(t=t, heights=out, missing_pct=miss, unit_px=unit)
+
+
+def marker_velocity(xy, score, times, groups: dict, torso=None, min_score=0.5,
+                    lo: float = 0.2, hi: float = 5.0, min_run_s: float = 2.0) -> dict:
+    """Speed and horizontal velocity of chosen keypoints, in torso lengths per second.
+
+    The velocity is micromotion's band-limited one (`velocity_from_position`: band-pass
+    `lo` to `hi` Hz, 0.2 to 5 Hz by default, its canonical band), computed on each stretch of
+    at least `min_run_s` seconds in which the marker is visible, so a gap stays a gap and the
+    filter never runs across one.
+
+    Args:
+        xy (np.ndarray): `(F, K, 2)` image positions in pixels.
+        score (np.ndarray): `(F, K)` visibility or confidence.
+        times (np.ndarray): `(F,)` seconds, evenly spaced.
+        groups (dict): label to a list of keypoint indices (their mean is the marker).
+        torso (tuple, optional): Two lists of indices (shoulders, hips) whose median distance is
+            the unit. Defaults to pixels.
+        min_score (float or dict): Frames below this are gaps; as in `marker_heights`. Defaults
+            to 0.5.
+        lo (float): Lower band edge, Hz. Defaults to 0.2.
+        hi (float): Upper band edge, Hz; must be below half the frame rate. Defaults to 5.
+        min_run_s (float): Shorter visible stretches are left out. Defaults to 2 s.
+
+    Returns:
+        dict: `t`, `speed` and `vx` (label to array; `vx` is positive to the right of the
+        image), `unit_px`, `band` and `missing_pct`.
+    """
+    from micromotion.qom import velocity_from_position
+
+    X = np.asarray(xy, float)
+    S = np.asarray(score, float)
+    t = np.asarray(times, float)
+    fs = 1.0 / float(np.median(np.diff(t)))
+    if hi >= fs / 2:
+        raise ValueError(f"upper band edge {hi} Hz is not below half the frame rate ({fs / 2:.1f} Hz)")
+
+    def mean_of(idx, thr=None):
+        thr = _thr(min_score, None) if thr is None else thr
+        p = X[:, idx, :].copy()
+        p[S[:, idx] < thr] = np.nan
+        with np.errstate(all="ignore"):
+            return np.nanmean(p, axis=1)
+    unit = 1.0
+    if torso is not None:
+        unit = float(np.nanmedian(np.linalg.norm(mean_of(torso[0]) - mean_of(torso[1]), axis=1)))
+    speed, vx, miss = {}, {}, {}
+    for lab, idx in groups.items():
+        m = mean_of(idx, _thr(min_score, lab)) / unit
+        ok = np.isfinite(m).all(axis=1)
+        sp = np.full(len(t), np.nan)
+        v_x = np.full(len(t), np.nan)
+        edges = np.diff(np.r_[0, ok.astype(np.int8), 0])
+        for a, b in zip(np.where(edges == 1)[0], np.where(edges == -1)[0]):
+            if (b - a) / fs < min_run_s:
+                continue
+            v = velocity_from_position(m[a:b] * 1000.0, fs, unit="mm", lo=lo, hi=hi) / 1000.0
+            sp[a:b] = np.linalg.norm(v, axis=1)
+            v_x[a:b] = v[:, 0]
+        speed[lab], vx[lab] = sp, v_x
+        miss[lab] = float(100 * np.mean(~np.isfinite(sp)))
+    return dict(t=t, speed=speed, vx=vx, unit_px=unit, band=(lo, hi), missing_pct=miss)

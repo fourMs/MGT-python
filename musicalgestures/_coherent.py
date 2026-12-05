@@ -201,6 +201,8 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
             spanning `extent` `(t_start, t_end)`, optional `crop` `(lo, hi)` as fractions of the
             positions, `tracks` (`{t, x, colour, label}` with `x` as a fraction, drawn as lines
             on it with a legend) and `ends` (labels for the two ends of the position axis);
+            `'lines'`: several curves on one axis, `lines` (`{t, y, colour, label}`), with
+            optional `ref`, `ylim`, and a legend; gaps (NaN) stay gaps;
             `'matrix'`: any `(rows, time)` array such as a chromagram or a tempogram, with
             `matrix`, `times`, `y` (row values), optional `log`, `ticks`, `cmap`, `vmin`.
         t0 (float): Start of the shared axis, s.
@@ -317,6 +319,18 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
                 ax.set_yticks([i0 / n, i1 / n], list(r["ends"]), fontsize=5)
             else:
                 ax.set_yticks([])
+        elif k == "lines":
+            for ln in r["lines"]:
+                tt, yy = np.asarray(ln["t"], float), np.asarray(ln["y"], float)
+                m_ = (tt >= t0) & (tt <= t1)
+                ax.plot(tt[m_], yy[m_], lw=0.7, color=ln["colour"], label=ln.get("label"))
+            if r.get("ref") is not None:
+                ax.axhline(r["ref"], color=COL["ref"], lw=0.5)
+            if r.get("ylim"):
+                ax.set_ylim(*r["ylim"])
+            if any(ln.get("label") for ln in r["lines"]):
+                ax.legend(fontsize=5, loc="upper right", ncol=min(4, len(r["lines"])), frameon=True,
+                          framealpha=0.8, handlelength=1.2, borderpad=0.2)
         elif k == "matrix":
             M = np.asarray(r["matrix"], float)
             tt, yy = np.asarray(r["times"], float), np.asarray(r["y"], float)

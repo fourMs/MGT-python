@@ -91,6 +91,20 @@ image plane as hue, with `hue_key()` as its colour key. MediaPipe's world landma
 on the hips, so the hips stay grey, and their depth is an estimate from one camera. See
 [`_mocapgram`](../musicalgestures/_mocapgram.md).
 
+## Height and speed of body parts
+
+```python
+groups = {'right hand': [16, 18, 20, 22], 'head': [0], 'knees': [25, 26]}
+h = mg.marker_heights(xy, score, t, groups, ref=[23, 24], torso=([11, 12], [23, 24]),
+                      min_score={'default': 0.5, 'knees': 0.3})
+v = mg.marker_velocity(xy, score, t, groups, torso=([11, 12], [23, 24]))
+```
+
+Height in torso lengths above the hips, and speed in torso lengths per second, band-limited
+0.2 to 5 Hz with micromotion's `velocity_from_position`. A point that is not visible is a gap,
+and the filter never runs across one; `missing_pct` says how much of the recording each part
+was missing.
+
 ## Sway modes
 
 ```python
