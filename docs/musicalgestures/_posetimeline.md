@@ -71,6 +71,16 @@ a step to the side. It needs pixel landmarks from a fixed camera, in the 33-poin
 video.pose_timeline(view='marey', every=15, held=True)     # body and instrument
 ```
 
+- `audio` draws the sound in a lane under the strip, mirrored like a waveform, with the time
+  axis between the postures and the sound. The method form takes `audio=True` and uses the
+  video's own sound; `pose_timeline` takes `(times, levels)` on the same clock as `times`,
+  such as `peak_envelope()` of another recording. Levels are scaled to their 99.5th
+  percentile. It needs `times`.
+
+```python
+video.pose_timeline(view='marey', every=15, held=True, audio=True)   # with the sound
+```
+
 A posture the detector missed is left out and its place in time stays open. The figure is
 laid out in pixels, so save it at the `dpi` it was made with.
 
