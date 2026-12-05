@@ -529,3 +529,55 @@ def test_a_marey_strip_too_wide_to_render_is_an_error():
 
     with pytest.raises(ValueError, match="every"):
         pose_timeline(_pixels(27000), view="marey", step=3)
+
+
+def test_the_marey_sound_lane_sits_under_the_strip_on_its_clock():
+    """A burst of sound at 2 s is drawn under the posture at 2 s, in a lane of its own."""
+    import matplotlib.pyplot as plt
+    from musicalgestures._posetimeline import pose_timeline
+
+    times = np.arange(40) / 10.0                        # 40 postures, 0 to 3.9 s
+    at = np.arange(0, 3.9, 0.01)
+    level = np.where(np.abs(at - 2.0) < 0.05, 1.0, 0.01)
+    plain = pose_timeline(_pixels(40), view="marey", times=times, step=4, dpi=100)
+    fig = pose_timeline(_pixels(40), view="marey", times=times, step=4, dpi=100,
+                        audio=(at, level))
+    #: Same width, taller by the lane; the postures stay on the first axes.
+    assert fig.get_size_inches()[0] == pytest.approx(plain.get_size_inches()[0])
+    assert fig.get_size_inches()[1] > plain.get_size_inches()[1]
+    lane = fig.axes[1]
+    assert lane.get_position().y1 < fig.axes[0].get_position().y0
+    (fill,) = [c for c in lane.collections if c.get_gid() == "audio"]
+    verts = fill.get_paths()[0].vertices
+    loud_x = verts[verts[:, 1] > 0.5, 0].mean()       # the middle of the burst
+    body = fig.axes[0].get_xticks()                    # ticks sit on the lane when it exists
+    assert len(body) == 0
+    ticks, labels = lane.get_xticks(), [t.get_text() for t in lane.get_xticklabels()]
+    x2 = ticks[labels.index("2")]
+    assert loud_x == pytest.approx(x2, abs=4)         # within one posture (4 px) of 2 s
+    plt.close("all")
+
+
+def test_the_marey_sound_lane_needs_times():
+    from musicalgestures._posetimeline import pose_timeline
+
+    with pytest.raises(ValueError, match="needs `times`"):
+        pose_timeline(_pixels(5), view="marey", audio=(np.arange(5.0), np.ones(5)))
+
+
+def test_peak_envelope_keeps_a_short_attack(tmp_path):
+    """A 10 ms click in silence survives as a full-height window."""
+    import subprocess
+    from musicalgestures._posetimeline import peak_envelope
+
+    sr = 8000
+    x = np.zeros(sr * 2, dtype=np.float32)
+    x[sr:sr + 80] = 0.8
+    raw = tmp_path / "x.f32"
+    x.tofile(raw)
+    wav = tmp_path / "x.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1",
+                    "-i", str(raw), str(wav)], check=True)
+    t, v = peak_envelope(wav, window=0.05)
+    assert v.max() == pytest.approx(0.8, abs=0.01)
+    assert t[np.argmax(v)] == pytest.approx(1.0, abs=0.05)

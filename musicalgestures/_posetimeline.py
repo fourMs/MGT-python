@@ -433,6 +433,9 @@ MAREY_MARGIN = (60, 50, 80)           #: left and right, top, bottom, in pixels
 MAREY_MAX_WIDTH = 32000               #: beyond this no viewer opens the picture
 MAREY_LINE = (0.92, 0.94, 0.96)       #: the body
 MAREY_SEGMENT = (1.0, 0.75, 0.35)     #: the extra segment, a held instrument
+MAREY_AUDIO = (0.92, 0.94, 0.96)      #: the sound, mirrored under the strip
+MAREY_AUDIO_HEIGHT = 110              #: height of the sound lane, in pixels
+MAREY_AUDIO_GAP = 12                  #: between the strip and the sound lane, in pixels
 
 #: Body bones and head landmark per topology, for the Marey view. The face and the
 #: fingers are left out: at one pixel wide they are a smudge on every posture.
@@ -457,7 +460,7 @@ def _marey_ticks(seconds: np.ndarray, step: float):
     return np.arange(first, seconds[-1] + 1e-9, interval)
 
 
-def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments):
+def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments, audio=None):
     """The Marey view. See `pose_timeline`."""
     import matplotlib.pyplot as plt
     from matplotlib.collections import LineCollection
@@ -481,6 +484,13 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
                 f"segments must be one (x1, y1, x2, y2) row per landmark frame, shape "
                 f"({len(raw)}, 4), not {segments.shape}; rows without a segment are NaN")
         segments = segments[picks]
+    if audio is not None:
+        if times is None:
+            raise ValueError("audio needs `times`: the sound is placed by seconds, and a "
+                             "strip without times has only frame numbers")
+        audio_t, audio_v = (np.asarray(a, dtype=float).ravel() for a in audio)
+        if audio_t.shape != audio_v.shape or audio_t.size < 2:
+            raise ValueError("audio must be (times, levels), two arrays of the same length")
 
     #: Raw positions, with the normalised array's gaps: a landmark below visibility is
     #: NaN there, and a posture without its anchors is NaN throughout.
@@ -510,7 +520,8 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
             f"{len(picks)} postures at {step:g} pixels apart make a strip {width_px:.0f} "
             f"pixels wide, more than the {MAREY_MAX_WIDTH} that can be shown; raise "
             f"`every` to draw fewer postures or lower `step`")
-    height_px = top + MAREY_HEIGHT + bottom
+    lane = MAREY_AUDIO_HEIGHT + MAREY_AUDIO_GAP if audio is not None else 0
+    height_px = top + MAREY_HEIGHT + lane + bottom
 
     def place(points, k):
         out = np.empty_like(points, dtype=float)
@@ -533,7 +544,7 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
         lines.append(place((centre + head_radius[k] * unit_circle)[None], np.array([k]))[0])
 
     fig = plt.figure(figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor="black")
-    ax = fig.add_axes((left / width_px, bottom / height_px,
+    ax = fig.add_axes((left / width_px, (bottom + lane) / height_px,
                        (width_px - 2 * left) / width_px, MAREY_HEIGHT / height_px))
     ax.set_facecolor("black")
     pixel = 72.0 / dpi                               # one output pixel, in points
@@ -556,21 +567,43 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
     grey = "0.6"
     seconds: np.ndarray = (picks.astype(float) if times is None
                            else np.asarray(times, dtype=float)[picks])
+    if audio is not None:
+        #: The sound in its own lane underneath, mirrored about a centre line like a
+        #: waveform, on the strip's clock: each level is placed where a posture at that
+        #: time would sit. Levels are scaled to their 99.5th percentile, so one click
+        #: does not flatten the rest.
+        inside = (audio_t >= seconds[0]) & (audio_t <= seconds[-1])
+        at, av = audio_t[inside], np.abs(audio_v[inside])
+        top_level = float(np.nanpercentile(av, 99.5)) if av.size else 0.0
+        av = np.clip(av / top_level, 0, 1) if top_level > 0 else np.zeros_like(av)
+        aax = fig.add_axes((left / width_px, bottom / height_px,
+                            (width_px - 2 * left) / width_px, MAREY_AUDIO_HEIGHT / height_px))
+        aax.set_facecolor("black")
+        ax_x = np.interp(at, seconds, np.arange(len(picks)) * step) + body_px / 2
+        aax.fill_between(ax_x, -av, av, color=MAREY_AUDIO, alpha=0.6, linewidth=0, gid="audio")
+        aax.set_xlim(0, width_px - 2 * left)
+        aax.set_ylim(-1.05, 1.05)
+        ax.set_xticks([])
+        ax.spines["bottom"].set_visible(False)
+        tax = aax
+    else:
+        tax = ax
     label = ("time (frames)" if times is None
              else "time (min:s)" if seconds[-1] >= 120 else "time (s)")
     ticks = _marey_ticks(seconds, step)
-    ax.set_xticks(np.interp(ticks, seconds, np.arange(len(picks)) * step) + body_px / 2)
+    tax.set_xticks(np.interp(ticks, seconds, np.arange(len(picks)) * step) + body_px / 2)
     if times is not None and seconds[-1] >= 120:
-        ax.set_xticklabels([f"{int(t // 60)}:{int(t % 60):02d}" for t in ticks])
+        tax.set_xticklabels([f"{int(t // 60)}:{int(t % 60):02d}" for t in ticks])
     else:
-        ax.set_xticklabels([f"{t + 0.0:g}" for t in ticks])     # + 0.0 turns -0 into 0
-    ax.set_yticks([])
-    for side in ("top", "left", "right"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_position(("outward", 18 * pixel))
-    ax.spines["bottom"].set_color(grey)
-    ax.tick_params(axis="x", colors=grey, labelsize=13 * pixel, length=10 * pixel, width=pixel)
-    ax.set_xlabel(label, color=grey, fontsize=13 * pixel)
+        tax.set_xticklabels([f"{t + 0.0:g}" for t in ticks])     # + 0.0 turns -0 into 0
+    for a in {ax, tax}:
+        a.set_yticks([])
+        for side in ("top", "left", "right"):
+            a.spines[side].set_visible(False)
+    tax.spines["bottom"].set_position(("outward", 18 * pixel))
+    tax.spines["bottom"].set_color(grey)
+    tax.tick_params(axis="x", colors=grey, labelsize=13 * pixel, length=10 * pixel, width=pixel)
+    tax.set_xlabel(label, color=grey, fontsize=13 * pixel)
     return fig
 
 
@@ -593,7 +626,7 @@ def render_pose_timeline(data, view: str = "strip", n_samples: int = 12,
                          trajectories=None, markers=TRAJECTORY_GROUPS, smooth: int = SMOOTH,
                          space: str = "room", n_ghosts: int = 6,
                          smooth_spatial: int = SMOOTH_SPATIAL, step: float = 3.0,
-                         every: int = 1, segments=None):
+                         every: int = 1, segments=None, audio=None):
     """Draw one of the four views. Returns a matplotlib figure."""
     import matplotlib.pyplot as plt
 
@@ -601,7 +634,7 @@ def render_pose_timeline(data, view: str = "strip", n_samples: int = 12,
     if view == "marey":
         #: Its size is the measurement, so it is laid out in pixels and not by
         #: `tight_layout`, which the other views end on.
-        return _render_marey(normalised, raw, times, dpi, step, every, segments)
+        return _render_marey(normalised, raw, times, dpi, step, every, segments, audio)
     usable = _usable_frames(normalised)
     colours = plt.get_cmap(cmap)
 
@@ -733,7 +766,7 @@ def pose_timeline(landmarks, view: str = "strip", n_samples: int = 12,
                   trajectories=None, markers=TRAJECTORY_GROUPS, smooth: int = SMOOTH,
                   space: str = "room", n_ghosts: int = 6,
                   smooth_spatial: int = SMOOTH_SPATIAL, step: float = 3.0,
-                  every: int = 1, segments=None):
+                  every: int = 1, segments=None, audio=None):
     """Postures and trajectories over time, as a matplotlib figure.
 
     Args:
@@ -788,6 +821,12 @@ def pose_timeline(landmarks, view: str = "strip", n_samples: int = 12,
             landmarks' pixels, one line per frame drawn in a second colour and moved
             along with its posture --- the axis of a held instrument, from `held_axes`.
             NaN rows are frames without one.
+        audio (optional): For `'marey'`, `(times, levels)`: a sound envelope in seconds on
+            the same clock as `times`, such as the peak amplitude in short windows, drawn
+            mirrored like a waveform in a lane under the strip and placed where a posture
+            at that time sits. Levels are scaled to their 99.5th percentile. Use windows
+            no longer than the time between drawn postures, or the lane looks blocky.
+            Needs `times`. Defaults to None.
 
     Returns:
         matplotlib.figure.Figure
@@ -802,7 +841,48 @@ def pose_timeline(landmarks, view: str = "strip", n_samples: int = 12,
                                 dpi=dpi, trajectories=trajectories, markers=markers,
                                 smooth=smooth, space=space, n_ghosts=n_ghosts,
                                 smooth_spatial=smooth_spatial, step=step, every=every,
-                                segments=segments)
+                                segments=segments, audio=audio)
+
+
+def peak_envelope(path, window: float = 0.05, start: float | None = None,
+                  end: float | None = None, sr: int = 8000):
+    """The peak amplitude of a file's sound in short windows, for the Marey view's lane.
+
+    The sound is decoded by FFmpeg to mono at `sr`; each window's largest absolute sample
+    is its level, so short attacks survive where a mean would wash them out.
+
+    Args:
+        path: An audio or video file.
+        window (float): Window length in seconds. Defaults to 0.05.
+        start (float, optional): First second. Defaults to the start.
+        end (float, optional): Last second. Defaults to the end.
+        sr (int): Decoding rate. Defaults to 8000, enough for a level.
+
+    Returns:
+        tuple: `(times, levels)`, window centres in seconds of the file and peak levels
+        in [0, 1].
+
+    Raises:
+        ValueError: when the file has no sound in the stretch.
+    """
+    import subprocess
+
+    cmd = ["ffmpeg", "-v", "error"]
+    if start is not None:
+        cmd += ["-ss", f"{start:.3f}"]
+    cmd += ["-i", str(path)]
+    if end is not None:
+        cmd += ["-t", f"{end - (start or 0.0):.3f}"]
+    cmd += ["-vn", "-ac", "1", "-ar", str(int(sr)), "-f", "f32le", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    samples = np.frombuffer(raw, dtype=np.float32)
+    hop = max(1, int(round(window * sr)))
+    n = len(samples) // hop
+    if n == 0:
+        raise ValueError(f"no sound in {path} between {start} and {end} s")
+    levels = np.abs(samples[:n * hop].reshape(n, hop)).max(axis=1)
+    times = (start or 0.0) + (np.arange(n) + 0.5) * hop / sr
+    return times, levels
 
 
 def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
@@ -810,7 +890,7 @@ def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
                      landmarks=None, times=None, cmap: str = "viridis", dpi: int = 200,
                      trajectories=None, markers=TRAJECTORY_GROUPS, smooth: int = SMOOTH,
                      smooth_spatial: int = SMOOTH_SPATIAL, step: float = 3.0,
-                     every: int = 1, segments=None, held: bool = False,
+                     every: int = 1, segments=None, held: bool = False, audio=None,
                      target_name: str | None = None, overwrite: bool = True,
                      **pose_kwargs) -> "MgFigure":
     """Postures and trajectories over time. See `pose_timeline`.
@@ -824,6 +904,10 @@ def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
             a fixed camera and an object that differs from the empty room; landmarks
             you pass yourself must be in the video's own pixels, with their `times`
             unless there is one row per video frame. Defaults to False.
+        audio: For `view='marey'`, `True` draws the video's own sound under the strip
+            (`peak_envelope` of its audio track, in windows a quarter of the time between
+            drawn postures), or pass `(times, levels)` as in `pose_timeline`. Defaults to
+            None.
     """
     import matplotlib.pyplot as plt
 
@@ -853,6 +937,16 @@ def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
         segments[rows] = held_axes(self.filename, times=seconds[rows]) * (
             float(landmark_width or self.width) / self.width)
 
+    if audio is True and view == "marey":
+        seconds = (np.asarray(times, dtype=float) if times is not None
+                   else np.arange(len(landmarks)) / float(self.fps))
+        drawn = seconds[::max(1, int(every))]
+        gap = float(np.median(np.diff(drawn))) if len(drawn) > 1 else 0.05
+        audio = peak_envelope(self.filename, window=min(max(gap / 4, 0.005), 0.1),
+                              start=float(seconds[0]), end=float(seconds[-1]))
+        if times is None:
+            times = seconds
+
     target_name = resolve_filename(self.of, f"_posetimeline_{view}.png", target_name,
                                    overwrite)
     figure = pose_timeline(landmarks, view=view, n_samples=n_samples,
@@ -860,7 +954,7 @@ def mg_pose_timeline(self: "musicalgestures.MgVideo", view: str = "strip",
                            width=self.width, height=self.height, cmap=cmap, dpi=dpi,
                            trajectories=trajectories, markers=markers, smooth=smooth,
                            smooth_spatial=smooth_spatial, step=step, every=every,
-                           segments=segments)
+                           segments=segments, audio=audio if audio is not True else None)
     figure.savefig(target_name, dpi=dpi)
     plt.close(figure)
     self.pose_timeline_figure = MgFigure(
