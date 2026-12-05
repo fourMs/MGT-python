@@ -99,6 +99,7 @@ nav:
           - Annotation views: musicalgestures/_views.md
           - Zoomable page: musicalgestures/_zoomview.md
           - Player page: musicalgestures/_playerpage.md
+          - Coherent display: musicalgestures/_coherent.md
       - Special formats:
           - Mocap import: musicalgestures/_mocap.md
           - 360 Video: musicalgestures/_360video.md

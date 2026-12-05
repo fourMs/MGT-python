@@ -109,6 +109,7 @@ from musicalgestures._rodtrack import track_rod_tip
 from musicalgestures._trim import performance_cut, trim_to_performance
 from musicalgestures._posemodes import pose_modes
 from musicalgestures._functions import ACTION_FUNCTIONS, function_spans, function_summary
+from musicalgestures._coherent import coherent_figure, cqt_rows, relative_tempo, relative_loudness, phrase_contrast
 from musicalgestures._plate import (
     room_plate,
     room_plate_colour,

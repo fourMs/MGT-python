@@ -97,3 +97,13 @@ def test_a_chosen_pair_is_carried_for_more_than_two_takes(tmp_path):
     html = player_page(tmp_path / "p.html", takes, pair=(2, 0)).read_text()
     assert _payload(html)["pair"] == [2, 0]
     assert "$('select'" in html             # the pickers for any pair
+
+
+def test_a_pitch_strip_carries_its_line_and_score_boxes(tmp_path):
+    tk = _take()
+    tk["strips"] = [dict(name="pitch", image=np.zeros((60, 100)), start=0, end=60, ymin=40, ymax=80,
+                         ticks=[[48, "C3"]], overlays=[dict(t=[0, 1, 2], y=[50, 50.2, None])],
+                         boxes=[[0.5, 1.5, 50]])]
+    st = _payload(player_page(tmp_path / "p.html", [tk]).read_text())["takes"][0]["strips"][0]
+    assert st["ymin"] == 40 and st["boxes"] == [[0.5, 1.5, 50.0]]
+    assert st["overlays"][0]["y"][2] is None          # a gap stays a gap

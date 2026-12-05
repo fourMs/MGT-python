@@ -112,9 +112,22 @@ def _take_payload(tk, max_points):
             png = _rgb_png(img)
         else:
             png = _array_png(img, cmap=s.get("cmap", "magma"), origin=s.get("origin", "lower"))
-        strips.append(dict(name=str(s["name"]), png=png, start=float(s.get("start", 0.0)),
-                           end=float(s.get("end", tk["duration"])),
-                           height=int(s.get("height", 90)), note=str(s.get("note", ""))))
+        st = dict(name=str(s["name"]), png=png, start=float(s.get("start", 0.0)),
+                  end=float(s.get("end", tk["duration"])),
+                  height=int(s.get("height", 90)), note=str(s.get("note", "")))
+        if s.get("ymin") is not None:
+            # a strip with a value axis (a pitch spectrum) can carry a line and boxes on it
+            st.update(ymin=float(s["ymin"]), ymax=float(s["ymax"]),
+                      ticks=[[float(v), str(lab)] for v, lab in s.get("ticks", [])])
+            ov = []
+            for c in s.get("overlays", []):
+                t, y = resample_curve(c["t"], c["y"], max_points)
+                ov.append(dict(t=[_num(v, 3) for v in t], y=[_num(v, 3) for v in y],
+                               colour=str(c.get("colour", "#1b6ca8"))))
+            st["overlays"] = ov
+            st["boxes"] = [[round(float(a), 3), round(float(b), 3), round(float(v), 2)]
+                           for a, b, v in s.get("boxes", [])]
+        strips.append(st)
     out["strips"] = strips
     curves = []
     for c in tk.get("curves", []):
@@ -163,7 +176,10 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
             (the pieces of a programme, the parts of a lecture);
             `strips`, a list of `{name, image, start, end}` where `image` is a `(rows, time)`
             array drawn with a colour map (`cmap`, `origin`) or an RGB uint8 image, spanning
-            `start` to `end` seconds;
+            `start` to `end` seconds; a strip with `ymin` and `ymax` (its value axis, such as
+            MIDI pitch for a constant-Q spectrum) can also carry `ticks`, `overlays` (curves
+            `{t, y, colour}` drawn on it) and `boxes` (`[[start, end, value], ...]`, drawn one
+            unit high, such as the written notes of a score);
             `curves`, a list of `{name, t, y}` with optional `band` (curves with the same band
             share one panel), `kind` (`'line'` or `'points'`), `unit`, `colour`, `ymin`,
             `ymax` and `ticks` (`[[value, label], ...]`);
@@ -400,6 +416,20 @@ function draw(P){
       const span = s.end - s.start, sx = (P.t0 - s.start) / span * im.naturalWidth,
             sw = (P.t1 - P.t0) / span * im.naturalWidth;
       ctx.drawImage(im, sx, 0, Math.max(1, sw), im.naturalHeight, 0, y, w, s.height); }
+    if (s.ymin !== undefined){
+      const Y = v => y + s.height - (v - s.ymin) / (s.ymax - s.ymin) * s.height;
+      ctx.strokeStyle = '#e6a700'; ctx.lineWidth = 1;
+      (s.boxes || []).forEach(([b0, b1, v]) => { if (b1 < P.t0 || b0 > P.t1) return;
+        const xa = t2x(P, b0, w), xb = t2x(P, b1, w); ctx.strokeRect(xa, Y(v + 0.5), Math.max(1, xb - xa), Y(v - 0.5) - Y(v + 0.5)); });
+      (s.overlays || []).forEach(cv => { ctx.strokeStyle = cv.colour; ctx.lineWidth = 1.4; ctx.beginPath(); let pen = false;
+        const a = Math.max(0, lowerBound(cv.t, P.t0) - 1), b = Math.min(cv.t.length, lowerBound(cv.t, P.t1) + 1);
+        const step = Math.max(1, Math.floor((b - a) / (3 * w)));
+        for (let i = a; i < b; i += step){ const v = cv.y[i]; if (v === null){ pen = false; continue; }
+          const x = t2x(P, cv.t[i], w); if (pen) ctx.lineTo(x, Y(v)); else { ctx.moveTo(x, Y(v)); pen = true; } }
+        ctx.stroke(); });
+      ctx.lineWidth = 1; ctx.fillStyle = '#555';
+      (s.ticks || []).forEach(([v, lab]) => { if (v >= s.ymin && v <= s.ymax) ctx.fillText(lab, w - 30, Y(v) + 3); });
+    }
     label(ctx, s.name, y); y += s.height; });
   P.groups.forEach(g => {
     const lo = Math.min(...g.curves.map(c => c.ymin)), hi = Math.max(...g.curves.map(c => c.ymax));

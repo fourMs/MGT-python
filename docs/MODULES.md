@@ -107,3 +107,4 @@ Each page is rendered from the source docstrings by
 - [Sway modes](musicalgestures/_posemodes.md)
 - [Action functions](musicalgestures/_functions.md)
 - [Trim to the performance](musicalgestures/_trim.md)
+- [Coherent display](musicalgestures/_coherent.md)

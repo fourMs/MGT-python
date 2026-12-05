@@ -151,6 +151,23 @@ side by side, and `sync=` pairs of matching times keep two takes at the same pla
 music. The video is referenced by a relative path and never embedded; an absolute path is
 refused. See [`_playerpage`](../musicalgestures/_playerpage.md).
 
+## A coherent display of a performance
+
+```python
+from musicalgestures import cqt_rows, relative_tempo, relative_loudness, coherent_figure
+c = cqt_rows(y, sr, midi_lo=38, midi_hi=79)
+rows = [dict(kind='cqt', label='pitch', height=2, **c, pitch=(t, midi), boxes=score_boxes),
+        dict(kind='points', label='cents', t=onsets, y=cents, band=(-20, 20), colour_by_sign=True),
+        dict(kind='line', label='tempo (%)', t=rt['t'], y=100 * (rt['ratio'] - 1), ref=0)]
+coherent_figure(rows, 60, 120, target_name='piece.png')
+```
+
+One figure, one time axis: the pitch you played against the written notes, how far each note
+was from its target, the tempo relative to another recording of the same music, the loudness
+relative to the recording's own median, and any motion row. `relative_tempo()` returns nothing
+when the two recordings do not match well enough to be the same music. See
+[`_coherent`](../musicalgestures/_coherent.md).
+
 ## Trimming a recording to the performance
 
 ```python
