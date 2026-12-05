@@ -327,3 +327,25 @@ def test_the_method_writes_a_gif_when_asked(travelling):
     with Image.open(image.filename) as gif:
         assert gif.is_animated
         assert gif.n_frames == 4
+
+
+def test_low_opacity_lays_bodies_down_translucently(travelling):
+    """With opacity 0.3 a body is a fan of silhouettes, not a cut-out: its pixels lie between
+    the room and the body."""
+    full, plate = multishot(travelling, n_bodies=2, width=320, select="even")
+    faint, _ = multishot(travelling, n_bodies=2, width=320, select="even", opacity=0.3)
+    diff_full = np.abs(full.astype(int) - plate.astype(int)).max()
+    diff_faint = np.abs(faint.astype(int) - plate.astype(int)).max()
+    assert 0 < diff_faint < 0.6 * diff_full
+
+
+def test_a_body_at_the_edge_is_kept_when_asked(tmp_path):
+    """A performer cut by the frame (feet below it) is rejected by default and kept with
+    allow_edge, or a framing that always cuts the body yields nothing."""
+    path = _walker(tmp_path / "edge.mp4", [0] * 12 + [140] * 14 + [260] * 14, frames=40)
+    default, plate = multishot(path, n_bodies=40, n_candidates=40, width=320, select="even")
+    kept, _ = multishot(path, n_bodies=40, n_candidates=40, width=320, select="even", allow_edge=True)
+    left = (slice(80, 160), slice(0, 30))                  # where the body stands at the edge
+    d_default = np.abs(default[left].astype(int) - plate[left].astype(int)).mean()
+    d_kept = np.abs(kept[left].astype(int) - plate[left].astype(int)).mean()
+    assert d_kept > d_default + 20

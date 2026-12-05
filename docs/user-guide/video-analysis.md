@@ -423,3 +423,18 @@ API reference:
 - [_sonification](../musicalgestures/_sonification.md), [_videograms](../musicalgestures/_videograms.md), [_ssm](../musicalgestures/_ssm.md), [_subtract](../musicalgestures/_subtract.md), [_grid](../musicalgestures/_grid.md), [_history](../musicalgestures/_history.md), [_blend](../musicalgestures/_blend.md)
 - [_pose](../musicalgestures/_pose.md), [_flow](../musicalgestures/_flow.md), [_blurfaces](../musicalgestures/_blurfaces.md), [_warp](../musicalgestures/_warp.md), [_directograms](../musicalgestures/_directograms.md), [_impacts](../musicalgestures/_impacts.md)
 - [_360video](../musicalgestures/_360video.md), [_anglegram](../musicalgestures/_anglegram.md)
+
+
+## A fan of moments through a recording
+
+```python
+fan, room = mg.multishot('take.mp4', n_bodies=20, n_candidates=20, select='even', colorize=True,
+                         opacity=0.3, background='average', allow_edge=True)
+mg.contact_sheet(['take.mp4'] * 20, at=list(np.linspace(60, 900, 20)), columns=4,
+                 labels=[f'{t:.0f} s' for t in np.linspace(60, 900, 20)])
+```
+
+Twenty evenly spaced moments, each body masked, tinted by time and laid at 30% opacity on the
+average image, show how posture and the angle of an instrument change across a recording; the
+contact sheet shows the same moments plainly, with their times. `allow_edge=True` keeps a
+performer whom the frame cuts.

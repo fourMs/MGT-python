@@ -206,7 +206,7 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
               shadow_ratio: float = SHADOW_RATIO, region=None,
               segmenter: str = "plate", select: str = "spaced",
               background: str = "plate", colorize: bool = False,
-              animate: bool = False):
+              animate: bool = False, opacity: float = 1.0, allow_edge: bool = False):
     """A chronophotograph of one recording, or of one span of it.
 
     Args:
@@ -259,6 +259,12 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
         colorize (bool): Tint each body by time, early to late, so the order reads. Off
             by default because it changes the pixels: a tinted composite is a diagram
             rather than a photograph of the room.
+        opacity (float): How opaque each body is laid down, 0 to 1. Defaults to 1. Below it,
+            many moments (twenty or more, `select="even"`) build up a fan of translucent
+            silhouettes in which posture and instrument angle across the recording show.
+        allow_edge (bool): Keep bodies whose mask reaches the frame's edge. Defaults to False;
+            set it when the framing cuts the performer (feet below the frame), or every
+            moment is rejected.
         animate (bool): Return the build-up rather than only its end: the bare room,
             then one more body per frame, in time order. The same moments, chosen the
             same way --- the animation is the composite gaining its bodies, not a
@@ -341,7 +347,7 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
                 area = float(mask.mean())
         else:
             mask, area = body_mask(frame, plate, tolerance, shadow_ratio, min_area)
-        if not (min_area <= area <= max_area) or touches_edge(mask):
+        if not (min_area <= area <= max_area) or (touches_edge(mask) and not allow_edge):
             continue
         ys, xs = np.nonzero(mask)
         if region is not None:
@@ -365,7 +371,7 @@ def multishot(video, n_bodies: int = 8, n_candidates: int = 120, start=None, end
     stages = [plate.copy()] if animate else None
     for order, c in enumerate(chosen):
         alpha = cv2.GaussianBlur(c["mask"].astype(np.float32),
-                                 (feather * 2 + 1, feather * 2 + 1), 0)[..., None]
+                                 (feather * 2 + 1, feather * 2 + 1), 0)[..., None] * float(opacity)
         body = c["frame"].astype(np.float32)
         if tint is not None:
             colour = np.array(tint(order / max(len(chosen) - 1, 1))[:3]) * 255

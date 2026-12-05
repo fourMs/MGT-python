@@ -34,14 +34,17 @@ def mg_contact_sheet(
     ink=(232, 228, 216),
     target_name=None,
     overwrite=False,
+    columns=None,
 ):
     """Tile one frame from each video into one or more contact sheets.
 
     Args:
         videos (list): paths to the video files, in the order they should appear.
-        at (float, optional): seconds into each video to sample. Defaults to the midpoint of
-            each file, which is per-file rather than a single number, because a corpus rarely
-            shares one duration and the opening seconds usually hold setup rather than content.
+        at (float or list, optional): seconds into each video to sample, or a list with one time
+            per entry of `videos` (the same file may be given several times, for frames sampled
+            through one recording). Defaults to the midpoint of each file, which is per-file
+            rather than a single number, because a corpus rarely shares one duration and the
+            opening seconds usually hold setup rather than content.
         tile_height (int, optional): height of each tile in pixels; width follows the aspect
             ratio. Defaults to 300.
         per_sheet (int, optional): tiles per sheet before starting another. Defaults to 40.
@@ -52,6 +55,8 @@ def mg_contact_sheet(
         target_name (str, optional): path of the first sheet. Later sheets take a numbered
             suffix. Defaults to `contact_sheet.png` beside the first video.
         overwrite (bool, optional): whether to overwrite an existing file. Defaults to False.
+        columns (int, optional): tiles per row; a sheet then has several rows. Defaults to None,
+            one row per sheet.
 
     Returns:
         list: the `MgImage` objects written, one per sheet.
@@ -71,8 +76,12 @@ def mg_contact_sheet(
     if len(labels) != len(videos):
         raise ValueError(f"{len(labels)} labels for {len(videos)} videos")
 
+    if at is not None and not np.isscalar(at):
+        at = list(at)
+        if len(at) != len(videos):
+            raise ValueError(f"{len(at)} times for {len(videos)} videos")
     tiles = []
-    for path, label in zip(videos, labels):
+    for k, (path, label) in enumerate(zip(videos, labels)):
         cap = cv2.VideoCapture(path)
         frame = None
         if cap.isOpened():
@@ -81,7 +90,7 @@ def mg_contact_sheet(
                 fps = cap.get(cv2.CAP_PROP_FPS) or 0
                 when = (n / fps / 2.0) if (n and fps) else 0.0
             else:
-                when = float(at)
+                when = float(at[k]) if isinstance(at, list) else float(at)
             cap.set(cv2.CAP_PROP_POS_MSEC, when * 1000.0)
             ok, f = cap.read()
             if ok:
@@ -107,17 +116,19 @@ def mg_contact_sheet(
     out = []
     for i in range(0, len(tiles), per_sheet):
         chunk = tiles[i:i + per_sheet]
-        sheet = Image.new("RGB",
-                          (len(chunk) * (tile_w + pad) + pad, tile_height + label_h + 2 * pad),
-                          tuple(background))
+        ncol = min(len(chunk), int(columns)) if columns else len(chunk)
+        nrow = int(np.ceil(len(chunk) / ncol))
+        cell_h = tile_height + label_h + pad
+        sheet = Image.new("RGB", (ncol * (tile_w + pad) + pad, nrow * cell_h + pad), tuple(background))
         draw = ImageDraw.Draw(sheet)
         for j, (label, im) in enumerate(chunk):
-            x = pad + j * (tile_w + pad)
+            x = pad + (j % ncol) * (tile_w + pad)
+            y = pad + (j // ncol) * cell_h
             if im is not None:
-                sheet.paste(im, (x + (tile_w - im.width) // 2, pad))
+                sheet.paste(im, (x + (tile_w - im.width) // 2, y))
             else:
-                draw.text((x + 4, pad + tile_height // 2), "UNREAD-\nABLE", fill=(210, 90, 90))
-            draw.text((x + 2, pad + tile_height + 2), str(label), fill=tuple(ink))
+                draw.text((x + 4, y + tile_height // 2), "UNREAD-\nABLE", fill=(210, 90, 90))
+            draw.text((x + 2, y + tile_height + 2), str(label), fill=tuple(ink))
         name = f"{stem}{ext}" if len(tiles) <= per_sheet else f"{stem}_{i // per_sheet + 1:02d}{ext}"
         if not overwrite:
             name = generate_outfilename(name)

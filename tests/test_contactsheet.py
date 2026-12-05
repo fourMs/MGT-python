@@ -64,6 +64,22 @@ class Test_ContactSheet:
             musicalgestures.contact_sheet(vids, labels=["only", "two"],
                                           target_name=os.path.join(d, "e.png"))
 
+    def test_frames_through_one_video_in_a_grid(self, clips):
+        """Twenty times in one recording, four to a row: five rows, labelled with their times."""
+        from PIL import Image
+        vids, d = clips
+        times = [i * 2.0 for i in range(20)]
+        sheets = musicalgestures.contact_sheet([vids[0]] * 20, at=times, labels=[f"{t:.0f} s" for t in times],
+                                               tile_height=40, columns=4, target_name=os.path.join(d, "g.png"),
+                                               overwrite=True)
+        im = Image.open(sheets[0].filename)
+        assert len(sheets) == 1 and im.height > 4 * 40 and im.height < 6 * 70
+
+    def test_times_must_match(self, clips):
+        vids, d = clips
+        with pytest.raises(ValueError):
+            musicalgestures.contact_sheet(vids, at=[1.0, 2.0], target_name=os.path.join(d, "h.png"))
+
     def test_empty_input_raises(self):
         with pytest.raises(ValueError):
             musicalgestures.contact_sheet([])
