@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- The player page no longer scrolls the whole page to the current comment while the video plays; the comment list follows the playhead inside its own box, so the reader can move up and down the page.
 - The classic `pose_mocapgram()` labelled its columns `bin_s` apart where micromotion puts `round(bin_s * fs)` samples in a column: at 15 fps and 0.25 s the columns are 0.267 s, and the picture ended 2.5 s early on a 40 s stretch.
 
 ### Added

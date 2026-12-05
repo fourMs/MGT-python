@@ -45,6 +45,12 @@ def test_the_page_is_written_and_names_the_video_by_relative_path(tmp_path):
     assert "file:" not in html and str(tmp_path) not in html
 
 
+def test_playing_never_scrolls_the_page(tmp_path):
+    """The comment list follows the playhead inside its own box; the reader keeps the page."""
+    html = player_page(tmp_path / "p.html", [_take()]).read_text()
+    assert "scrollIntoView" not in html and "ol.scrollTop" in html
+
+
 def test_an_absolute_video_path_is_refused():
     """A page that names a path on one machine breaks when the folder is sent on."""
     with pytest.raises(ValueError):

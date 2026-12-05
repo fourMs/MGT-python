@@ -522,7 +522,10 @@ function draw(P){
   // the annotation under the playhead
   let cur = -1; T.annotations.forEach((a, i) => { if (pt >= a.start - 0.3 && pt <= Math.max(a.end, a.start + 1.5)) cur = i; });
   P.items.forEach((li, i) => li.classList.toggle('now', i === cur));
-  if (cur >= 0 && cur !== P.cur && !P.v.paused) P.items[cur].scrollIntoView({block: 'nearest'});
+  // follow the current comment inside its own list only; the page stays where the reader put it
+  if (cur >= 0 && cur !== P.cur && !P.v.paused){ const li = P.items[cur], ol = li.parentElement;
+    const r = li.getBoundingClientRect(), q = ol.getBoundingClientRect();
+    if (r.top < q.top || r.bottom > q.bottom) ol.scrollTop += r.top - q.top - q.height / 3; }
   P.cur = cur;
 }
 function label(ctx, s, y){ ctx.save(); ctx.font = '11px system-ui, sans-serif';
