@@ -90,3 +90,10 @@ def test_sync_between_takes_is_carried(tmp_path):
     d = _payload(player_page(tmp_path / "p.html", [_take(), _take("Take 2", "take2.mp4")],
                              sync=[dict(a=0, b=1, pairs=pairs)]).read_text())
     assert d["sync"][0]["pairs"] == pairs
+
+
+def test_a_chosen_pair_is_carried_for_more_than_two_takes(tmp_path):
+    takes = [_take(f"Take {i}", f"take{i}.mp4") for i in range(4)]
+    html = player_page(tmp_path / "p.html", takes, pair=(2, 0)).read_text()
+    assert _payload(html)["pair"] == [2, 0]
+    assert "$('select'" in html             # the pickers for any pair

@@ -151,7 +151,7 @@ def _take_payload(tk, max_points):
 
 
 def player_page(out, takes, title: str = "Recording", description: str = "",
-                sync=None, legend=None, max_points: int = 20000):
+                sync=None, legend=None, max_points: int = 20000, pair=None):
     """Write a self-contained page that plays videos with synchronised views and notes.
 
     Args:
@@ -182,6 +182,9 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
             in a different order in two takes are given as one list each.
         legend (dict, optional): Annotation kind to the explanation shown in the key.
         max_points (int): Ceiling on samples per curve and keypoint track. Defaults to 20000.
+        pair (tuple, optional): Indices of the two takes shown side by side when the page
+            opens. With more than two takes the page has two pickers to choose any pair.
+            Defaults to the first two.
 
     Returns:
         Path: The file written.
@@ -191,7 +194,8 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
                    sync=[dict(a=int(s["a"]), b=int(s["b"]),
                               pairs=[[float(x), float(y)] for x, y in s["pairs"]])
                          for s in (sync or [])],
-                   colours=KIND_COLOURS, legend=dict(legend or {}))
+                   colours=KIND_COLOURS, legend=dict(legend or {}),
+                   pair=[int(i) for i in pair] if pair is not None else None)
     html = (_TEMPLATE.replace("__TITLE__", _esc(title))
             .replace("__DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":"))))
     out = Path(out)
@@ -259,6 +263,7 @@ _TEMPLATE = r"""<!doctype html>
  .desc p{margin:4px 0;max-width:900px;color:var(--fg)}
  #ctl{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 16px;max-width:1500px;margin:0 auto}
  #ctl label{color:var(--dim);font-size:13px}
+ select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:13px}
  button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;
         padding:3px 10px;font-size:13px;cursor:pointer}
  button.on{border-color:var(--hl);color:var(--hl)}
@@ -486,14 +491,25 @@ function overlay(P){
 // ---- controls -------------------------------------------------------------------
 const ctl = document.getElementById('ctl'), wrap = document.getElementById('takes');
 let mode = D.takes.length > 1 ? 'side' : 'one', which = 0, link = D.sync.length > 0;
+// side by side shows two takes, chosen in the two pickers; with two takes, both
+let pair = [D.pair ? D.pair[0] : 0, D.pair ? D.pair[1] : Math.min(1, D.takes.length - 1)];
 function applyMode(){ wrap.className = mode === 'side' ? 'side' : '';
-  panels.forEach((P, i) => { P.box.hidden = mode === 'one' && i !== which;
-    if (P.box.hidden) P.v.pause(); }); panels.forEach(P => { draw(P); overlay(P); }); refreshButtons(); }
+  panels.forEach((P, i) => { P.box.hidden = mode === 'one' ? i !== which : !pair.includes(i);
+    if (P.box.hidden) P.v.pause(); });
+  if (mode === 'side'){ wrap.appendChild(panels[pair[0]].box); wrap.appendChild(panels[pair[1]].box); }
+  panels.forEach(P => { if (!P.box.hidden){ draw(P); overlay(P); } }); refreshButtons(); }
 const btns = [];
 function button(txt, fn, on){ const b = $('button', '', ctl); b.textContent = txt; b.onclick = () => { fn(); refreshButtons(); }; btns.push([b, on]); return b; }
 function refreshButtons(){ btns.forEach(([b, on]) => b.classList.toggle('on', on())); }
 if (D.takes.length > 1){
   button('side by side', () => { mode = 'side'; applyMode(); }, () => mode === 'side');
+  if (D.takes.length > 2){
+    [0, 1].forEach(k => { const sel = $('select', '', ctl); sel.setAttribute('aria-label', k ? 'right take' : 'left take');
+      D.takes.forEach((T, i) => { const o = $('option', '', sel); o.value = i; o.textContent = T.label; });
+      sel.value = pair[k];
+      sel.onchange = () => { const v = +sel.value; if (v === pair[1 - k]) pair[1 - k] = pair[k]; pair[k] = v;
+        mode = 'side'; document.querySelectorAll('#ctl select').forEach((x, j) => x.value = pair[j]); applyMode(); }; });
+  }
   D.takes.forEach((T, i) => button(T.label, () => { mode = 'one'; which = i; applyMode(); }, () => mode === 'one' && which === i));
 }
 if (D.takes.some(T => T.keypoints)) button('trails on the video', () => { showTrails = !showTrails; panels.forEach(overlay); }, () => showTrails);
