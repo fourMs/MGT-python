@@ -115,6 +115,10 @@ def _take_payload(tk, max_points):
         st = dict(name=str(s["name"]), png=png, start=float(s.get("start", 0.0)),
                   end=float(s.get("end", tk["duration"])),
                   height=int(s.get("height", 90)), note=str(s.get("note", "")))
+        if s.get("toggle"):
+            st["toggle"] = str(s["toggle"])           # hidden until its button is pressed
+        if s.get("legend"):
+            st["legend"] = [[str(a), str(b)] for a, b in s["legend"]]
         if s.get("ymin") is not None:
             # a strip with a value axis (a pitch spectrum) can carry a line and boxes on it
             st.update(ymin=float(s["ymin"]), ymax=float(s["ymax"]),
@@ -150,6 +154,7 @@ def _take_payload(tk, max_points):
             t, xy = t[::k], xy[::k]
         q = np.where(np.isfinite(xy), np.round(xy * 10000), -1).astype(int)
         out["keypoints"] = dict(names=[str(n) for n in kp["names"]],
+                                connections=[[int(a), int(b)] for a, b in kp.get("connections", [])],
                                 colours=list(kp.get("colours", [])),
                                 trail=float(kp.get("trail", 1.5)),
                                 t=[round(float(v), 3) for v in t],
@@ -164,7 +169,8 @@ def _take_payload(tk, max_points):
 
 
 def player_page(out, takes, title: str = "Recording", description: str = "",
-                sync=None, legend=None, max_points: int = 20000, pair=None):
+                sync=None, legend=None, max_points: int = 20000, pair=None,
+                trails: bool = True, labels: dict | None = None, description_label: str | None = None):
     """Write a self-contained page that plays videos with synchronised views and notes.
 
     Args:
@@ -184,7 +190,11 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
             share one panel), `kind` (`'line'` or `'points'`), `unit`, `colour`, `ymin`,
             `ymax` and `ticks` (`[[value, label], ...]`);
             `keypoints`, `{names, t, xy}` with `xy` as `(N, K, 2)` in fractions of the frame
-            width and height, drawn as trails of `trail` seconds over the video;
+            width and height, drawn as trails of `trail` seconds over the video, with the
+            current position interpolated to the frame shown; optional `connections`
+            (`[[i, j], ...]`) draw a skeleton between the points, behind its own button;
+            a strip may carry `legend` (`[[label, colour], ...]`) and `toggle` (a button text:
+            the strip is hidden until the button is pressed, for a research view);
             `annotations`, a list of `{start, end, kind, text, detail}`, listed beside the
             video and drawn on their own lane;
             `summary`, a short text shown above the annotation list.
@@ -198,6 +208,14 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
             in a different order in two takes are given as one list each.
         legend (dict, optional): Annotation kind to the explanation shown in the key.
         max_points (int): Ceiling on samples per curve and keypoint track. Defaults to 20000.
+        trails (bool): Whether the keypoint trails are drawn over the video when the page opens.
+            A button turns them on and off either way. Defaults to True.
+        description_label (str, optional): With a label, the description is folded into a
+            section with this title, closed when the page opens so the video is in view; the
+            viewer's choice is remembered in the browser where that is allowed. Defaults to None,
+            the description shown in full.
+        labels (dict, optional): Button texts in the page's language: `trails`, `skeleton`,
+            `side`, `link`. Defaults to English.
         pair (tuple, optional): Indices of the two takes shown side by side when the page
             opens. With more than two takes the page has two pickers to choose any pair.
             Defaults to the first two.
@@ -211,7 +229,9 @@ def player_page(out, takes, title: str = "Recording", description: str = "",
                               pairs=[[float(x), float(y)] for x, y in s["pairs"]])
                          for s in (sync or [])],
                    colours=KIND_COLOURS, legend=dict(legend or {}),
-                   pair=[int(i) for i in pair] if pair is not None else None)
+                   pair=[int(i) for i in pair] if pair is not None else None,
+                   trails=bool(trails), labels=dict(labels or {}),
+                   description_label=str(description_label) if description_label else None)
     html = (_TEMPLATE.replace("__TITLE__", _esc(title))
             .replace("__DATA__", json.dumps(payload, ensure_ascii=False, separators=(",", ":"))))
     out = Path(out)
@@ -277,6 +297,7 @@ _TEMPLATE = r"""<!doctype html>
  header{padding:14px 16px 6px;max-width:1500px;margin:0 auto}
  h1{font-size:20px;margin:0 0 4px}
  .desc p{margin:4px 0;max-width:900px;color:var(--fg)}
+ details.descfold summary{cursor:pointer;color:var(--hl);font-size:14px;margin:2px 0}
  #ctl{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 16px;max-width:1500px;margin:0 auto}
  #ctl label{color:var(--dim);font-size:13px}
  select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:13px}
@@ -316,7 +337,17 @@ const D = __DATA__;
 const $ = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
 document.getElementById('ttl').textContent = D.title;
 const desc = document.getElementById('desc');
-D.description.split(/\n\s*\n/).filter(s => s.trim()).forEach(s => { $('p', '', desc).textContent = s; });
+// with a label, the description folds away so the video is in view on opening; the choice is
+// remembered per viewer when the browser allows it, and the page works when it does not
+let descBox = desc;
+if (D.description_label){
+  const det = $('details', 'descfold', desc); const sm = $('summary', '', det); sm.textContent = D.description_label;
+  const key = 'mgt-player-desc:' + D.title;
+  try { det.open = localStorage.getItem(key) === 'open'; } catch (e) { det.open = false; }
+  det.addEventListener('toggle', () => { try { localStorage.setItem(key, det.open ? 'open' : 'closed'); } catch (e) {} });
+  descBox = det;
+}
+D.description.split(/\n\s*\n/).filter(s => s.trim()).forEach(s => { $('p', '', descBox).textContent = s; });
 const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - 60 * m;
   return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
 const kcol = k => D.colours[k] || '#999999';
@@ -402,7 +433,7 @@ function centre(P, t){ const span = P.t1 - P.t0; if (t < P.t0 || t > P.t1){
 const STRIP_H = 80, LANE = 22, AXIS = 22;
 function layout(P){
   const dpr = window.devicePixelRatio || 1, w = P.c.clientWidth;
-  const h = P.T.strips.reduce((s, x) => s + x.height, 0) + P.groups.reduce((s, g) => s + g.height, 0) + LANE + AXIS;
+  const h = P.T.strips.reduce((s, x) => s + (shown(x) ? x.height : 0), 0) + P.groups.reduce((s, g) => s + g.height, 0) + LANE + AXIS;
   P.c.width = w * dpr; P.c.height = h * dpr; P.c.style.height = h + 'px';
   P.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return {w, h};
 }
@@ -412,6 +443,7 @@ function draw(P){
   ctx.clearRect(0, 0, w, h); let y = 0;
   ctx.font = '11px system-ui, sans-serif';
   T.strips.forEach((s, i) => { const im = P.imgs[i];
+    if (!shown(s)) return;
     if (im.complete && im.naturalWidth){
       const span = s.end - s.start, sx = (P.t0 - s.start) / span * im.naturalWidth,
             sw = (P.t1 - P.t0) / span * im.naturalWidth;
@@ -430,7 +462,13 @@ function draw(P){
       ctx.lineWidth = 1; ctx.fillStyle = '#555';
       (s.ticks || []).forEach(([v, lab]) => { if (v >= s.ymin && v <= s.ymax) ctx.fillText(lab, w - 30, Y(v) + 3); });
     }
-    label(ctx, s.name, y); y += s.height; });
+    label(ctx, s.name, y);
+    if (s.legend){ let lx = w - 8; ctx.font = '11px system-ui, sans-serif';
+      for (let k = s.legend.length - 1; k >= 0; k--){ const [lab, col] = s.legend[k];
+        const tw = ctx.measureText(lab).width; lx -= tw + 22;
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(lx - 3, y + 3, tw + 20, 15);
+        ctx.fillStyle = col; ctx.fillRect(lx, y + 9, 12, 3); ctx.fillStyle = '#222'; ctx.fillText(lab, lx + 15, y + 14); } }
+    y += s.height; });
   P.groups.forEach(g => {
     const lo = Math.min(...g.curves.map(c => c.ymin)), hi = Math.max(...g.curves.map(c => c.ymax));
     const Y = v => y + g.height - 4 - (v - lo) / Math.max(1e-9, hi - lo) * (g.height - 8);
@@ -494,7 +532,14 @@ function lowerBound(a, x){ let lo = 0, hi = a.length; while (lo < hi){ const m =
 
 // keypoint trails over the video
 const TRAIL_COLOURS = ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#bf5af2', '#ff9f0a', '#64d2ff'];
-let showTrails = true;
+let showTrails = D.trails !== false, showSkeleton = false;
+const toggles = {};
+const shown = s => !s.toggle || toggles[s.toggle];
+function kpAt(K, j, t){ const i = lowerBound(K.t, t); if (i <= 0 || i >= K.t.length) return null;
+  const xy = K.xy[j], a = i - 1, f = (t - K.t[a]) / Math.max(1e-9, K.t[i] - K.t[a]);
+  const X0 = xy[2 * a], Y0 = xy[2 * a + 1], X1 = xy[2 * i], Y1 = xy[2 * i + 1];
+  if (X0 < 0 || Y0 < 0 || X1 < 0 || Y1 < 0) return null;
+  return [X0 + f * (X1 - X0), Y0 + f * (Y1 - Y0)]; }
 function overlay(P){
   const K = P.T.keypoints, v = P.v, ov = P.ov, ctx = P.ovx;
   const W = v.clientWidth, H = v.clientHeight; ov.width = W; ov.height = H;
@@ -514,8 +559,18 @@ function overlay(P){
         ctx.beginPath(); ctx.moveTo(px[0], px[1]); ctx.lineTo(x, y); ctx.stroke(); }
       px = [x, y]; }
     ctx.globalAlpha = 1;
+    // the point now, interpolated to the frame on screen rather than the last pose sample
+    const cur = kpAt(K, j, t);
+    if (cur){ const x = ox + cur[0] / 10000 * dw, y = oy + cur[1] / 10000 * dh;
+      if (px){ ctx.beginPath(); ctx.moveTo(px[0], px[1]); ctx.lineTo(x, y); ctx.stroke(); }
+      px = [x, y]; }
     if (px){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px[0], px[1], 4, 0, 7); ctx.fill();
       ctx.font = '12px system-ui'; ctx.fillText(n, px[0] + 6, px[1] - 6); } });
+  if (showSkeleton && K.connections && K.connections.length){
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+    K.connections.forEach(([i, j]) => { const a = kpAt(K, i, t), b = kpAt(K, j, t); if (!a || !b) return;
+      ctx.beginPath(); ctx.moveTo(ox + a[0] / 10000 * dw, oy + a[1] / 10000 * dh);
+      ctx.lineTo(ox + b[0] / 10000 * dw, oy + b[1] / 10000 * dh); ctx.stroke(); }); }
 }
 
 // ---- controls -------------------------------------------------------------------
@@ -542,8 +597,13 @@ if (D.takes.length > 1){
   }
   D.takes.forEach((T, i) => button(T.label, () => { mode = 'one'; which = i; applyMode(); }, () => mode === 'one' && which === i));
 }
-if (D.takes.some(T => T.keypoints)) button('trails on the video', () => { showTrails = !showTrails; panels.forEach(overlay); }, () => showTrails);
-if (D.sync.length) button('keep the takes at the same place', () => { link = !link; }, () => link);
+const L = Object.assign({trails: 'trails on the video', skeleton: 'skeleton', link: 'keep the takes at the same place'}, D.labels || {});
+if (D.takes.some(T => T.keypoints)) button(L.trails, () => { showTrails = !showTrails; panels.forEach(overlay); }, () => showTrails);
+if (D.takes.some(T => T.keypoints && T.keypoints.connections && T.keypoints.connections.length))
+  button(L.skeleton, () => { showSkeleton = !showSkeleton; panels.forEach(overlay); }, () => showSkeleton);
+[...new Set(D.takes.flatMap(T => T.strips.map(s => s.toggle).filter(Boolean)))].forEach(name =>
+  button(name, () => { toggles[name] = !toggles[name]; panels.forEach(P => draw(P)); }, () => !!toggles[name]));
+if (D.sync.length) button(L.link, () => { link = !link; }, () => link);
 
 // matching places between takes
 function mapTime(pairs, t, fwd){ const A = pairs.map(p => p[fwd ? 0 : 1]), B = pairs.map(p => p[fwd ? 1 : 0]);

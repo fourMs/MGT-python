@@ -107,3 +107,22 @@ def test_a_pitch_strip_carries_its_line_and_score_boxes(tmp_path):
     st = _payload(player_page(tmp_path / "p.html", [tk]).read_text())["takes"][0]["strips"][0]
     assert st["ymin"] == 40 and st["boxes"] == [[0.5, 1.5, 50.0]]
     assert st["overlays"][0]["y"][2] is None          # a gap stays a gap
+
+
+def test_a_research_strip_is_behind_a_toggle_and_the_trails_start_off(tmp_path):
+    tk = _take()
+    tk["strips"].append(dict(name="functions", image=np.zeros((5, 50, 3), np.uint8), toggle="show functions",
+                             legend=[["producing", "#d95f02"]]))
+    tk["keypoints"]["connections"] = [[0, 0]]
+    d = _payload(player_page(tmp_path / "p.html", [tk], trails=False, labels=dict(trails="vis punkter")).read_text())
+    st = d["takes"][0]["strips"][1]
+    assert st["toggle"] == "show functions" and st["legend"] == [["producing", "#d95f02"]]
+    assert d["trails"] is False and d["labels"]["trails"] == "vis punkter"
+    assert d["takes"][0]["keypoints"]["connections"] == [[0, 0]]
+
+
+def test_the_description_can_be_folded_away(tmp_path):
+    html = player_page(tmp_path / "p.html", [_take()], description="Long text.",
+                       description_label="Summary and how to read this").read_text()
+    assert _payload(html)["description_label"] == "Summary and how to read this"
+    assert "localStorage" in html and "try {" in html          # remembered where allowed, never required

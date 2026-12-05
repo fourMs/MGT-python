@@ -90,7 +90,22 @@ def test_the_figure_draws_every_row_kind(tmp_path):
             dict(kind="line", label="tempo", t=[0, 1, 2, 3], y=[1, 1.1, 0.9, 1], ref=1.0),
             dict(kind="band", label="motion", image=np.zeros((5, 30, 3), np.uint8), extent=(0, 3)),
             dict(kind="spec", label="tone", db=np.random.rand(20, 30), times=np.linspace(0, 3, 30),
-                 freqs=np.geomspace(60, 5000, 20))]
+                 freqs=np.geomspace(60, 5000, 20)),
+            dict(kind="motiongram", label="motion", image=np.random.rand(80, 30), extent=(0, 3), crop=(0.2, 0.9),
+                 tracks=[dict(t=[0, 1, 2, 3], x=[0.3, 0.4, 0.5, 0.4], colour="#d95f02", label="hand")],
+                 ends=("left", "right"))]
     f = coherent_figure(rows, 0, 3, target_name=str(tmp_path / "c.png"))
     assert (tmp_path / "c.png").stat().st_size > 5000
-    assert f.data["rows"] == ["pitch", "cents", "tempo", "motion", "tone"]
+    assert f.data["rows"] == ["pitch", "cents", "tempo", "motion", "tone", "motion"]
+
+
+def test_a_motiongram_row_is_cropped_and_carries_its_tracks(tmp_path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots()
+    coherent_figure([dict(kind="motiongram", label="m", image=np.random.rand(100, 50), extent=(0, 5), crop=(0.25, 0.75),
+                          tracks=[dict(t=[0, 5], x=[0.3, 0.6], colour="r", label="head")])], 0, 5, ax_list=[ax])
+    assert ax.get_ylim() == (0.25, 0.75)
+    assert [l.get_label() for l in ax.get_lines()] == ["head"]
+    plt.close(fig)

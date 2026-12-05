@@ -14,7 +14,8 @@ and a figure function that stacks any of them on one time axis:
 - `relative_loudness`: a short-term level in dB relative to the recording's own median while
   playing, since a phone's automatic gain makes absolute levels meaningless; and
   `phrase_contrast`, the peak-to-trough range per phrase;
-- `coherent_figure`: the stacked figure, one row per view, for A4 and for a laptop screen.
+- `coherent_figure`: the stacked figure, one row per view, for A4 and for a laptop screen,
+  including a motiongram row with the positions of tracked points drawn on it.
 
 The rows that are specific to an instrument (intonation by partial, slide position) are the
 caller's; `coherent_figure` draws any row given as data.
@@ -195,7 +196,11 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
             `marks` (`[[t, text], ...]`), `fill` (shade between the line and `ref`);
             `'band'`: `image` (RGB uint8, rows by time) spanning `extent` `(t_start, t_end)`,
             optional `yticklabels`;
-            `'spec'`: `db` `(bins, frames)`, `times`, `freqs` (Hz), drawn on a log axis.
+            `'spec'`: `db` `(bins, frames)`, `times`, `freqs` (Hz), drawn on a log axis;
+            `'motiongram'`: `image` `(positions, time)` (a motiongram, position 0 at the bottom)
+            spanning `extent` `(t_start, t_end)`, optional `crop` `(lo, hi)` as fractions of the
+            positions, `tracks` (`{t, x, colour, label}` with `x` as a fraction, drawn as lines
+            on it with a legend) and `ends` (labels for the two ends of the position axis).
         t0 (float): Start of the shared axis, s.
         t1 (float): End, s.
         target_name (str, optional): Save to this path.
@@ -286,6 +291,26 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
             if labels:
                 step = img.shape[0] / len(labels)
                 ax.set_yticks([(i + 0.5) * step for i in range(len(labels))], labels, fontsize=5)
+            else:
+                ax.set_yticks([])
+        elif k == "motiongram":
+            a, b = r["extent"]
+            img = np.asarray(r["image"], float)            # (positions, time), position 0 at the bottom
+            lo, hi = r.get("crop", (0.0, 1.0))
+            n = img.shape[0]
+            i0, i1 = int(np.floor(lo * n)), int(np.ceil(hi * n))
+            ax.imshow(img[i0:i1], origin="lower", aspect="auto", cmap="Greys", extent=(a, b, i0 / n, i1 / n),
+                      vmin=0, vmax=np.nanpercentile(img, 99.5) or 1.0, interpolation="nearest")
+            for tr in r.get("tracks", []):
+                tt, xx = np.asarray(tr["t"], float), np.asarray(tr["x"], float)
+                m_ = (tt >= t0) & (tt <= t1)
+                ax.plot(tt[m_], xx[m_], lw=0.8, color=tr["colour"], label=tr.get("label"))
+            if any(tr.get("label") for tr in r.get("tracks", [])):
+                ax.legend(fontsize=5, loc="upper right", ncol=len(r["tracks"]), frameon=True, framealpha=0.8,
+                          handlelength=1.2, borderpad=0.2)
+            ax.set_ylim(i0 / n, i1 / n)
+            if r.get("ends"):
+                ax.set_yticks([i0 / n, i1 / n], list(r["ends"]), fontsize=5)
             else:
                 ax.set_yticks([])
         elif k == "spec":

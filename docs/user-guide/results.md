@@ -149,7 +149,10 @@ annotations as sentences beside the video. Clicking any of them seeks the video.
 tracks (`keypoints=`) are drawn over the video as short trails. Several takes can be shown
 side by side, and `sync=` pairs of matching times keep two takes at the same place in the
 music. The video is referenced by a relative path and never embedded; an absolute path is
-refused. See [`_playerpage`](../musicalgestures/_playerpage.md).
+refused. For a page meant for a student, `trails=False` starts with the overlay off,
+`description_label=` folds the explanation away so the video is visible on opening, and a strip
+with `toggle=` stays hidden behind its own button (a research view). See
+[`_playerpage`](../musicalgestures/_playerpage.md).
 
 ## A coherent display of a performance
 
