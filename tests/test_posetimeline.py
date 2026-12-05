@@ -550,9 +550,10 @@ def test_the_marey_sound_lane_sits_under_the_strip_on_its_clock():
     (fill,) = [c for c in lane.collections if c.get_gid() == "audio"]
     verts = fill.get_paths()[0].vertices
     loud_x = verts[verts[:, 1] > 0.5, 0].mean()       # the middle of the burst
-    body = fig.axes[0].get_xticks()                    # ticks sit on the lane when it exists
-    assert len(body) == 0
-    ticks, labels = lane.get_xticks(), [t.get_text() for t in lane.get_xticklabels()]
+    #: The time axis stays on the strip, between the postures and the sound.
+    assert len(lane.get_xticks()) == 0
+    strip = fig.axes[0]
+    ticks, labels = strip.get_xticks(), [t.get_text() for t in strip.get_xticklabels()]
     x2 = ticks[labels.index("2")]
     assert loud_x == pytest.approx(x2, abs=4)         # within one posture (4 px) of 2 s
     plt.close("all")

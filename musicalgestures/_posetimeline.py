@@ -435,7 +435,7 @@ MAREY_LINE = (0.92, 0.94, 0.96)       #: the body
 MAREY_SEGMENT = (1.0, 0.75, 0.35)     #: the extra segment, a held instrument
 MAREY_AUDIO = (0.92, 0.94, 0.96)      #: the sound, mirrored under the strip
 MAREY_AUDIO_HEIGHT = 110              #: height of the sound lane, in pixels
-MAREY_AUDIO_GAP = 12                  #: between the strip and the sound lane, in pixels
+MAREY_AUDIO_GAP = 80                  #: between the strip and the sound lane, holding the time axis
 
 #: Body bones and head landmark per topology, for the Marey view. The face and the
 #: fingers are left out: at one pixel wide they are a smudge on every posture.
@@ -521,6 +521,8 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
             f"pixels wide, more than the {MAREY_MAX_WIDTH} that can be shown; raise "
             f"`every` to draw fewer postures or lower `step`")
     lane = MAREY_AUDIO_HEIGHT + MAREY_AUDIO_GAP if audio is not None else 0
+    if audio is not None:
+        bottom = top                       # the time axis sits between strip and sound
     height_px = top + MAREY_HEIGHT + lane + bottom
 
     def place(points, k):
@@ -583,11 +585,10 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
         aax.fill_between(ax_x, -av, av, color=MAREY_AUDIO, alpha=0.6, linewidth=0, gid="audio")
         aax.set_xlim(0, width_px - 2 * left)
         aax.set_ylim(-1.05, 1.05)
-        ax.set_xticks([])
-        ax.spines["bottom"].set_visible(False)
-        tax = aax
-    else:
-        tax = ax
+        aax.set_xticks([])
+        for side in ("top", "bottom", "left", "right"):
+            aax.spines[side].set_visible(False)
+    tax = ax                                         # the time axis is the strip's own
     label = ("time (frames)" if times is None
              else "time (min:s)" if seconds[-1] >= 120 else "time (s)")
     ticks = _marey_ticks(seconds, step)
@@ -596,10 +597,9 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
         tax.set_xticklabels([f"{int(t // 60)}:{int(t % 60):02d}" for t in ticks])
     else:
         tax.set_xticklabels([f"{t + 0.0:g}" for t in ticks])     # + 0.0 turns -0 into 0
-    for a in {ax, tax}:
-        a.set_yticks([])
-        for side in ("top", "left", "right"):
-            a.spines[side].set_visible(False)
+    tax.set_yticks([])
+    for side in ("top", "left", "right"):
+        tax.spines[side].set_visible(False)
     tax.spines["bottom"].set_position(("outward", 18 * pixel))
     tax.spines["bottom"].set_color(grey)
     tax.tick_params(axis="x", colors=grey, labelsize=13 * pixel, length=10 * pixel, width=pixel)
