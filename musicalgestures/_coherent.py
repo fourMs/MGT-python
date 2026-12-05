@@ -181,7 +181,7 @@ COL = dict(line="#1b6ca8", score="#e6a700", sharp="#c0392b", flat="#2471a3", ok=
 
 def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
                     title: str | None = None, width_in: float = 7.8, dpi: int = 150, ax_list=None,
-                    xlabel: str = "time in the recording (min:s)"):
+                    xlabel: str = "time in the recording (min:s)", marks=None):
     """Stack views of one performance on a shared time axis.
 
     Args:
@@ -200,7 +200,9 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
             `'motiongram'`: `image` `(positions, time)` (a motiongram, position 0 at the bottom)
             spanning `extent` `(t_start, t_end)`, optional `crop` `(lo, hi)` as fractions of the
             positions, `tracks` (`{t, x, colour, label}` with `x` as a fraction, drawn as lines
-            on it with a legend) and `ends` (labels for the two ends of the position axis).
+            on it with a legend) and `ends` (labels for the two ends of the position axis);
+            `'matrix'`: any `(rows, time)` array such as a chromagram or a tempogram, with
+            `matrix`, `times`, `y` (row values), optional `log`, `ticks`, `cmap`, `vmin`.
         t0 (float): Start of the shared axis, s.
         t1 (float): End, s.
         target_name (str, optional): Save to this path.
@@ -209,6 +211,8 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
         dpi (int): Defaults to 150.
         ax_list (list, optional): Draw into these axes instead of a new figure (one per row).
         xlabel (str): Label of the time axis, for a page in another language.
+        marks (list, optional): `[[t, label], ...]` drawn as thin vertical lines through every
+            row, with the label above the first (section boundaries).
 
     Returns:
         MgFigure: the figure, with the row labels in `.data`.
@@ -313,6 +317,21 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
                 ax.set_yticks([i0 / n, i1 / n], list(r["ends"]), fontsize=5)
             else:
                 ax.set_yticks([])
+        elif k == "matrix":
+            M = np.asarray(r["matrix"], float)
+            tt, yy = np.asarray(r["times"], float), np.asarray(r["y"], float)
+            sel = (tt >= t0) & (tt <= t1)
+            if sel.any():
+                vmax = np.nanpercentile(M[:, sel], r.get("vmax_pct", 99)) if np.isfinite(M[:, sel]).any() else 1
+                ax.pcolormesh(tt[sel], yy, M[:, sel], cmap=r.get("cmap", "magma"), shading="auto",
+                              vmin=r.get("vmin", np.nanpercentile(M[:, sel], 2)), vmax=vmax)
+            if r.get("log"):
+                ax.set_yscale("log")
+            tk = r.get("ticks")
+            if tk:
+                ax.set_yticks([x[0] for x in tk], [x[1] for x in tk], fontsize=5)
+                ax.minorticks_off()
+            ax.tick_params(axis="y", labelsize=5)
         elif k == "spec":
             tt, ff = np.asarray(r["times"]), np.asarray(r["freqs"], float)
             sel = (tt >= t0) & (tt <= t1)
@@ -327,6 +346,12 @@ def coherent_figure(rows, t0: float, t1: float, target_name: str | None = None,
         ax.tick_params(axis="both", labelsize=6)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
+    for mt, txt in (marks or []):
+        if t0 <= mt <= t1:
+            for ax in axs:
+                ax.axvline(mt, color="#e4002b", lw=0.5, alpha=0.6)
+            axs[0].annotate(txt, (mt, 1.0), xycoords=("data", "axes fraction"), fontsize=5, rotation=30,
+                            ha="left", va="bottom", color="#e4002b")
     axs[-1].set_xlabel(xlabel, fontsize=6)
     axs[-1].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(
         lambda v, _: f"{int(v // 60)}:{int(v % 60):02d}"))

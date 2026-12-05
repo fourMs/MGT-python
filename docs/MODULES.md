@@ -108,3 +108,4 @@ Each page is rendered from the source docstrings by
 - [Action functions](musicalgestures/_functions.md)
 - [Trim to the performance](musicalgestures/_trim.md)
 - [Coherent display](musicalgestures/_coherent.md)
+- [Mocapgram from pose](musicalgestures/_mocapgram.md)

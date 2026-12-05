@@ -60,6 +60,7 @@ nav:
       - Looking:
           - Posegram: musicalgestures/_posegram.md
           - Keypoint trajectories: musicalgestures/_trajectories.md
+          - Mocapgram from pose: musicalgestures/_mocapgram.md
           - Contact sheet: musicalgestures/_contactsheet.md
           - Multi-shot: musicalgestures/_multishot.md
           - Activity raster: musicalgestures/_raster.md

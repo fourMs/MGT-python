@@ -76,6 +76,21 @@ something musical, such as a slide position, is a calibration the caller makes. 
 hidden behind something in front of the rod is reported too short. See
 [`_rodtrack`](../musicalgestures/_rodtrack.md).
 
+## Mocapgrams from pose
+
+```python
+r = mg.extract_pose_landmarks('dancer.avi', world_landmarks=True)
+g = mg.pose_mocapgram(r['world'], r['time'], points=[0, 11, 12, 15, 16, 23, 24], variant='rgb')
+plt.imshow(np.nan_to_num(g['image'], nan=1), aspect='auto')
+```
+
+One row per keypoint, time along, and the place of the keypoint about its own centre as colour:
+x, y and z as red, green and blue in the classic variant (`'rgb'`), so grey is at rest. The
+`'depth'` variant shows depth as brightness and the direction from the body's centre in the
+image plane as hue, with `hue_key()` as its colour key. MediaPipe's world landmarks are centred
+on the hips, so the hips stay grey, and their depth is an estimate from one camera. See
+[`_mocapgram`](../musicalgestures/_mocapgram.md).
+
 ## Sway modes
 
 ```python
