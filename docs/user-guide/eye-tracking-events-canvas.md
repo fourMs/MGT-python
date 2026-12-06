@@ -48,6 +48,8 @@ in `_correlate` gives recurrence rate at a fixed radius quantile, determinism, m
 and the diagonal recurrence profile, each against circular-shift surrogates. See
 [`_events`](../musicalgestures/_events.md) and [`_correlate`](../musicalgestures/_correlate.md).
 
+![Two synthetic event streams, their median distance to the nearest reference against random references, and their cross-correlation by lag](../images/examples/event_alignment.png)
+
 ## The painting as a time series (`painting()`)
 
 ```python

@@ -64,6 +64,8 @@ audio.hpss(residual=True).show()
 
 Harmonic Percussive Source Separation via median filtering. `residual=True` adds a third component between the two.
 
+![Harmonic and percussive parts of the pianist's audio, as two mel spectrograms](../images/examples/audio_hpss.png)
+
 ## Tempogram
 
 ```python
@@ -103,6 +105,8 @@ audio.ssm(features='chromagram', cmap='magma', norm=2)
 ```
 
 Repeating structure from `'spectrogram'`, `'chromagram'`, or `'tempogram'` features. For SSMs on visual features see [Video Analysis](video-analysis.md#self-similarity-matrix-ssm).
+
+![Tempogram of the pianist's audio and its self-similarity matrix, in which the passages near 10 s and 27 s resemble each other](../images/examples/audio_ssm.png)
 
 ## Audio descriptors
 

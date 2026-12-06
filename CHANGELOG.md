@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `function_spans()`, `function_summary()` and `ACTION_FUNCTIONS` (`_functions`).
 - `trim_to_performance()`, `performance_cut()` and `keyframe_times()` (`_trim`).
 - Documentation: guide pages open with what they are for and run on the bundled dance video; Concepts defines landmark (keypoint, marker), threshold, spectrogram, optical flow and the result objects; no bold inside table sentences on Video Analysis; "cross-modal" becomes "sound and motion" (2026-12-06).
+- Documentation: every guide section on a function that draws a picture now shows one; `scripts/generate_guide_figures.py` draws the new figures (audio HPSS and self-similarity, the pose functions, blend, the noise floor, event alignment, camera cuts, people masks, the player page, the zoom page and the coherent display) from the bundled dancer and pianist examples (2026-12-06).
 
 ## [1.33.0] — 2026-12-03
 

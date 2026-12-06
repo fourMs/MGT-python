@@ -78,6 +78,8 @@ another track on the same frames (`{'slide end': array}`). An unknown name is an
 [Explained in the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#keypoint-trajectories-keypoint_trajectories). See
 [`_trajectories`](../musicalgestures/_trajectories.md).
 
+![Paths of the dancer's wrists and ankles from 25 to 40 s over the empty room, coloured by time, with their positions over time](../images/examples/dancer_keypoint_trajectories.png)
+
 ## Instrument parts: the tip of a rod
 
 ```python
@@ -103,6 +105,8 @@ plt.imshow(np.nan_to_num(g['image'], nan=1), aspect='auto')
 hue, with `hue_key()` as its key). [Explained in the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#mocapgrams-from-pose-pose_mocapgram).
 See [`_mocapgram`](../musicalgestures/_mocapgram.md).
 
+![Mocapgrams of 13 of the dancer's keypoints, one row each, in the rgb and the depth variant, with the hue key](../images/examples/dancer_pose_mocapgram.png)
+
 ## Height and speed of body parts
 
 ```python
@@ -116,6 +120,8 @@ Height in torso lengths above the hips, and speed in torso lengths per second (0
 hidden point is a gap that the filter never runs across. `missing_pct` gives each part's share
 of missing frames, and `frame=(width, height)` turns points outside the image into gaps.
 [Explained in the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#height-and-speed-of-body-parts-marker_heights-marker_velocity).
+
+![Height above the hips and speed of the dancer's hands, head and knees, in torso lengths](../images/examples/dancer_marker_heights.png)
 
 ## Sway modes
 
@@ -131,6 +137,8 @@ period. A period at the band edge (`at_band_edge`) means none was found. Include
 should stay still as a control. [The wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#sway-modes-pose_modes) explains how to read the
 modes. See [`_posemodes`](../musicalgestures/_posemodes.md).
 
+![The dancer's first three sway modes as arrows on the median posture, and how far into each mode the body is over time](../images/examples/dancer_pose_modes.png)
+
 ## Action functions
 
 ```python
@@ -143,6 +151,8 @@ Per-frame labels (`'sound-facilitating: phrasing'`) become spans, and the summar
 share of time and of motion energy per function. `ACTION_FUNCTIONS` holds the four functions
 with their definitions. The rules that decide a label come from the caller. [The taxonomy is explained in
 the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#action-functions-function_spans). See [`_functions`](../musicalgestures/_functions.md).
+
+![Spans in which the dancer's arms and legs move faster than their 60th percentile, labelled sound-accompanying](../images/examples/dancer_function_spans.png)
 
 ## Normalising
 
@@ -202,6 +212,8 @@ match_postures(postures, template, 'T-shape')    # label matches; a pose by exam
 A recording in which the body never stops holds no postures. Poses are only proposed as
 labels on postures. The [Concepts page](../concepts.md) carries the position/posture/pose
 scheme, and [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#segmenting-postures-_postures) explains the segmentation.
+
+![The dancer's one recurring held posture and the two times it was held, over the heights of the wrists](../images/examples/dancer_postures.png)
 
 ## Mocap I/O
 

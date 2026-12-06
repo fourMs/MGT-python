@@ -130,6 +130,8 @@ The array-level pose workflow (`extract_pose_landmarks()`, `limb_speed_from_land
 `impact_events()`) and the motion-capture readers (`read_qtm_tsv()`,
 `compare_modality_envelopes()`) are on [Pose Tracking](pose-tracking.md#mocap-io).
 
+![The dancer's wrist speed, and the candidate impacts found at peaks of wrist acceleration](../images/examples/dancer_limb_speed_impacts.png)
+
 ## Numpy-level motiongram data
 
 ```python

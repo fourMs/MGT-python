@@ -75,3 +75,6 @@ temp/
 
 # mkdocs build output (site_dir in mkdocs.yml); published by CI, not committed
 site/
+
+# Work folder of scripts/generate_guide_figures.py --keep-work
+_guide_media_tmp/

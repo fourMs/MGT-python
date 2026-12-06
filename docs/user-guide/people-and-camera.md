@@ -33,6 +33,8 @@ with `MaskTrack.load`. SAM 2 needs PyTorch with CUDA and is installed from its r
 `pip install huggingface_hub "git+https://github.com/facebookresearch/sam2.git"`. See
 [`_masks`](../musicalgestures/_masks.md).
 
+![The dancer's mask on five frames, the motion inside the mask and in the whole frame, and the number of people counted on stage](../images/examples/dancer_people_masks.png)
+
 ## Camera cuts and pan/tilt/zoom
 
 ```python
@@ -47,6 +49,8 @@ mg.performer_count(det, 378, 668, camera=cam)            # count per framing, th
 With `camera=`, each framing (a still run of at least ten seconds) gets the 75th percentile of
 its counts, the widest framing is the estimate and the tightest the `low` value. See
 [`_camera`](../musicalgestures/_camera.md).
+
+![A clip of the dancer cut to the pianist, with the features matched between frames and the cut detected at 4 s](../images/examples/camera_cuts.png)
 
 ## Lecture halls and long files
 

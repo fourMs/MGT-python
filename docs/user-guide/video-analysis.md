@@ -119,6 +119,8 @@ Many methods accept `threshold` and `filtertype`:
 
 Pictures of each setting are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/05-%E2%80%90-The-Effects-of-Filtering), and the exact semantics in the [filter reference](../musicalgestures/_filter.md).
 
+![Frame differences where the room is empty and where the dancer is, the gate measured from the empty room, and one frame difference before and after the gate](../images/examples/dancer_noise_floor.png)
+
 ## Motion analysis
 
 `motion()` renders a motion video, both motiongrams, a motion plot, and a CSV of per-frame data in one call. It returns an `MgVideo` pointing to the motion video.
@@ -368,6 +370,8 @@ average = mv.average()
 lighten = mv.blend(component_mode='lighten')
 motion_average = mv.motionvideo().blend(component_mode='average')
 ```
+
+![Six seconds of the dancer blended into one image: the average, the lightest value, and the average of the motion video](../images/examples/dancer_blend.png)
 
 ## Pose estimation
 
