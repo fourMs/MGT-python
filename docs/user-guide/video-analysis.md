@@ -376,7 +376,7 @@ mv.dynamics_coupling().show()     # audio RMS level vs quantity of motion
 
 ## Optical flow
 
-Sparse flow tracks salient feature points with the Lucas–Kanade method (Lucas & Kanade, 1981); dense flow estimates motion at every pixel, hue coding direction. Both return `MgVideo`. `velocity=True` on dense flow returns an `MgFigure` with per-frame speed instead (`distance`/`angle_of_view` calibrate to metres).
+Sparse flow tracks salient feature points with the Lucas–Kanade method (Lucas & Kanade, 1981); dense flow estimates motion at every pixel with Farnebäck's polynomial expansion (Farnebäck, 2003), hue coding direction. Both return `MgVideo`. `velocity=True` on dense flow returns an `MgFigure` with per-frame speed instead (`distance`/`angle_of_view` calibrate to metres).
 
 ```python
 mv.flow.sparse().show()
@@ -400,7 +400,7 @@ heatmap = mv.blur_faces(draw_heatmap=True, neighbours=128, resolution=500, save_
 
 ## Warp audio–motion beats
 
-`warp_audiomotion_beats()` is explained on [Audio–Video Analysis](audio-video.md#beat-aligned-video-warp). Its building blocks are available directly: `directograms()` factors motion magnitude into angular bins over time, like a spectrogram with angles replacing frequencies, and `impacts()` derives visual onset envelopes from directogram deceleration. Both return `MgFigure`.
+`warp_audiomotion_beats()` is explained on [Audio–Video Analysis](audio-video.md#beat-aligned-video-warp). Its building blocks are available directly: `directograms()` factors the motion magnitude of dense flow (Farnebäck, 2003) into angular bins over time, like a spectrogram with angles replacing frequencies, and `impacts()` derives visual onset envelopes from directogram deceleration. Both return `MgFigure`.
 
 ```python
 warp = mv.warp_audiomotion_beats('/path/to/audio.wav')
@@ -447,6 +447,7 @@ API reference:
 
 - Bobick, A. F., & Davis, J. W. (2001). The recognition of human movement using temporal templates. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 23(3), 257–267.
 - Davis, A., & Agrawala, M. (2018). Visual rhythm and beat. *ACM Transactions on Graphics*, 37(4), 1–11. https://doi.org/10.1145/3197517.3201371
+- Farnebäck, G. (2003). Two-Frame Motion Estimation Based on Polynomial Expansion. In J. Bigun & T. Gustavsson (Eds.), *Image Analysis* (Vol. 2749, pp. 363–370). Springer Berlin Heidelberg. https://doi.org/10.1007/3-540-45103-X_50
 - Jensenius, A. R. (2006). Using motiongrams in the study of musical gestures. *Proceedings of the International Conference on New Interfaces for Musical Expression*, 499–502. https://www.duo.uio.no/handle/10852/26923
 - Jensenius, A. R. (2013). Some video abstraction techniques for displaying body movement in analysis and performance. *Leonardo*, 46(1), 53–60. https://doi.org/10.1162/LEON_a_00485
 - Lucas, B. D., & Kanade, T. (1981). An iterative image registration technique with an application to stereo vision. *Proceedings of the 7th International Joint Conference on Artificial Intelligence (ICJAI), August 24-28, Vancouver, British Columbia*, 674–679.

@@ -45,7 +45,7 @@ audio.chromagram(chroma_type='stft', norm=2, cmap='viridis')
 chroma_data = audio.chromagram().data['chroma']    # shape (12, n_frames)
 ```
 
-Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `'cqt'` (default, good for low frequencies), `'stft'` (fast), `'cens'` (robust to timbre and dynamics). `norm=None` disables normalisation.
+Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `'cqt'` (default, the constant-Q transform of Brown, 1991, good for low frequencies), `'stft'` (fast), `'cens'` (robust to timbre and dynamics). `norm=None` disables normalisation.
 
 ## HPSS
 
@@ -140,6 +140,7 @@ edge and seeing whether the answer follows.
 
 ## References
 
+- Brown, J. C. (1991). Calculation of a constant Q spectral transform. *The Journal of the Acoustical Society of America*, 89(1), 425–434. https://doi.org/10.1121/1.400476
 - Fitzgerald, D. (2010). Harmonic/Percussive Separation Using Median Filtering. *Proceedings of the International Conference on Digital Audio Effects*, 7.
 - Foote, J. T., & Cooper, M. L. (2003). Media segmentation using self-similarity decomposition. *Proceedings of SPIE*, 5021, 167–175. http://www.fxpal.com/publications/FXPAL-PR-03-186.pdf
 - McFee, B., Raffel, C., Liang, D., Ellis, D., McVicar, M., Battenberg, E., & Nieto, O. (2015). librosa: Audio and Music Signal Analysis in Python. *Proceedings of the International Python in Science Conference*, 18–24. https://doi.org/10.25080/Majora-7b98e3ed-003
