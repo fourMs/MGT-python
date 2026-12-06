@@ -23,7 +23,7 @@ These methods convert or re-time across the two domains.
 
 ### Sonification (motion → sound)
 
-`sonomotiongram()` sonifies the motiongram: the motiongram matrix is treated as a magnitude
+`sonomotiongram()` sonifies the motiongram (Jensenius & Godøy, 2013): the motiongram matrix is treated as a magnitude
 spectrogram (spatial position → frequency, motion intensity → amplitude) and resynthesised to audio
 via an inverse STFT (Griffin–Lim). It returns an [`MgAudio`](audio-analysis.md), so you can analyse
 or play the result.
@@ -37,7 +37,7 @@ son.spectrogram().show()
 
 ### Beat-aligned video (warp)
 
-`warp_audiomotion_beats()` temporally aligns the motion beats (Davis's visual beats, extracted from directograms) with
+`warp_audiomotion_beats()` temporally aligns the motion beats (the visual beats of Davis & Agrawala, 2018, extracted from directograms) with
 the *audio* beats to produce a re-timed video in which movement and music fall together.
 
 ```python
@@ -91,7 +91,7 @@ print(ps.data)                                 # PLV, mean phase difference, …
 
 ### Structure comparison
 
-`structure_comparison()` builds a self-similarity matrix (SSM) of the audio (from MFCC frames) and
+`structure_comparison()` builds a self-similarity matrix (SSM; Foote & Cooper, 2003) of the audio (from MFCC frames) and
 of the video (from low-resolution frame appearance), resampled to the same number of time points,
 and shows them side by side with their absolute difference map. Bright regions in the difference
 are where the audio structure and the video structure diverge; it reports an overall
@@ -151,3 +151,9 @@ These analyse rhythm within one domain but are natural companions to the compari
   present in the recording's sound or not, and the two tempograms on the same axes. See
   [`_levels`](../musicalgestures/_levels.md).
 - `tempogram()` / `tempo()`: audio tempo and beat tracking. See [Audio Analysis](audio-analysis.md).
+
+## References
+
+- Davis, A., & Agrawala, M. (2018). Visual rhythm and beat. *ACM Transactions on Graphics*, 37(4), 1–11. https://doi.org/10.1145/3197517.3201371
+- Foote, J. T., & Cooper, M. L. (2003). Media segmentation using self-similarity decomposition. *Proceedings of SPIE*, 5021, 167–175. http://www.fxpal.com/publications/FXPAL-PR-03-186.pdf
+- Jensenius, A. R., & Godøy, R. I. (2013). Sonifying the shape of human body motion using motiongrams. *Empirical Musicology Review*, 8(2), 73–83. http://urn.nb.no/URN:NBN:no-40244

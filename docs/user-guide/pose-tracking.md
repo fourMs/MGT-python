@@ -214,3 +214,10 @@ where `musicalgestures.dominant_frequency` is a different function.
 - [`_trajectories`](../musicalgestures/_trajectories.md) · [`_rodtrack`](../musicalgestures/_rodtrack.md): keypoint paths and instrument tips
 - [`_pose`](../musicalgestures/_pose.md) · [`_pose_visualize`](../musicalgestures/_pose_visualize.md): the `MgVideo.pose()` pipeline
 - [`_mocap`](../musicalgestures/_mocap.md): mocap I/O re-exports
+
+## References
+
+- Burger, B., & Toiviainen, P. (2013). MoCap Toolbox - A Matlab toolbox for computational analysis of movement data. *Proceedings of the Sound and Music Computing Conference*, 172–178. https://jyx.jyu.fi/dspace/handle/123456789/42837
+- Jensenius, A. R., Skogstad, S., Nymoen, K., Torresen, J., & Høvin, M. E. (2009). Reduced displays of multidimensional motion capture data sets of musical performance. *Proceedings of the Conference of the European Society for the Cognitive Sciences of Music*.
+- Jensenius, A. R., Wanderley, M. M., Godøy, R. I., & Leman, M. (2010). Musical gestures: Concepts and methods in research. In R. I. Godøy & M. Leman (Eds.), *Musical gestures: Sound, movement, and meaning* (pp. 12–35). Routledge. http://urn.nb.no/URN:NBN:no-62321
+- Wade, L., Needham, L., McGuigan, P., & Bilzon, J. (2022). Applications and limitations of current markerless motion capture methods for clinical gait biomechanics. *PeerJ*, 10, e12995. https://doi.org/10.7717/peerj.12995

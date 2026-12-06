@@ -138,3 +138,12 @@ images.
 - [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment): the course treatment of peak-picking, cycle segmentation and cross-modal alignment
 - [Chapter 13: Sound–Movement Analysis Toolkit](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit): the course treatment of QoM, audio features, sway and physiology
 - API reference: [`_peaks`](../musicalgestures/_peaks.md), [`_pulse`](../musicalgestures/_pulse.md), [`_alignment`](../musicalgestures/_alignment.md), [`_qom`](../musicalgestures/_qom.md), [`_posture`](../musicalgestures/_posture.md), [`_physio`](../musicalgestures/_physio.md), [`_audiofeatures`](../musicalgestures/_audiofeatures.md), [`_mocap`](../musicalgestures/_mocap.md), [`_motionanalysis`](../musicalgestures/_motionanalysis.md)
+
+## References
+
+- Camurri, A., Mazzarino, B., & Volpe, G. (2004). Analysis of Expressive Gesture: The EyesWeb Expressive Gesture Processing Library. In *Gesture-based Communication in Human-Computer Interaction, LNAI 2915* (pp. 460–467). Berlin Heidelberg: Springer-Verlag. http://link.springer.com/chapter/10.1007/978-3-540-24598-8_42
+- González Sánchez, V., Zelechowska, A., & Jensenius, A. R. (2018). Correspondences Between Music and Involuntary Human Micromotion During Standstill. *Frontiers in Psychology*, 9(1382). https://doi.org/10.3389/fpsyg.2018.01382
+- González Sánchez, V., Żelechowska, A., & Jensenius, A. R. (2020). Analysis of the Movement-Inducing Effects of Music through the Fractality of Head Sway during Standstill. *Journal of Motor Behavior*, 52(6), 734–749. https://doi.org/10.1080/00222895.2019.1689909
+- Jensenius, A. R., Bjerkestrand, K. A. V., & Johnson, V. (2014). How still is still? Exploring human standstill for artistic applications. *International Journal of Arts and Technology*, 7(2/3), 207–222. https://doi.org/10.1504/IJART.2014.060943
+- Prieto, T. E., Myklebust, J. B., & Myklebust, B. M. (1993). Characterization and modeling of postural steadiness in the elderly: a review. *IEEE Transactions on Rehabilitation Engineering*, 1(1), 26–34. https://doi.org/10.1109/86.242405
+- Riaz, M., Upham, F., Burnim, K., Bishop, L., & Jensenius, A. R. (2023). Comparing inertial motion sensors for capturing human micromotion. *Proceedings of the sound and music computing conference 2023*. https://doi.org/10.5281/zenodo.8316051

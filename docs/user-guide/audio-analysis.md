@@ -137,3 +137,10 @@ edge and seeing whether the answer follows.
 - [Working with Results](results.md): combine audio and video figures into stacked plots
 - [API: MgAudio](../musicalgestures/_audio.md): complete audio method signatures
 - [API: audio features](../musicalgestures/_audiofeatures.md): descriptor and feature internals
+
+## References
+
+- Fitzgerald, D. (2010). Harmonic/Percussive Separation Using Median Filtering. *Proceedings of the International Conference on Digital Audio Effects*, 7.
+- Foote, J. T., & Cooper, M. L. (2003). Media segmentation using self-similarity decomposition. *Proceedings of SPIE*, 5021, 167–175. http://www.fxpal.com/publications/FXPAL-PR-03-186.pdf
+- McFee, B., Raffel, C., Liang, D., Ellis, D., McVicar, M., Battenberg, E., & Nieto, O. (2015). librosa: Audio and Music Signal Analysis in Python. *Proceedings of the International Python in Science Conference*, 18–24. https://doi.org/10.25080/Majora-7b98e3ed-003
+- Müller, M. (2015). *Fundamentals of Music Processing*. Springer International Publishing. https://doi.org/10.1007/978-3-319-21945-5
