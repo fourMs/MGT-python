@@ -127,6 +127,21 @@ Four toolboxes come out of the [fourMs lab](https://github.com/fourMs) at the Un
 
 MGT-python and ambiscape divide the work cleanly: MGT owns the pixels (motion analysis, pose, 360 handling, video visualisation), while ambiscape owns the samples (soundscape levels, spatial audio, sound-event taxonomies). MGT's audio functions cover quick looks; for serious soundscape work, install the bridge (`pip install "musicalgestures[soundscape]"`) and pull ambiscape's session features straight into `MgFeatures` on a shared wall-clock time base (see `musicalgestures._soundscape` and `musicalgestures._timecode`).
 
+## What you can reuse
+
+Parts of the toolbox that work on their own, without the rest of the pipeline:
+
+- the FFmpeg convenience bindings in `musicalgestures._utils`, for probing, converting, trimming and concatenating any media file
+- `MgVideo` and the result objects, which load a file once and hand every analysis the same frames, with `.show()` on the result
+- the motiongram and videogram renderers, which draw from any frame source
+- the pose backends (MediaPipe, RTMPose, YOLO) behind one interface, so a study can switch estimator without changing its analysis
+- audio and video alignment (`xcorr_lag`, sync marks) and the timecode helpers, which put two recordings on one clock
+- importers for ELAN annotations and Pupil Labs eye-tracking exports, which turn events into series on the video's clock
+
+## What it does not do
+
+musicalgestures is file-based and non-real-time. It does not track expressive qualities as a stream ([PyEyesWeb](https://github.com/InfoMusCP/PyEyesWeb) does), does not compute joint angles, body-segment models or 3D animation ([Kinetics Toolkit](https://kineticstoolkit.uqam.ca/) does, with C3D and events), and does not lay data out as BIDS. Motion series from markers or sensors go to micromotion, sound of places to ambiscape, and collections of music to musiscape.
+
 ## Academic background
 
 This toolbox builds on the [Musical Gestures Toolbox for Matlab](https://github.com/fourMs/MGT-matlab/), which again builds on the [Musical Gestures Toolbox for Max](https://www.uio.no/ritmo/english/research/labs/fourms/software/musicalgesturestoolbox/mgt-max/). The software is maintained by the [fourMs lab](https://github.com/fourMs) at [RITMO Centre for Interdisciplinary Studies in Rhythm, Time and Motion](https://www.uio.no/ritmo/english/), University of Oslo.
