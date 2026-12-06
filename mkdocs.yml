@@ -38,16 +38,19 @@ nav:
       - Gallery: gallery.md
       - Examples: examples.md
   - Concepts: concepts.md
-  - Ways of looking:
+  # The guide sections follow the wiki course's chapter groups (see the wiki Home page).
+  - Basics:
       - Loading and Showing: user-guide/loading.md
       - Preprocessing: user-guide/preprocessing.md
+  - Ways of looking:
       - Video Analysis: user-guide/video-analysis.md
       - Working with Results: user-guide/results.md
   - Measuring and segmenting:
-      - Pose Tracking: user-guide/pose-tracking.md
       - Audio Analysis: user-guide/audio-analysis.md
-      - Audio–Video Analysis: user-guide/audio-video.md
+      - Pose Tracking: user-guide/pose-tracking.md
+  - Specialist toolkits:
       - Sound–Movement Analysis Toolkit: user-guide/sound-movement-toolkit.md
+      - Audio–Video Analysis: user-guide/audio-video.md
       - Eye Tracking, Events and the Canvas: user-guide/eye-tracking-events-canvas.md
       - People on Stage and Camera Motion: user-guide/people-and-camera.md
   - Reference:
