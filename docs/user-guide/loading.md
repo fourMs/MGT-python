@@ -108,7 +108,7 @@ These take an `fps` value and use it to build a time or a frequency axis, so the
 `get_framecount` counts demuxed packets, or fully decoded frames with `fast=False`, rather than trusting the container's `nb_frames`; `get_length` reads the duration:
 
 ```python
-from musicalgestures import get_fps, get_framecount, get_length
+from musicalgestures._utils import get_fps, get_framecount, get_length
 
 fps, frames, seconds = get_fps(f), get_framecount(f), get_length(f)
 print(fps, frames / seconds)        # these should agree

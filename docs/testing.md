@@ -153,21 +153,20 @@ Test complete workflows:
 ```python
 def test_complete_motion_analysis_workflow(sample_video, tmp_path):
     """Test complete motion analysis from start to finish."""
-    # Load video with custom output directory
-    mv = mg.MgVideo(sample_video, outdir=str(tmp_path))
-    
+    # Work on a copy, so that the outputs are written to tmp_path
+    src = tmp_path / Path(sample_video).name
+    shutil.copy(sample_video, src)
+    mv = mg.MgVideo(str(src))
+
     # Perform motion analysis
-    motion_result = mv.motion()
-    
-    # Verify outputs exist
-    assert Path(motion_result['motion_video']).exists()
-    assert Path(motion_result['motion_data']).exists()
-    
+    motion_video = mv.motion()              # returns MgVideo
+    assert Path(motion_video.filename).exists()
+
     # Verify data content
     import pandas as pd
-    df = pd.read_csv(motion_result['motion_data'])
+    df = pd.read_csv(mv.motiondata())       # returns the CSV path
     assert len(df) > 0
-    assert 'Quantity of Motion' in df.columns
+    assert 'Qom' in df.columns
 ```
 
 ### Test Fixtures
@@ -317,7 +316,7 @@ def test_invalid_parameters(sample_video):
     # Invalid threshold
     with pytest.raises(ValueError):
         mv = mg.MgVideo(sample_video)
-        mv.motion(thresh=-0.5)  # Negative threshold
+        mv.motion(threshold=-0.5)  # Negative threshold
     
     # Invalid time range
     with pytest.raises(ValueError):
