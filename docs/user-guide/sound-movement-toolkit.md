@@ -2,12 +2,11 @@
 
 This page assumes that you know NumPy arrays and pandas DataFrames; if you do not, start with [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html).
 
-Alongside the `MgVideo`/`MgAudio` methods, MGT-python ships a lower-level toolkit of
-plain-numpy sound–movement analysis functions, ported from the author's research pipelines.
-They operate directly on arrays—onset times, trajectories, waveforms—with no video decoding
-or rendering, and every function is importable from `musicalgestures` except where noted.
-This page is a task reference; the course treatment, with worked narratives and study
-context, is in
+Alongside the `MgVideo`/`MgAudio` methods, MGT-python has a lower-level toolkit of
+plain-numpy sound–movement analysis functions. They operate directly on arrays (onset times,
+trajectories, waveforms) with no video decoding or rendering, and every function is
+importable from `musicalgestures` except where noted. This page is a task reference; the
+explanations are in
 [chapter 11](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment)
 and
 [chapter 13](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit)
@@ -68,8 +67,8 @@ qom_speed = accel_to_speed(accel_xyz, fs=100.0)          # speed series (m/s)
 
 Implemented in [micromotion](https://github.com/fourMs/micromotion) and re-exported here;
 micromotion's documentation is the signature reference. Never average the raw acceleration
-magnitude: a stationary accelerometer reads 1 g, so the mean of the raw norm measures
-calibration rather than motion, which `accel_to_speed()` or `band_limited_qom()` avoids.
+magnitude, which measures calibration rather than motion; [chapter 13 of the wiki](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit#the-trap-averaging-the-raw-acceleration-magnitude)
+shows why.
 For the pose-specific `pose_qom()`/`body_scale()`/`normalized_qom()` see
 [Pose Tracking](pose-tracking.md#derived-signals).
 
@@ -115,24 +114,11 @@ fractions = spectral_band_fractions(
 `spectral_band_fractions()` gives the fraction of Welch power in each caller-supplied named
 band.
 
-## Motion-capture I/O
-
-```python
-from musicalgestures import read_qtm_tsv, compare_modality_envelopes
-
-names, data, fs = read_qtm_tsv('/path/to/session.tsv')   # data: (T, M, 3)
-agreement = compare_modality_envelopes(mocap_env, video_env, fs_a=fs, fs_b=30.0)
-```
-
-`read_qtm_tsv()` reads Qualisys Track Manager TSV exports, with gap-fills converted to NaN.
-Note that `_mocap` defines its own `dominant_frequency()`, which is not re-exported at the
-top level; reach it as `musicalgestures._mocap.dominant_frequency`.
-
 ## Pose-landmark trajectories
 
 The array-level pose workflow (`extract_pose_landmarks()`, `limb_speed_from_landmarks()`,
-`impact_events()`, mocap validation) is covered in full on
-[Pose Tracking](pose-tracking.md).
+`impact_events()`) and the motion-capture readers (`read_qtm_tsv()`,
+`compare_modality_envelopes()`) are on [Pose Tracking](pose-tracking.md#mocap-io).
 
 ## Numpy-level motiongram data
 

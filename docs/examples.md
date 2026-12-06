@@ -331,9 +331,8 @@ mv.dynamics_coupling().show()     # RMS level vs. quantity of motion
 ### Sound–movement toolkit (pulse segmentation)
 
 The [sound–movement analysis toolkit](user-guide/sound-movement-toolkit.md) is a set of
-plain-numpy functions (not `MgVideo`/`MgAudio` methods) ported from the author's ro /
-stillstanding / Westney / cymbal studies. They operate on arrays, so no video file is needed
-for this example, since a list of stroke onset times is enough:
+plain-numpy functions, not `MgVideo`/`MgAudio` methods. They operate on arrays, so no video
+file is needed for this example; a list of stroke onset times is enough:
 
 ```python
 import numpy as np
