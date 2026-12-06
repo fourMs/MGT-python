@@ -1,6 +1,6 @@
 # Preprocessing
 
-All preprocessing is applied at load time by passing arguments to `MgVideo`. Steps execute in a fixed order: trim → skip → fix → rotate → contrast/brightness → crop → grayscale. This page is a task reference; the topic is taught in course form in [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/3-%E2%80%90-Preprocessing).
+All preprocessing is applied at load time by passing arguments to `MgVideo`. Steps execute in a fixed order: trim → skip → fix → rotate → contrast/brightness → crop → greyscale. This page is a task reference; the topic is taught in course form in [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/3-%E2%80%90-Preprocessing).
 
 ## Trim, skip, rotate, adjust
 
@@ -13,7 +13,7 @@ mv = mg.MgVideo('/path/to/video.avi', starttime=5, endtime=15, skip=3,
 
 `starttime` and `endtime` are in seconds; `skip=n` keeps every (n+1)th frame; `rotate` accepts any angle in degrees (including fractional values such as `5.31`); `contrast` and `brightness` are percentages in the range −100 to 100, where 0 leaves the video unchanged.
 
-## Crop and grayscale
+## Crop and greyscale
 
 ```python
 mv = mg.MgVideo('/path/to/video.avi', crop='auto')      # crop to the region of motion
@@ -21,7 +21,7 @@ mv = mg.MgVideo('/path/to/video.avi', crop='manual')    # draw the rectangle you
 mv = mg.MgVideo('/path/to/video.avi', color=False)      # grayscale mode
 ```
 
-`crop='manual'` opens a window where you draw the crop rectangle, then press `c` to confirm or `r` to reset. `color=False` keeps all subsequent processes in grayscale mode, which can reduce processing time.
+`crop='manual'` opens a window where you draw the crop rectangle, then press `c` to confirm or `r` to reset. `color=False` keeps all subsequent processes in greyscale mode, which can reduce processing time.
 
 ## Fix a frame count
 

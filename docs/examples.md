@@ -656,9 +656,9 @@ moments superimposed in one frame.*
 
 *`mv.pose_segments()`: circular statistics per body segment.*
 
-**Pose center**
+**Pose centre**
 
-![Pose center](images/examples/pose_center.png)
+![Pose centre](images/examples/pose_center.png)
 
 *Pose data centred on its overall centroid (`pose_center`).*
 

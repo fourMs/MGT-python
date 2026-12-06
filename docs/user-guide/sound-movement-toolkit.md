@@ -130,7 +130,7 @@ mgh = motiongram_data(frames, orientation='horizontal')   # image column vs. tim
 ```
 
 `motiongram_data()` (in `_motionanalysis`) computes a motiongram as a plain numpy array from
-a stack of grayscale frames, the data counterpart of `MgVideo.motiongrams()`'s rendered
+a stack of greyscale frames, the data counterpart of `MgVideo.motiongrams()`'s rendered
 images.
 
 ## Further
