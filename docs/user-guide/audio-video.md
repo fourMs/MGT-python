@@ -2,7 +2,7 @@
 
 MGT-python treats sound and movement as two views of the same performance. This page collects the
 tools that cross the two domains, converting between them, aligning them, and measuring how
-similar a performer's movement is to the sound they make. They are especially useful for studying a
+similar a performer's motion is to the sound they make. They are especially useful for studying a
 single dancer who is also the sound source.
 
 All methods below are called on an `MgVideo`:
@@ -50,7 +50,7 @@ warp.show()
 ## Audio–motion analysis
 
 These reports estimate an audio envelope and a motion envelope from the same clip and compare
-them, quantifying how similar the sound and the movement are.
+them, quantifying how similar the sound and the motion are.
 
 ### Tempo similarity
 

@@ -73,7 +73,7 @@ mv.color        # True for colour, False for grayscale
 
 ## The frame rate, and what it costs to be wrong about it
 
-Almost every number MGT produces from a video is a rate or a frequency, and every one of them is the frame rate multiplied or divided by something. A wrong frame rate does not produce an error or an implausible figure. It rescales the answer linearly and leaves it looking entirely normal. Take the rate from the file rather than typing it:
+Almost every number MGT produces from a video is the frame rate multiplied or divided by something, so a wrong rate rescales the answer without an error; [chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics#the-frame-rate-is-a-number-in-the-file-not-a-fact-about-time) shows how much. Take the rate from the file rather than typing it:
 
 ```python
 mv = mg.MgVideo('/path/to/video.mp4')
@@ -98,10 +98,7 @@ These take an `fps` value and use it to build a time or a frequency axis, so the
 
 !!! note "Fractional frame rates are kept exact"
     Every analysis reads the frame rate as a float, so NTSC-rate footage at 29.97 fps
-    keeps its true rate in every derived time, frequency and output file. A guard test
-    in `tests/test_average.py` fails if any module ever reads the rate through `int()`.
-    Figures made with a truncated rate are about 3.2 % off on such footage and should
-    not be mixed with exact ones.
+    keeps its true rate in every derived time, frequency and output file.
 
 ### Checking a file's rate against its own contents
 

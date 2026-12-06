@@ -103,7 +103,7 @@ RMS energy, spectral flatness, centroid, bandwidth, and rolloff over time in one
 
 ## Audio–motion comparison
 
-`tempo_similarity()`, `phase_synchrony()`, `structure_comparison()`, `motion_audio_coupling()`, and `dynamics_coupling()` compare the sound with the motion of the same performer. They live on `MgVideo`, since they need both tracks; see [Audio-Video Processing & Analysis](audio-video.md).
+`tempo_similarity()`, `phase_synchrony()`, `structure_comparison()`, `motion_audio_coupling()`, and `dynamics_coupling()` compare the sound with the motion of the same performer. They live on `MgVideo`, since they need both tracks; see [Audio–Video Analysis](audio-video.md).
 
 ## Signal-analysis utilities
 
@@ -120,10 +120,8 @@ mg.rayleigh_test(phases)                           # (Z, p) non-uniformity test
 mg.synchrony(sig_a, sig_b, times_a, times_b)       # Pearson r after align + normalise
 ```
 
-`dominant_frequency` and `bandpass` take the sampling rate as an argument and cannot check it
-against anything, since they never see the file. Pass `mv.fps` rather than a literal: on a
-29.97 fps clip with a true 2.00 Hz motion periodicity, passing 20 returns 1.33 Hz and passing 15
-returns 1.00 Hz, both of them plausible tempi. See
+`dominant_frequency` and `bandpass` take the sampling rate as an argument and cannot check it,
+since they never see the file; pass `mv.fps` rather than a literal. See
 [the frame rate](loading.md#the-frame-rate-and-what-it-costs-to-be-wrong-about-it).
 
 `dominant_frequency` also reports the largest FFT bin in `[fmin, fmax]` whether or not there is
