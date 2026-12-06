@@ -25,7 +25,7 @@ These methods convert or re-time across the two domains.
 
 `sonomotiongram()` sonifies the motiongram (Jensenius & Godøy, 2013): the motiongram matrix is treated as a magnitude
 spectrogram (spatial position → frequency, motion intensity → amplitude) and resynthesised to audio
-via an inverse STFT (Griffin–Lim; Griffin & Jae Lim, 1984). It returns an [`MgAudio`](audio-analysis.md), so you can analyse
+via an inverse STFT (Griffin–Lim; Griffin & Lim, 1984). It returns an [`MgAudio`](audio-analysis.md), so you can analyse
 or play the result.
 
 ```python
@@ -156,5 +156,5 @@ These analyse rhythm within one domain but are natural companions to the compari
 
 - Davis, A., & Agrawala, M. (2018). Visual rhythm and beat. *ACM Transactions on Graphics*, 37(4), 1–11. https://doi.org/10.1145/3197517.3201371
 - Foote, J. T., & Cooper, M. L. (2003). Media segmentation using self-similarity decomposition. *Proceedings of SPIE*, 5021, 167–175. http://www.fxpal.com/publications/FXPAL-PR-03-186.pdf
-- Griffin, D., & Jae Lim (1984). Signal estimation from modified short-time Fourier transform. *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 32(2), 236–243. https://doi.org/10.1109/TASSP.1984.1164317
+- Griffin, D. W., & Lim, J. S. (1984). Signal estimation from modified short-time Fourier transform. *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 32(2), 236–243. https://doi.org/10.1109/TASSP.1984.1164317
 - Jensenius, A. R., & Godøy, R. I. (2013). Sonifying the shape of human body motion using motiongrams. *Empirical Musicology Review*, 8(2), 73–83. http://urn.nb.no/URN:NBN:no-40244
