@@ -9,7 +9,7 @@ importable from `musicalgestures` except where noted. This page is a task refere
 explanations are in
 [chapter 11](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment)
 and
-[chapter 13](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit)
+[chapter 13](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit)
 of the wiki course.
 
 ## Peak-picking core
@@ -67,7 +67,7 @@ qom_speed = accel_to_speed(accel_xyz, fs=100.0)          # speed series (m/s)
 
 Implemented in [micromotion](https://github.com/fourMs/micromotion) and re-exported here;
 micromotion's documentation is the signature reference. Never average the raw acceleration
-magnitude, which measures calibration rather than motion; [chapter 13 of the wiki](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit#the-trap-averaging-the-raw-acceleration-magnitude)
+magnitude, which measures calibration rather than motion; [chapter 13 of the wiki](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit#the-trap-averaging-the-raw-acceleration-magnitude)
 shows why.
 For the pose-specific `pose_qom()`/`body_scale()`/`normalized_qom()` see
 [Pose Tracking](pose-tracking.md#derived-signals).
@@ -136,5 +136,5 @@ images.
 ## Further
 
 - [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment): the course treatment of peak-picking, cycle segmentation and cross-modal alignment
-- [Chapter 13: Motion, Audio and Posturography Toolkit](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Motion,-Audio-and-Posturography-Toolkit): the course treatment of QoM, audio features, sway and physiology
+- [Chapter 13: Sound–Movement Analysis Toolkit](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit): the course treatment of QoM, audio features, sway and physiology
 - API reference: [`_peaks`](../musicalgestures/_peaks.md), [`_pulse`](../musicalgestures/_pulse.md), [`_alignment`](../musicalgestures/_alignment.md), [`_qom`](../musicalgestures/_qom.md), [`_posture`](../musicalgestures/_posture.md), [`_physio`](../musicalgestures/_physio.md), [`_audiofeatures`](../musicalgestures/_audiofeatures.md), [`_mocap`](../musicalgestures/_mocap.md), [`_motionanalysis`](../musicalgestures/_motionanalysis.md)
