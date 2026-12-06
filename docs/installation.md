@@ -11,7 +11,7 @@ pip install musicalgestures
 
 FFmpeg is installed separately, as described under [FFmpeg](#ffmpeg-required). The
 other sections cover machines that differ from the common case. The wiki chapter
-[Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation) goes through
+[Installation](https://github.com/fourMs/MGT-python/wiki/00-‐-Installation) goes through
 the same steps for a first installation of a Python package.
 
 ## Try it without installing: Google Colab

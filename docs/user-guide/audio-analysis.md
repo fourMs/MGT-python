@@ -1,6 +1,6 @@
 # Audio Analysis
 
-The audio methods sit on `MgVideo.audio` and `MgAudio`. They return an `MgFigure`, save a PNG alongside the source file, and accept a `title` argument. The full tutorial is [chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/9-%E2%80%90-Audio%E2%80%90based-Processes).
+The audio methods sit on `MgVideo.audio` and `MgAudio`. They return an `MgFigure`, save a PNG alongside the source file, and accept a `title` argument. The full tutorial is [chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/09-%E2%80%90-Audio%E2%80%90based-Processes).
 
 ```python
 import musicalgestures as mg
@@ -133,7 +133,7 @@ edge and seeing whether the answer follows.
 
 ## Further
 
-- [Chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/9-%E2%80%90-Audio%E2%80%90based-Processes): the full audio tutorial
+- [Chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/09-%E2%80%90-Audio%E2%80%90based-Processes): the full audio tutorial
 - [Working with Results](results.md): combine audio and video figures into stacked plots
 - [API: MgAudio](../musicalgestures/_audio.md): complete audio method signatures
 - [API: audio features](../musicalgestures/_audiofeatures.md): descriptor and feature internals

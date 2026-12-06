@@ -1,6 +1,6 @@
 # Loading and Showing
 
-The `MgVideo` class is the entry point for working with video files: it holds a reference to the file, applies preprocessing at load time, and exposes the analysis methods. The topic is taught in course form in [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/2-%E2%80%90-Loading-and-showing-videos).
+The `MgVideo` class is the entry point for working with video files: it holds a reference to the file, applies preprocessing at load time, and exposes the analysis methods. The topic is taught in course form in [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/02-%E2%80%90-Loading-and-showing-videos).
 
 ## Loading
 
@@ -73,7 +73,7 @@ mv.color        # True for colour, False for grayscale
 
 ## The frame rate, and what it costs to be wrong about it
 
-Almost every number MGT produces from a video is the frame rate multiplied or divided by something, so a wrong rate rescales the answer without an error. [Chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics#the-frame-rate-is-a-number-in-the-file-not-a-fact-about-time) shows how much. Take the rate from the file:
+Almost every number MGT produces from a video is the frame rate multiplied or divided by something, so a wrong rate rescales the answer without an error. [Chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/01-%E2%80%90-Video-Basics#the-frame-rate-is-a-number-in-the-file-not-a-fact-about-time) shows how much. Take the rate from the file:
 
 ```python
 mv = mg.MgVideo('/path/to/video.mp4')
@@ -111,11 +111,11 @@ fps, frames, seconds = get_fps(f), get_framecount(f), get_length(f)
 print(fps, frames / seconds)        # these should agree
 ```
 
-A disagreement means the container is describing a stream it does not contain, which happens with variable-frame-rate phone captures and with remuxed files. Agreement is not proof, though: the count and the duration are often derived from the declared rate, so a self-consistently wrong file passes. Distinguishing a padded rate means decoding and comparing consecutive frames. The reasoning is taught in [chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics).
+A disagreement means the container is describing a stream it does not contain, which happens with variable-frame-rate phone captures and with remuxed files. Agreement is not proof, though: the count and the duration are often derived from the declared rate, so a self-consistently wrong file passes. Distinguishing a padded rate means decoding and comparing consecutive frames. The reasoning is taught in [chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/01-%E2%80%90-Video-Basics).
 
 ## Further
 
-- Course: [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/2-%E2%80%90-Loading-and-showing-videos)
+- Course: [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/02-%E2%80%90-Loading-and-showing-videos)
 - [Preprocessing](preprocessing.md): trim, crop, rotate, and adjust before analysis
 - [Video Analysis](video-analysis.md): motion, optical flow, pose, and more
 - [Working with Results](results.md): MgFigure, MgImage, MgList, and method chaining

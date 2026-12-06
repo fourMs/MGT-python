@@ -3,7 +3,7 @@
 Pictures of a person in space and time: the silhouette waterfall, the space-time volume, the
 motion history image, the time-coloured composite, and a plate of silhouette panels. What the
 pictures show and when to choose which is explained in
-[chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#silhouette-panels).
+[chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#silhouette-panels).
 
 ```python
 import musicalgestures as mg

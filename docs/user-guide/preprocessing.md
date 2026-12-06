@@ -1,6 +1,6 @@
 # Preprocessing
 
-All preprocessing is applied at load time by passing arguments to `MgVideo`. Steps execute in a fixed order: trim → skip → fix → rotate → contrast/brightness → crop → greyscale. The topic is taught in course form in [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/3-%E2%80%90-Preprocessing).
+All preprocessing is applied at load time by passing arguments to `MgVideo`. Steps execute in a fixed order: trim → skip → fix → rotate → contrast/brightness → crop → greyscale. The topic is taught in course form in [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/03-%E2%80%90-Preprocessing).
 
 ## Trim, skip, rotate, adjust
 
@@ -62,7 +62,7 @@ The analysis methods accept these two parameters. `target_name` sets the output 
 
 ## Further
 
-- Course: [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/3-%E2%80%90-Preprocessing)
+- Course: [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/03-%E2%80%90-Preprocessing)
 - [Loading and Showing](loading.md): how to load and display results
 - [Video Analysis](video-analysis.md): run motion analysis, optical flow, and more
 - API: [_video](../musicalgestures/_video.md), [_cropvideo](../musicalgestures/_cropvideo.md), [_videoadjust](../musicalgestures/_videoadjust.md)

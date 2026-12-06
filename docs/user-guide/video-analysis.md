@@ -3,8 +3,8 @@
 The `MgVideo` analysis methods are listed here with what they return, one snippet per method and
 the parameters that matter. A method writes its output files beside the source video and returns a
 result object, which can be used directly or passed to further methods. What the
-pictures show and when to use which is taught in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes), with the filter
-threshold in pictures in [chapter 5](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering).
+pictures show and when to use which is taught in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes), with the filter
+threshold in pictures in [chapter 5](https://github.com/fourMs/MGT-python/wiki/05-%E2%80%90-The-Effects-of-Filtering).
 
 ```python
 import musicalgestures as mg
@@ -63,7 +63,7 @@ mv = mg.MgVideo('/path/to/video.avi')
 
 ## Where, when, or both
 
-A picture of motion answers one of three questions. [Chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#where-when-or-both) explains the pictures.
+A picture of motion answers one of three questions. [Chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#where-when-or-both) explains the pictures.
 
 | Question | Pictures | What they leave out |
 |---|---|---|
@@ -116,7 +116,7 @@ Many methods accept `threshold` and `filtertype`:
 - `threshold` (float, 0–1): pixels with a change below this fraction of 255 are set to zero. The default is `0.05`. Higher values remove more background noise but may lose subtle motion.
 - `filtertype` (str): `'Regular'` (default) thresholds and median-filters; `'Binary'` binarises the output; `'Blob'` applies erosion instead.
 
-Pictures of each setting are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering), and the exact semantics in the [filter reference](../musicalgestures/_filter.md).
+Pictures of each setting are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/05-%E2%80%90-The-Effects-of-Filtering), and the exact semantics in the [filter reference](../musicalgestures/_filter.md).
 
 ## Motion analysis
 
@@ -145,7 +145,7 @@ The CSV contains one row per frame:
 | ComX, ComY | Centroid of motion (normalised 0–1) |
 | AomX1, AomY1, AomX2, AomY2 | Bounding box of motion area (normalised) |
 
-On long recordings, `mv.motion(motion_analysis='qom', save_motiongrams=False)` is about 4× faster than the defaults; [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#long-recordings) has the timings.
+On long recordings, `mv.motion(motion_analysis='qom', save_motiongrams=False)` is about 4× faster than the defaults; [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#long-recordings) has the timings.
 
 ## Motiongrams
 
@@ -175,7 +175,7 @@ heat.show()
 
 ## Space-time visualisations
 
-Silhouettes come from MediaPipe selfie segmentation when it is installed, else from background subtraction (`method='auto'|'mediapipe'|'bgsub'`); `threshold`, `kernel_size` and `keep_largest=True` clean them. [Chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#cleaner-silhouettes) explains the pictures.
+Silhouettes come from MediaPipe selfie segmentation when it is installed, else from background subtraction (`method='auto'|'mediapipe'|'bgsub'`); `threshold`, `kernel_size` and `keep_largest=True` clean them. [Chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#cleaner-silhouettes) explains the pictures.
 
 ```python
 mv.multishot(n_bodies=6).show()      # chronophotography (MgImage); stroboscope() is a deprecated alias
@@ -188,12 +188,12 @@ mv.motionhistory().show()            # Motion History Image (MgImage); no silhou
 ![Multishot chronophotograph of the dance example](../images/examples/dancer_multishot.png)
 *Multishot: several moments of the recording composited into one picture.*
 
-`silhouette_panels()` takes the instants as `n_panels`, as `start` and `step` in seconds, or as `times`; `landmarks` adds a stick figure, and `held=True` (the default) includes what the person holds. Empty panels are counted in the returned image's `data`. The assumptions behind `held` are in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#silhouette-panels) and on [`_spacetime`](../musicalgestures/_spacetime.md).
+`silhouette_panels()` takes the instants as `n_panels`, as `start` and `step` in seconds, or as `times`; `landmarks` adds a stick figure, and `held=True` (the default) includes what the person holds. Empty panels are counted in the returned image's `data`. The assumptions behind `held` are in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#silhouette-panels) and on [`_spacetime`](../musicalgestures/_spacetime.md).
 
 ![Silhouette panels of the dance example](../images/examples/dancer_silhouette_panels.png)
 *Silhouette panels: eight instants under one crop, with the pose drawn on top.*
 
-`motionhistory()` takes `decay` (trail length as a fraction of the clip), `threshold`, `blur` and `normalize` (default `False`). Density against recency is explained in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#one-image-from-a-whole-clip-density-and-recency).
+`motionhistory()` takes `decay` (trail length as a fraction of the clip), `threshold`, `blur` and `normalize` (default `False`). Density against recency is explained in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#one-image-from-a-whole-clip-density-and-recency).
 
 ## Many moments in one picture
 
@@ -206,7 +206,7 @@ mg.contact_sheet(['take.mp4'] * 20, at=list(np.linspace(60, 900, 20)), columns=4
 
 Twenty evenly spaced moments at 30% opacity over the average image, and the same moments as a
 contact sheet; `allow_edge=True` keeps a performer whom the frame cuts. [Chapter 4 of the
-wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#many-moments-in-one-picture) explains the picture. See [`_multishot`](../musicalgestures/_multishot.md)
+wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#many-moments-in-one-picture) explains the picture. See [`_multishot`](../musicalgestures/_multishot.md)
 and [`_contactsheet`](../musicalgestures/_contactsheet.md).
 
 ## Motion tempo
@@ -429,9 +429,9 @@ The anglegram's azimuth axis defaults to the ambisonic convention (+90° = left)
 
 Course chapters on the wiki:
 
-- [Chapter 4: Video-based Processes](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes)
+- [Chapter 4: Video-based Processes](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes)
 - [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment#pulse-in-a-video-motion-tempo-and-levels): motion tempo and levels
-- [Chapter 5: The Effects of Filtering](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering)
+- [Chapter 5: The Effects of Filtering](https://github.com/fourMs/MGT-python/wiki/05-%E2%80%90-The-Effects-of-Filtering)
 - [Chapter 10: Pose and Motion Capture](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture)
 - [Chapter 15: 360 Video Anglegrams and AEM](https://github.com/fourMs/MGT-python/wiki/15-%E2%80%90-360-Video-Anglegrams-and-AEM)
 

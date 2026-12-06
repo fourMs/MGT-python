@@ -41,7 +41,7 @@ def mg_input_test(filename, array, fps, filtertype, threshold, starttime, endtim
     try:
         subprocess.check_call(['ffmpeg', '-version'])
     except:
-        msg = 'FFmpeg must be installed and accessible via the path environment variable.\nMore information on how to install FFmpeg: https://github.com/fourMs/MGT-python/wiki/0-%E2%80%90-Installation'
+        msg = 'FFmpeg must be installed and accessible via the path environment variable.\nMore information on how to install FFmpeg: https://github.com/fourMs/MGT-python/wiki/00-%E2%80%90-Installation'
         raise InputError(msg)
 
     filenametest = type(filename) == str
