@@ -748,4 +748,4 @@ moments superimposed in one frame.*
 
 - [User Guide](user-guide/loading.md): loading, preprocessing, and all analysis methods
 - [API Reference](musicalgestures/index.md): the complete function reference
-- [Wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter
+- [Wiki](https://github.com/fourMs/MGT-python/wiki): the course

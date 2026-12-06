@@ -38,8 +38,8 @@ tutorial notebook runs in the browser with nothing installed.
 3. Run the [Quick Start](quickstart.md) on the two example videos that come with the
    toolbox, a dancer and a pianist, which takes about five minutes.
 4. Go on from there in one of two ways. The
-   [wiki](https://github.com/fourMs/MGT-python/wiki) is the course: numbered chapters
-   that read in order, basics first, with exercises on the example videos. This site is
+   [wiki](https://github.com/fourMs/MGT-python/wiki) is the course: chapters that read
+   in order, with exercises on the example videos. This site is
    the reference, with the steps for each task and the exact return values. The two
    link to each other throughout.
 
@@ -157,7 +157,7 @@ This toolbox builds on the [Musical Gestures Toolbox for Matlab](https://github.
 
 - **Issues**: [GitHub Issues](https://github.com/fourMs/MGT-python/issues)
 - **Source code**: [GitHub repository](https://github.com/fourMs/MGT-python)
-- **Wiki**: [the course, chapter by chapter](https://github.com/fourMs/MGT-python/wiki)
+- **Wiki**: [the course](https://github.com/fourMs/MGT-python/wiki)
 
 ## Citing
 

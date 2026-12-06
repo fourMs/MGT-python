@@ -78,13 +78,21 @@ sudo apt install ffmpeg
 brew install ffmpeg
 ```
 
+If creating symbolic links fails during the installation, run `brew unlink vde` and try again.
+
 #### Windows
 1. With the Windows package manager: `winget install Gyan.FFmpeg`, or with Chocolatey:
    `choco install ffmpeg`
-2. Or by hand: download a build from [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html),
-   extract it, and add its `bin` folder to the system PATH. The wiki chapter
-   [Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation#windows)
-   gives the commands step by step.
+2. Or by hand: download the [full build](https://www.gyan.dev/ffmpeg/builds/ffmpeg-git-full.7z),
+   unzip it, rename the folder to `ffmpeg` and move it to the root of the C: drive. Run `cmd` as an
+   administrator (Windows key+R, type `cmd`, press Control+Shift+Enter) and add FFmpeg to the
+   system path:
+
+   ```
+   setx /m PATH "C:\ffmpeg\bin;%PATH%"
+   ```
+
+   Restart the computer.
 
 Open a new terminal after installing, so that it finds FFmpeg on the PATH.
 
@@ -100,6 +108,12 @@ OpenCV is typically installed automatically with `opencv-python`. Some Linux sys
 #### Linux additional packages
 ```bash
 sudo apt install libgl1 libglib2.0-0
+```
+
+For h264-compressed video, some systems also need the GStreamer plugins:
+
+```bash
+sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-ugly
 ```
 
 ## Optional Dependencies (Extras)
@@ -312,7 +326,7 @@ After installation:
 - [Quick Start](quickstart.md): the first five minutes, with the example videos
 - [Examples](examples.md): sample code and the pictures it makes
 - [Loading and Showing](user-guide/loading.md): the first page of the user guide
-- [The wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter
+- [The wiki](https://github.com/fourMs/MGT-python/wiki): the course
 
 ## Performance Optimisation
 

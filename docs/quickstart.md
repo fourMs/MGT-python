@@ -324,8 +324,7 @@ for video_file in video_files:
 
 ## Next Steps
 
-- [The wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by
-  chapter, basics first
+- [The wiki](https://github.com/fourMs/MGT-python/wiki): the course
 - [Gallery](gallery.md): every picture the toolbox makes, each linked to its page
 - [Loading and Showing](user-guide/loading.md): how to load videos and display results
 - [Preprocessing](user-guide/preprocessing.md): trim, crop, rotate, and adjust videos

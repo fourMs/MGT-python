@@ -33,7 +33,7 @@ This draws motiongrams of a short video that comes with the toolbox. The [Quick 
 
 ## Documentation
 
-- [Wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter, basics first
+- [Wiki](https://github.com/fourMs/MGT-python/wiki): the course
 - [Documentation site](https://fourms.github.io/MGT-python/): installation, gallery, user guide and API reference
 - [Contributing](docs/contributing.md): how to report issues and submit changes
 

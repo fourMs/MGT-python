@@ -12,4 +12,4 @@ This folder holds the source of the [documentation site](https://fourms.github.i
 - [API Reference](musicalgestures/index.md), with the full list in [Modules](MODULES.md#mgt-python-modules)
 - [Contributing](contributing.md)
 
-The course, chapter by chapter, is the [wiki](https://github.com/fourMs/MGT-python/wiki).
+The course is the [wiki](https://github.com/fourMs/MGT-python/wiki).
