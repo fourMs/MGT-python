@@ -101,7 +101,8 @@ def speech_segments(audio, sr: int = 16000, threshold: float = 0.5,
 
     if isinstance(audio, (str, bytes)) or hasattr(audio, "__fspath__"):
         import librosa
-        wav, sr = librosa.load(str(audio), sr=sr, mono=True)
+        from musicalgestures._utils import audio_source
+        wav, sr = librosa.load(audio_source(str(audio)), sr=sr, mono=True)
     else:
         wav = np.asarray(audio, dtype=np.float32).ravel()
     wav = np.ascontiguousarray(wav, dtype=np.float32)

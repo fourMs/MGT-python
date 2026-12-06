@@ -97,7 +97,7 @@ def render_timeline(analysis_dir, start_s: float = 0.0, end_s=None,
         levels (tuple): Which hierarchy levels to draw boundaries for.
         hierarchy: A `Hierarchy`, or None to draw no boundaries.
         speech: Speech spans for the `speech` panel, or None.
-        audio: Path to a WAV for the `waveform` panel, or None to skip it.
+        audio: Path to an audio or video file for the `waveform` panel, or None to skip it.
         out: Output path. Defaults to a name built from the time range.
         dpi (int): Figure resolution. Defaults to 150.
         title: Figure title. Defaults to the directory name and time range.
@@ -181,7 +181,10 @@ def render_timeline(analysis_dir, start_s: float = 0.0, end_s=None,
 
         elif panel == "waveform":
             import librosa
-            wav, sr = librosa.load(str(audio), sr=None, mono=True,
+            from musicalgestures._utils import audio_source
+            #: a video's sound goes through audio_source: librosa reads video only through
+            #: audioread, which is not installed on Python 3.13 and later
+            wav, sr = librosa.load(audio_source(str(audio)), sr=None, mono=True,
                                    offset=start_s, duration=max(end_s - start_s, 0.01))
             #: Audio decimates on its OWN clock, to the same pixel columns. It is not
             #: binned to the 20 ms video grid, here or anywhere.

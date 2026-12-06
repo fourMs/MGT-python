@@ -27,7 +27,7 @@ cells in order:
 
 ### Python Version
 
-MGT-python requires Python 3.10 or higher. If you do not have Python yet, the installer
+MGT-python requires Python 3.10 or higher and is tested on 3.10 to 3.14. If you do not have Python yet, the installer
 from [python.org](https://www.python.org/downloads/) or the
 [Anaconda](https://www.anaconda.com/download) distribution both work.
 
