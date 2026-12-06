@@ -105,7 +105,7 @@ sc.show()
 ![Audio vs. video structure comparison of the dance example](../images/examples/structure_comparison.png)
 *Audio SSM (MFCC) vs. video SSM (frame appearance) and their absolute difference.*
 
-### Body–audio coupling
+### Motion–audio coupling
 
 `motion_audio_coupling()` correlates each pose marker's speed with the audio onset envelope,
 which shows the body parts most rhythmically tied to the music. The figure shows a body map (the

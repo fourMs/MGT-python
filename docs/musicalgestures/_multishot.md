@@ -40,7 +40,7 @@ picture, plate = mg.multishot("session.mp4", n_bodies=8, start=1932, end=4478)
 The method raises `ValueError` when no frame held a body of a plausible size. A picture of
 an empty room would suggest an empty recording, when in fact the size bounds matched nothing.
 
-## It absorbed `stroboscope()`
+## `stroboscope()` as an alias
 
 `stroboscope()` draws silhouettes at evenly sampled times on a mean average frame, tinted
 by time. It is a deprecated wrapper that delegates here until 2.0, since two functions that

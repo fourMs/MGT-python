@@ -732,7 +732,7 @@ moments superimposed in one frame.*
 
 *`mv.structure_comparison()`: audio SSM vs. video SSM.*
 
-**Body–audio coupling**
+**Motion–audio coupling**
 
 ![Motion–audio coupling](images/examples/body_audio_coupling.png)
 

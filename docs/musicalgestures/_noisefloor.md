@@ -3,7 +3,7 @@
 A motion gate measured from the recording, not guessed at.
 
 Every motion measure has a floor. Frame differencing sees sensor noise wherever the picture
-is bright enough; motion vectors carry the encoder's rate decisions, 46 per cent of them
+is bright enough; motion vectors carry the encoder's rate decisions, 46% of them
 exactly zero and the median non-zero one 0.79 px of quarter-pel noise; optical flow sits at
 0.009 px per pixel per frame across most of the picture. A `threshold` keeps that floor
 out of a result, but a threshold in absolute units cannot serve two recordings whose
@@ -29,7 +29,7 @@ else:
     video.motion(threshold=floor["threshold"] / 255)   # the gate is in grey levels
 ```
 
-## It can refuse, and that is the point
+## Refusal
 
 Otsu's method splits pure noise and reports a threshold without any warning. On one
 recording it proposed an 82-minute "section" from a microphone that had never heard a conversation,
@@ -41,7 +41,7 @@ would propose keeps almost none of the moving part. A camera move, a lighting ch
 or an empty recording looks like that to the estimator. A refusal carries
 `threshold: None`, so that no threshold can be used by accident.
 
-## What it buys, and what it does not
+## Comparability
 
 Equalising the false-positive rate makes spatial maps comparable across recordings. It
 does not make magnitudes comparable: each recording ends at its own operating point, so

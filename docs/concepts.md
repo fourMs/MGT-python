@@ -4,7 +4,7 @@ The toolbox is organised around a small set of ideas from music and movement res
 The function names follow these ideas, and the terms connect to the literature of music
 research, psychology, human movement science and computer science.
 
-## Words you will meet
+## Terms
 
 A handful of terms appear on almost every page. They are explained further down or on the
 linked pages.

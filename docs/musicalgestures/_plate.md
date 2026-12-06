@@ -13,7 +13,7 @@ Right: how restless each pixel is. The bright region here is not the video-call 
 left of the room but a table on the right, with a laptop and a seated researcher. The
 researcher was in shot for the whole recording and is counted by quantity of motion like
 anybody else. On this
-corpus that non-dancer motion was 2.8 to 7.1 per cent of the total.
+corpus that non-dancer motion was 2.8 to 7.1% of the total.
 
 Occupancy answers what motion cannot: somebody standing still has no motion and plenty of
 occupancy.
@@ -30,7 +30,7 @@ standing in the room during that stretch enters the plate as though it were furn
 On one recording here a stepladder stood in the middle of the floor for about ten
 minutes of a two-hour session. Those frames were the emptiest by a wide margin, all of the
 refinement's frames came from them, and the ladder became part of "the room". Every
-occupancy figure afterwards then read that region as occupied 18.6 per cent of the time,
+occupancy figure afterwards then read that region as occupied 18.6% of the time,
 as though a body were standing there, because the plate expected a ladder that was
 usually absent.
 

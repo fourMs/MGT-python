@@ -198,7 +198,7 @@ If adding user-facing features, update the relevant documentation files:
 
 - `docs/user-guide/`: user guide sections
 - `docs/examples.md`: usage examples
-- `docs/api-reference/`: API documentation (generated from docstrings)
+- `docs/musicalgestures/`: API reference, one page per module, rendered from the docstrings by mkdocstrings (a new module needs a page here and an entry in the `nav` of `mkdocs.yml`)
 
 #### Changelog
 Add an entry to `CHANGELOG.md` or prepare release notes.
@@ -408,7 +408,7 @@ MGT-python follows semantic versioning (SemVer):
 
 - **fourMs Lab**: [https://github.com/fourMs](https://github.com/fourMs)
 - **RITMO Centre**: [https://www.uio.no/ritmo/english/](https://www.uio.no/ritmo/english/)
-- **Documentation**: [https://mgt-python.readthedocs.io/](https://mgt-python.readthedocs.io/)
+- **Documentation**: [https://fourms.github.io/MGT-python/](https://fourms.github.io/MGT-python/)
 
 ## Code of Conduct
 

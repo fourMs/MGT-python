@@ -22,7 +22,7 @@ conversation around a table. The toolbox shows and measures how they move. It tu
 pictures that show a whole recording at a glance, such as the motiongram, and into
 numbers that can go into a statistics program or a spreadsheet, such as the quantity of
 motion per frame. It reads the sound of the same recording as well, so motion and sound
-can be compared on one clock. If these words are new, [Concepts](concepts.md#words-you-will-meet)
+can be compared on one clock. If these words are new, [Concepts](concepts.md#terms)
 explains them in a few lines each.
 
 The toolbox is used through short Python commands, typically in a Jupyter notebook. No earlier
@@ -51,27 +51,35 @@ Two pages give an overview:
   motion, action and gesture, position, posture and pose, quantity of motion and its
   limits, visualisation as a way of looking, and the effort layer.
 
-## Where to start, by field
+## Where to start, by topic
 
-- **Music**: the [Gallery](gallery.md) shows the analyses at a glance, and
-  [Concepts](concepts.md) connects them to the musical-gestures literature. The
-  [Quick Start](quickstart.md) makes a first motiongram from a video in minutes.
-- **Dance and the performing arts**: the motiongram and the other
-  [ways of looking](user-guide/video-analysis.md#choosing-a-method) show a whole
-  performance in one picture. [Concepts](concepts.md#movement-quality-the-effort-layer)
-  describes the effort layer, which relates the measurements to Laban Movement Analysis.
-- **Psychology and the social sciences**: [Concepts](concepts.md) maps posture and
-  pose onto the terms used in psychology, and [pose tracking](user-guide/pose-tracking.md)
-  turns video into codeable trajectories. The annotation and co-occurrence tools (see the
-  [API reference](musicalgestures/index.md)), with ELAN import, carry the step from
-  video to coded units.
-- **Health, sport and human movement science**:
-  [pose tracking](user-guide/pose-tracking.md) gives landmark trajectories from plain
-  video, and the [sound–movement toolkit](user-guide/sound-movement-toolkit.md) holds the
-  array-level functions, postural sway included. [Concepts](concepts.md) states
-  exactly what is meant by position and posture here.
-- **Computer science and programming**: the [API reference](musicalgestures/index.md)
-  and [core classes](user-guide/core-classes.md) describe the machinery, and
+- **Video**: the [Quick Start](quickstart.md) makes a first motiongram from a video in
+  minutes, and the [Gallery](gallery.md) shows the analyses at a glance. The motiongram
+  and the other [ways of looking](user-guide/video-analysis.md#choosing-a-method) show a
+  whole performance in one picture.
+- **Sound**: [Audio Analysis](user-guide/audio-analysis.md) draws waveforms,
+  spectrograms and tempograms, and [Audio–Video Analysis](user-guide/audio-video.md)
+  compares the motion and the sound of one recording.
+- **Pose and the body**: [pose tracking](user-guide/pose-tracking.md) gives landmark
+  trajectories from plain video. [Concepts](concepts.md) states exactly what is meant by
+  position, posture and pose, maps them onto the terms used in psychology, and connects
+  the analyses to the musical-gestures literature. The
+  [effort layer](concepts.md#movement-quality-the-effort-layer) relates the measurements
+  to Laban Movement Analysis.
+- **Sensors and other data**: the
+  [sound–movement toolkit](user-guide/sound-movement-toolkit.md) holds the array-level
+  functions, postural sway and physiology included, and
+  [Eye Tracking, Events and the Canvas](user-guide/eye-tracking-events-canvas.md) reads an
+  eye tracker on the video's clock.
+- **Segmenting and annotating**: the annotation and co-occurrence tools (see the
+  [API reference](musicalgestures/index.md)), with ELAN import, carry the step from video
+  to coded units.
+- **Specialist formats**: [People on Stage and Camera Motion](user-guide/people-and-camera.md)
+  counts performers and separates camera motion from theirs, and
+  [Video Analysis](user-guide/video-analysis.md#360-video-anglegram-and-aem-overlay)
+  covers 360 video.
+- **Programming**: the [API reference](musicalgestures/index.md) and
+  [core classes](user-guide/core-classes.md) describe the machinery, and
   [contributing](contributing.md) and [testing](testing.md) describe the development
   workflow.
 

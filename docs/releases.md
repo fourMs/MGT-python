@@ -104,8 +104,8 @@ RTMPose joins as the third pose extractor on the same trajectory contract
 (`pip install musicalgestures[rtmpose]`). It runs rtmlib over ONNX runtime, Apache
 end to end, with the separate person detector that held 100% detection on a dark
 stage. And `associate_fragments` chains track fragments into persistent movers
-with position and time only, and refuses where these cannot decide: a crossing at a
-fragment boundary becomes a recorded break, never a guess.
+with position and time only, and leaves a link unmade where position and time cannot
+settle it: a crossing at a fragment boundary becomes a recorded break, never a guess.
 
 ### 1.27.0
 
@@ -227,8 +227,8 @@ pictures are.
 `room_plate` now spreads its second pass over the recording. The emptiest frames are the right
 ones to build a room from, but they cluster in whatever stretch nobody was working. A
 stepladder that stood in one room for ten minutes of a two-hour session became part of "the
-room", so that region read as occupied 18.6 per cent of the time. This changes occupancy
-figures, by 0.2 to 1.3 per cent of pixels on six test recordings.
+room", so that region read as occupied 18.6% of the time. This changes occupancy
+figures, by 0.2 to 1.3% of pixels on six test recordings.
 
 Motion vectors and pose also gained gates in their own units—pixels of displacement and
 landmark confidence—both off by default, since a gate switched on by default would
@@ -248,7 +248,7 @@ and plenty of occupancy.
 a video call, a window, somebody sitting at a table—by median absolute deviation rather
 than range, because a screen changes in nearly every frame while a dancer occupies a pixel
 occasionally, and a range marks both alike. On the corpus this was written for, that
-non-dancer motion is 2.8 to 7.1 per cent of the total.
+non-dancer motion is 2.8 to 7.1% of the total.
 
 `soundscape_features` now takes a video and not only an ambiscape session folder, and
 carries the spectrum rather than level alone: centroid, flatness, peak, diffuseness and ten
@@ -422,7 +422,7 @@ and tick labels losing a digit on whole minutes.
 
 ### 1.6.9
 
-- New `motiondescriptors()`: scalar motion descriptors from the quantity-of-motion signal:
+- New `motiondescriptors()`: scalar movement descriptors from the quantity-of-motion signal:
   motion energy, smoothness (SPARC), entropy, and spectral descriptors (dominant frequency +
   spectral centroid), as an `MgFigure` plus a CSV (#210).
 - Documentation refresh: animated GIFs for the video outputs, a new examples Gallery, and
@@ -444,7 +444,7 @@ and tick labels losing a digit on whole minutes.
 ### 1.6.6
 
 - The public API is now fully typed: parameter annotations on every public analysis method
-  (motion, flow, pose, space-time, audio and the audio–motion suite, and more), on top of the
+  (motion, flow, pose, space-time, audio and the audio–movement suite, and more), on top of the
   return types and `py.typed` marker shipped in 1.6.4, so IDEs and type checkers see complete
   signatures (#345). Hints are lazy (`from __future__ import annotations`), so import speed is
   unchanged.
@@ -471,7 +471,7 @@ and tick labels losing a digit on whole minutes.
 ### 1.6.2
 
 - `pose()` falls back to OpenPose when MediaPipe is not installed (works out of the box).
-- Fixed method-shadowing (audio–motion reports / warp), `blend()`/`grid()` ignoring their
+- Fixed method-shadowing (audio–movement reports / warp), `blend()`/`grid()` ignoring their
   filename/target arguments, and several docstring/quickstart errors.
 - Informative `repr` for `MgVideo`/`MgAudio`; new `duration`/`n_frames` properties and
   `MgImage.save()`/`MgFigure.save()`.
@@ -482,12 +482,12 @@ and tick labels losing a digit on whole minutes.
 - `pose_center()` (centre on the global centroid) and `pose_distance()` (per-marker cumulative
   distance travelled + average), both 2D ports of the MoCap Toolbox `mccenter`/`mccumdist`.
 - Dedicated Audio-Video Processing & Analysis documentation page.
-- Faster repeated audio–motion analyses (cached video/audio decode) and a leaner repo
+- Faster repeated audio–movement analyses (cached video/audio decode) and a leaner repo
   (removed committed example artifacts).
 
 ### 1.6.0
 
-- New audio–motion analysis suite for single-dancer studies: `tempo_similarity()`,
+- New audio–movement analysis suite for single-dancer studies: `tempo_similarity()`,
   `phase_synchrony()`, `structure_comparison()`, `body_audio_coupling()`, `dynamics_coupling()`.
 - `pose_segments()`: circular motion plots and statistics per body segment.
 - `resample(fps=…, speed=…, skip=…)` returns a new retimed MgVideo.

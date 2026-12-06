@@ -22,7 +22,7 @@ The linguist's concordance applied to video. Coding 183 proposals one at a time,
 lets a category drift, and seeing them together keeps it stable. The figure states what the
 cap left out.
 
-## `filmstrip`—what is actually happening here
+## How `filmstrip` works
 
 ![Filmstrip](../images/examples/filmstrip.png)
 

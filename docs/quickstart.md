@@ -3,7 +3,7 @@
 The Quick Start takes about five minutes. It uses the two example videos that come
 with the toolbox, a dancer and a pianist, so the code runs without other footage. Type
 the lines into a Jupyter notebook, or into Python started from a terminal. The terms
-are explained in [Concepts](concepts.md#words-you-will-meet).
+are explained in [Concepts](concepts.md#terms).
 
 ## Three lines, one picture
 
