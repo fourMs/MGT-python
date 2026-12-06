@@ -36,6 +36,8 @@ everything.as_figure(title='My Video Analysis').show()
 
 `MgList` supports indexing, `len()`, `show()`, `+=`, and `+`. `as_figure()` stacks the contents into one time-aligned `MgFigure`, first element at the top. Most figure-producing methods also take a `title` argument of their own.
 
+![The stacked, time-aligned figure MgList builds](../images/examples/mglist_stack.png)
+
 ## Accessing data and figure objects
 
 ```python

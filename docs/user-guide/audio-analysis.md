@@ -19,6 +19,8 @@ audio.waveform(colored=True, cmap='jet')    # spectral-centroid colouring
 
 Amplitude over time. `colored=True` draws the envelope coloured by spectral centroid. Any Matplotlib colormap name works for `cmap`.
 
+![Waveform of the dance example's audio](../images/examples/waveform.png)
+
 ## Spectrogram
 
 ```python
@@ -27,6 +29,8 @@ audio.spectrogram(raw=True)
 ```
 
 Mel spectrogram of frequency content over time.
+
+![Mel spectrogram of the dance example's audio](../images/examples/spectrogram.png)
 
 ## MFCC
 
@@ -37,6 +41,8 @@ coeffs = audio.mfcc(autoshow=False).data['mfcc']   # numpy array (n_mfcc, frames
 
 Mel-frequency cepstral coefficients: the spectral envelope, the measured counterpart of timbre. The coefficient matrix is in the figure's `.data`.
 
+![MFCC of the dance example's audio](../images/examples/mfcc.png)
+
 ## Chromagram
 
 ```python
@@ -46,6 +52,8 @@ chroma_data = audio.chromagram().data['chroma']    # shape (12, n_frames)
 ```
 
 Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `'cqt'` (default, the constant-Q transform of Brown, 1991, good for low frequencies), `'stft'` (fast), `'cens'` (largely invariant to timbre and dynamics). `norm=None` disables normalisation.
+
+![Chromagram of the dance example's audio](../images/examples/chromagram.png)
 
 ## HPSS
 
@@ -64,6 +72,8 @@ audio.tempogram(onset_strength=False)   # single panel, no onset-strength strip
 
 Rhythmic periodicity from onset strength, with the estimated tempo in the plot title (e.g. `estimated tempo = 112.3 BPM`).
 
+![Tempogram of the dance example's audio](../images/examples/tempogram.png)
+
 ## Tempo and beat tracking
 
 ```python
@@ -72,6 +82,8 @@ print(t.data['tempo'], t.data['beat_times'], t.data['beat_regularity'])
 ```
 
 Waveform with beat markers, with the numbers in `.data`. Keys: `tempo`, `beat_times`, `ibi`, `beat_regularity`, `beat_phases`, `deviations_s`, `R_beat`, `mu_beat`, `T_fit`, `t0_fit`, `p_rayleigh`.
+
+![Tempo and beat tracking of the dance example's audio](../images/examples/tempo.png)
 
 ## Beat statistics
 
@@ -100,6 +112,8 @@ mv.motionplots(audio_descriptors=True)                 # overlay on motion plots
 ```
 
 RMS energy, spectral flatness, centroid, bandwidth, and rolloff over time in one figure. `save_data=True` writes the per-frame time series with columns Time, RMS, Centroid, Bandwidth, Rolloff, RolloffMin, Flatness.
+
+![Audio descriptors of the dance example's audio](../images/examples/descriptors.png)
 
 ## Audio–motion comparison
 

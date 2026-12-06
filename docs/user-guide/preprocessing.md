@@ -13,6 +13,8 @@ mv = mg.MgVideo('/path/to/video.avi', starttime=5, endtime=15, skip=3,
 
 `starttime` and `endtime` are in seconds, and `skip=n` keeps every (n+1)th frame. `rotate` accepts any angle in degrees, including fractional values such as `5.31`. `contrast` and `brightness` are percentages in the range −100 to 100, where 0 leaves the video unchanged.
 
+![The same frame as recorded and after the preprocessing chain](../images/examples/preprocessing_before_after.png)
+
 ## Crop and greyscale
 
 ```python
@@ -41,6 +43,8 @@ dec  = mv.resample(skip=2)         # discard 2 frames for every one kept
 ```
 
 `resample()` returns a new `MgVideo` and leaves the original untouched. When operations are combined they apply in order `skip` → `speed`/`fps`. The output name defaults to the input name with a `_resampled` suffix, and `target_name` and `overwrite` work as for the other methods.
+
+![The same recording's motiongram before and after resample(skip=2)](../images/examples/resample_comparison.png)
 
 ## Keep intermediate files
 

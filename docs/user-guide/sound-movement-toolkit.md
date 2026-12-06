@@ -24,6 +24,8 @@ and `_audiofeatures`. It returns integer sample indices. Suitable values differ 
 type, so tune the parameters. The docstring records the defaults as
 provisional.
 
+![Strokes, cycle intervals and a fitted accelerando](../images/examples/pulse_accelerando.png)
+
 ## Pulse and cycle segmentation
 
 ```python
@@ -41,6 +43,8 @@ tabulates per-cycle metrics, and `fit_accelerando()` fits an exponential acceler
 `motion_onsets()` returns the steepest sustained rises of a motion signal, for correlating
 motion with the cycles.
 
+![Pulse and cycle segmentation](../images/examples/pulse_segmentation.gif)
+
 ## Cross-modal alignment
 
 ```python
@@ -54,6 +58,8 @@ stats = offset_stats(offsets)
 `xcorr_lag()` returns `(lag, r)`, where a positive lag means the second signal happens after
 the first. `sliding_correlation()` gives a windowed correlation profile, and
 `envelope_agreement()` scores agreement among N parallel envelopes.
+
+![Cross-correlation of two signals and the lag it finds](../images/examples/alignment_xcorr.gif)
 
 ## Quantity-of-motion cores
 
@@ -70,6 +76,8 @@ magnitude, which measures calibration, not motion. [Chapter 13 of the wiki](http
 shows why.
 For the pose-specific `pose_qom()`/`body_scale()`/`normalized_qom()` see
 [Pose Tracking](pose-tracking.md#derived-signals).
+
+![Quantity of motion per grid cell on the dance example](../images/examples/grid_qom.gif)
 
 ## Audio feature extraction
 
@@ -99,6 +107,8 @@ their ratios, and mean sway frequency per axis (Prieto et al., 1996). The comple
 (`stabilogram_diffusion()` after Collins & De Luca, 1993; `dfa()` after Peng et al., 1994;
 `sample_entropy()` after Richman & Moorman, 2000; `sway_orientation()`, ...) are
 implemented in micromotion and re-exported here.
+
+![Sway metrics on a centre-of-pressure path](../images/examples/posturography.gif)
 
 ## Physiology features
 
@@ -132,6 +142,8 @@ mgh = motiongram_data(frames, orientation='horizontal')   # image column vs. tim
 `motiongram_data()` (in `_motionanalysis`) computes a motiongram as a plain numpy array from
 a stack of greyscale frames, the data counterpart of `MgVideo.motiongrams()`'s rendered
 images.
+
+![Motiongram data of the dance example, in both orientations](../images/examples/motiongram_orientation.gif)
 
 ## Further
 

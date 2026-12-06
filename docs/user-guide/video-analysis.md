@@ -209,6 +209,8 @@ contact sheet; `allow_edge=True` keeps a performer whom the frame cuts. [Chapter
 wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#many-moments-in-one-picture) explains the picture. See [`_multishot`](../musicalgestures/_multishot.md)
 and [`_contactsheet`](../musicalgestures/_contactsheet.md).
 
+![Multishot of the dance example, evenly sampled](../images/examples/stroboscope.png)
+
 ## Motion tempo
 
 `motiontempo()` estimates the motion tempo from the quantity-of-motion signal, in windows, and reports it in Hz and BPM with its spread and its course over time (returns `MgFigure`). Restrict the search band with `fmin`/`fmax` (Hz).
@@ -222,6 +224,8 @@ mt.show()
 ```
 
 A tempo is reported when half of the 12 s windows agree with their median to within 8%; raise `min_share` for a stricter test. When they do not agree, `tempo_bpm` is NaN and a warning gives the reason. `clean=False` skips the removal of the encoder's keyframe rhythm. Why the windows, the threshold and the cleaning are as they are, with the two example videos as cases, is in [chapter 11 of the wiki](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment#pulse-in-a-video-motion-tempo-and-levels). See [`_motiontempo`](../musicalgestures/_motiontempo.md).
+
+![Motion tempo of the dance example](../images/examples/motiontempo.png)
 
 ### Several levels at once
 
@@ -259,6 +263,8 @@ md.show()
 
 The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz). Motion has more power the slower it is, so the largest bin tends to lie near `fmin`. For periodicities, use `motion_levels()`.
 
+![Motion descriptors of the dance example](../images/examples/motiondescriptors.png)
+
 ## Motion vectors
 
 `motionvectors()` draws the motion vectors carried by inter-frame codecs via FFmpeg's `codecview` filter (returns `MgVideo`). `motionvectordata()` reads the same vectors as numbers, and `motionvectoroverview()` renders every vector view on one sheet from a single decode.
@@ -271,6 +277,8 @@ mvecs.show()
 !!! note
     Only H.264 and MPEG-4 Part 2 export vectors. HEVC, VP9, and intra-only formats (e.g. MJPEG `.avi`) return none; convert to H.264 first. Reading vectors as data needs `pip install musicalgestures[motionvectors]`.
 
+![Motion vectors on the dance example](../images/examples/motionvectors.gif)
+
 ## Eulerian Video Magnification
 
 `eulerian()` amplifies subtle changes (returns `MgVideo`). `mode='color'` targets colour changes such as pulse or breathing; `mode='motion'` targets small motion. `freq_low`/`freq_high` set the temporal band in Hz, `amplification` the gain, `levels` the pyramid depth.
@@ -280,6 +288,8 @@ evm = mv.eulerian(mode='color', freq_low=0.83, freq_high=1.0, amplification=50)
 evm = mv.eulerian(mode='motion', freq_low=0.4, freq_high=3.0, amplification=20)
 evm.show()
 ```
+
+![Eulerian magnification of the dance example](../images/examples/eulerian.gif)
 
 ## Sonomotiongram
 
@@ -298,6 +308,8 @@ Videograms apply the motiongram collapsing to the source frames directly, showin
 videograms = mv.videograms()
 videograms.show(key='horizontal')
 ```
+
+![Vertical videogram of the dance example](../images/examples/videogram_v.png)
 
 ## Self-Similarity Matrix (SSM)
 
@@ -332,6 +344,8 @@ grid = mv.grid(height=300, rows=3, columns=3)
 grid.show()
 ```
 
+![Grid of frames sampled from the bundled dancer example](../images/examples/grid.png)
+
 ## History video
 
 `history()` overlays the last `history_length` frames onto each frame (returns `MgVideo`). Applied to a motion video it emphasises motion traces.
@@ -341,6 +355,8 @@ history = mv.history(history_length=20)
 motionhistory = mv.motionvideo().history()
 mv.show(key='motionhistory')
 ```
+
+![History video of the dance example](../images/examples/history.gif)
 
 ## Blend
 
@@ -361,6 +377,8 @@ the plots derived from it are on [Pose Tracking](pose-tracking.md#pose-extractio
 pose = mv.pose()
 pose.show()
 ```
+
+![MediaPipe landmarks on the dance example](../images/examples/pose_landmarks.gif)
 
 ## Audio–motion analysis
 
@@ -398,6 +416,8 @@ mv.blur_faces(mask='image', mask_image='/path/to/mask.jpg')
 heatmap = mv.blur_faces(draw_heatmap=True, neighbours=128, resolution=500, save_data=False)
 ```
 
+![A face blurred in the pianist example](../images/blur_faces.gif)
+
 ## Warp audio–motion beats
 
 `warp_audiomotion_beats()` is explained on [Audio–Video Analysis](audio-video.md#beat-aligned-video-warp). Its building blocks are available directly: `directograms()` factors the motion magnitude of dense flow (Farnebäck, 2003) into angular bins over time, like a spectrogram with angles replacing frequencies, and `impacts()` derives visual onset envelopes from directogram deceleration. Both return `MgFigure`.
@@ -407,6 +427,8 @@ warp = mv.warp_audiomotion_beats('/path/to/audio.wav')
 directograms = mv.directograms()    # data in .data['directogram']
 impacts = mv.impacts(detection=True, local_mean=0.1, local_maxima=0.15)
 ```
+
+![The warp curve that maps the video's motion beats onto the audio's beats](../images/warp_curve.png)
 
 ## 360 video: anglegram and AEM overlay
 

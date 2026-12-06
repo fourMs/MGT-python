@@ -47,6 +47,8 @@ warp.show()
 
 ---
 
+![The warp curve that maps the video's motion beats onto the audio's beats](../images/warp_curve.png)
+
 ## Audio–motion analysis
 
 These reports estimate an audio envelope and a motion envelope from the same clip and compare

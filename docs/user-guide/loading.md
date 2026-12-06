@@ -59,6 +59,10 @@ mv.info('frame', autoshow=False)    # returns the frame-type dataframe without p
 
 `info('summary')` prints resolution, frame count, fps, colour mode, codecs and file size, and returns the values as a dict (keys such as `fps` and `video_codec`). The summary's `duration` field is derived from `mv.length`, which is the frame count; use `mv.duration` for the duration in seconds.
 
+![Video file information](../images/video_info_320.png)
+
+![Size of each frame in a compressed video, by frame type (I, P and B), as info('frame') draws it](../images/ipb.png)
+
 ## Key properties
 
 ```python

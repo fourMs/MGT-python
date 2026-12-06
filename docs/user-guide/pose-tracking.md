@@ -43,6 +43,8 @@ control the trajectories render. The default backend is MediaPipe (Lugaresi et a
 !!! tip "GPU acceleration"
     `pose(model='mediapipe', device='gpu')` works with the standard pip OpenCV. The OpenCV-based methods (`flow.dense(use_gpu=True)`, `blur_faces(use_gpu=True)`, OpenPose `device='gpu'`) need OpenCV built with CUDA; check with `mg.cuda_build_available()`.
 
+![MediaPipe landmarks on the dance example](../images/examples/pose_landmarks.gif)
+
 ## Visualisations
 
 ```python
@@ -54,6 +56,12 @@ mv.pose_distance().show()               # cumulative distance per marker (mccumd
 
 All return `MgFigure` and reuse cached keypoints from a prior `pose()` call, or run `pose()`
 first and forward pose keyword arguments.
+
+![Pose waterfall of the dance example, trajectories](../images/examples/pose_waterfall_trajectories.png)
+
+![Pose waterfall of the dance example, skeleton](../images/examples/pose_waterfall_skeleton.png)
+
+![Circular statistics of the pose segments](../images/examples/pose_segments.png)
 
 ## Keypoint trajectories
 
@@ -162,6 +170,10 @@ lane under the strip). [The views are explained in the wiki](https://github.com/
 See the
 [`_posegram`](../musicalgestures/_posegram.md) and
 [`_posetimeline`](../musicalgestures/_posetimeline.md) API pages.
+
+![Posegram of the dance example](../images/examples/dancer_posegram.png)
+
+![Pose timeline of the dance example, as a strip](../images/examples/dancer_pose_timeline_strip.png)
 
 ## Derived signals
 
