@@ -1,15 +1,14 @@
 # Quick Start
 
-This page is your first five minutes with the toolbox. It uses the two example videos
-that come with it, a dancer and a pianist, so every line runs before you have any
-footage of your own. Type the lines into a Jupyter notebook, or into Python started
-from a terminal. If a term is new, [Concepts](concepts.md#words-you-will-meet)
-explains it in a few lines.
+The Quick Start takes about five minutes. It uses the two example videos that come
+with the toolbox, a dancer and a pianist, so the code runs without other footage. Type
+the lines into a Jupyter notebook, or into Python started from a terminal. The terms
+are explained in [Concepts](concepts.md#words-you-will-meet).
 
 ## Three lines, one picture
 
-You need `pip install musicalgestures` and [FFmpeg](https://ffmpeg.org) on your system;
-the [Installation Guide](installation.md) covers the optional extras. Then:
+The toolbox needs `pip install musicalgestures` and [FFmpeg](https://ffmpeg.org) on the
+system. The [Installation Guide](installation.md) covers the optional extras. Then:
 
 ```python
 import musicalgestures as mg
@@ -18,18 +17,16 @@ v = mg.MgVideo(mg.examples.dance)     # a dance video ships with the package
 v.motiongrams().show()
 ```
 
-That draws motiongrams: images tracing where motion happens in the frame over time,
-like a spectrogram for the body. The video comes with the package, so this runs before
-you have any footage of your own; `mg.examples.dance` and `mg.examples.pianist` are
-both there.
+That draws motiongrams, images tracing where motion happens in the frame over time,
+like a spectrogram for the body. The package contains two example videos,
+`mg.examples.dance` and `mg.examples.pianist`.
 
-You can also run it in the browser with nothing installed:
+The same code runs in the browser with nothing installed:
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fourMs/MGT-python/blob/master/musicalgestures/MusicalGesturesToolbox.ipynb)
 
-## The three you will use most
+## The three main calls
 
-Most of what this toolbox gets used for is three calls. Everything further down this page
-is detail to come back for once these make sense.
+Most uses of the toolbox come down to three calls.
 
 ```python
 v = mg.MgVideo(mg.examples.dance)
@@ -39,8 +36,8 @@ v.motiongrams()           # where motion happened, over time
 v.audio.spectrogram()     # the accompanying sound
 ```
 
-Analysis methods return result objects rather than writing and forgetting, and `.show()`
-displays them. Each is expanded under Basic Analysis Workflows below.
+Analysis methods return result objects, and `.show()` displays them. Each call is
+expanded under Basic Analysis Workflows.
 
 ## What a video knows about itself
 
@@ -53,10 +50,10 @@ print(v.filename, v.duration, v.fps)   # .duration is seconds; .length is the fr
 
 ### MgVideo
 
-The `MgVideo` class is your main interface for video analysis:
+The `MgVideo` class is the main interface for video analysis:
 
 ```python
-# Load your own video
+# Load a local video
 mv = mg.MgVideo('path/to/your/video.mp4')
 
 # Or use preprocessing options
@@ -87,7 +84,7 @@ ma = mv.audio  # Get the audio component
 
 ### 1. Motion Analysis
 
-Extract motion information from your video. The CSV file holds one row per frame with
+Extract motion information from a video. The CSV file holds one row per frame with
 the quantity of motion (QoM), the centroid of motion (CoM) and the area of motion (AoM):
 
 ```python
@@ -108,7 +105,7 @@ print(data.head())
 
 ### 2. Create Visualisations
 
-Generate various visualisations:
+Generate visualisations:
 
 ```python
 mv = mg.MgVideo(mg.examples.pianist)
@@ -206,9 +203,7 @@ See the [Audio–Video Analysis](user-guide/audio-video.md) page for the full su
 
 ## Options and performance
 
-Neither of these is an analysis. They change how the analyses above run, and are
-here rather than among them because a reader meeting the toolbox for the first time
-does not need either.
+Neither of these is an analysis. They change how the analyses run.
 
 ### Optional GPU acceleration
 
@@ -240,7 +235,7 @@ fast = mv.resample(speed=2.0)     # 2× faster, video + audio in sync
 mv25.show()
 ```
 
-## Working with Your Own Videos
+## Working with Other Videos
 
 ### Supported Formats
 
@@ -291,7 +286,7 @@ MGT-python creates several types of output files:
 
 ### Working Directory
 
-By default, outputs are saved in the same directory as your input video. Use `target_name` on individual methods to control the output path for a specific result.
+By default, outputs are saved in the same directory as the input video. Use `target_name` on individual methods to control the output path for a specific result.
 
 ## Interactive Analysis
 
@@ -353,7 +348,7 @@ else:
 ```
 
 ### FFmpeg Errors
-If you get FFmpeg-related errors, ensure FFmpeg is installed:
+FFmpeg-related errors usually mean that FFmpeg is missing. Check the installation:
 ```bash
 ffmpeg -version
 ```
@@ -361,7 +356,7 @@ ffmpeg -version
 See the [Installation Guide](installation.md) for help with FFmpeg setup.
 
 ### Memory Issues with Large Videos
-For large videos, consider:
+Large videos can be loaded in parts or at a lower frame rate:
 ```python
 # Process shorter segments
 mv = mg.MgVideo('large_video.mp4', starttime=0, endtime=30)

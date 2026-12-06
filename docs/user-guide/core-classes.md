@@ -1,8 +1,8 @@
 # Core Classes
 
-This page assumes that you know NumPy arrays and pandas DataFrames; if you do not, start with [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html).
+The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
 
-MGT-python is built around a small set of classes. `MgVideo` is the main entry point; all other classes are either returned by its methods or used as direct entry points for audio-only work.
+MGT-python is built around a small set of classes. `MgVideo` is the main entry point. The other classes are either returned by its methods or used as direct entry points for audio-only work.
 
 ## Class hierarchy
 
@@ -20,7 +20,7 @@ Result types (returned by methods, not instantiated directly):
 
 ## MgVideo
 
-`MgVideo` points to a video file, applies optional preprocessing, and exposes all analysis methods.
+`MgVideo` points to a video file, applies optional preprocessing, and exposes the analysis methods.
 
 ```python
 import musicalgestures as mg
@@ -71,16 +71,16 @@ mv.flow         # Flow object exposing flow.dense() and flow.sparse()
     input the constructor probes the file after the argument is stored and replaces it, so
     `mg.MgVideo('clip.mp4', fps=99)` on a 29.97 fps file leaves `mv.fps == 29.97`. That is the
     right answer, but the argument silently did nothing, and code written on the belief that it
-    had would be wrong in a way no output shows. Use `resample(fps=...)` to actually change a
+    had would be wrong in a way no output shows. Use `resample(fps=...)` to change a
     file's rate: it returns a new `MgVideo` that has re-read the rate from the new file.
 
-    The same care is needed with `from_numpy` called as a method rather than through the
-    constructor: it writes a file at the rate you give it and does not update `self.fps`, so
+    The same care is needed with `from_numpy` called as a method, not through the
+    constructor. It writes a file at the given rate and does not update `self.fps`, so
     after `mv.from_numpy(arr, 60)` on a 25 fps `MgVideo` the object still reports 25 while the
-    file it just wrote is 60. Construct a new `MgVideo` from the written file instead. See
+    file it just wrote is 60. Construct a new `MgVideo` from the written file. See
     [the frame rate](loading.md#the-frame-rate-and-what-it-costs-to-be-wrong-about-it).
 
-`MgVideo` also has an informative `repr`, so printing one tells you everything at a glance:
+`MgVideo` also has an informative `repr`, so printing one shows the file, frame count, frame rate, size and audio:
 
 ```python
 mv = mg.MgVideo(mg.examples.dance)
@@ -89,7 +89,7 @@ print(mv)   # MgVideo('.../examples/dancer.avi', 1571 frames, 25fps, 518x496, au
 
 !!! warning "`length` means different things on `MgVideo` and `MgAudio`"
     `MgVideo.length` is the frame count, whereas `MgAudio.length` is the duration in
-    **seconds**. To avoid the confusion, prefer the unambiguous members:
+    seconds. To avoid the confusion, prefer the unambiguous members:
 
     - `.duration`: duration in seconds on both classes.
     - `.n_frames`: frame count (on `MgVideo`).
@@ -118,14 +118,13 @@ When constructed directly, `MgAudio` keeps the file's native sample rate (`sr=No
 
 ## Result types
 
-`MgFigure`, `MgImage`, and `MgList` are returned by analysis methods. You do not normally create them yourself. See [Working with Results](results.md) for how to use them.
+`MgFigure`, `MgImage`, and `MgList` are returned by analysis methods. They are not normally created by hand. See [Working with Results](results.md) for how to use them.
 
 ### Saving a result to a chosen path
 
 Both `MgImage` and `MgFigure` have a `save(target_name)` method that copies the rendered
-result to a path you choose and returns an `MgImage` pointing to it. This is handy for
-collecting outputs into a folder without hunting for the auto-named files next to the source
-video:
+result to a chosen path and returns an `MgImage` pointing to it. This collects outputs
+in one folder, apart from the auto-named files next to the source video:
 
 ```python
 mv = mg.MgVideo(mg.examples.dance)

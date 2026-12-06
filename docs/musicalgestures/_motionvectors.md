@@ -1,7 +1,7 @@
 # Motion vectors
 
 These functions read the motion vectors an inter-frame codec has already stored in a video,
-instead of computing motion again. What the pictures show, how far the vectors can be trusted
+so that motion is not computed again. What the pictures show, how far the vectors can be trusted
 and which files carry them is explained in
 [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#surveying-a-lot-of-material).
 
@@ -25,8 +25,8 @@ video.motionscape()            # quantity of motion at every timescale
   warns when the file carries no vectors, since zeros would otherwise read as stillness.
   The codec's `source` field gives the direction of the reference frame, plus or minus one, never its distance,
   so a prediction from several frames back reads as a multiple of the per-frame displacement.
-  The medians are robust to this; `magnitude`, being a sum, is not, and is best compared with
-  itself over time rather than read as pixels per second.
+  The medians are not affected by this. `magnitude` is a sum and is affected, so it is best
+  compared with itself over time and not read as pixels per second.
 - `motionvectoroverview()` makes one sheet per recording from a single decode. Every array is
   on the returned figure's `.data`, so further analysis needs no second decode.
 - `motionscape()` draws quantity of motion in windows of every length, from short at the base
@@ -35,7 +35,7 @@ video.motionscape()            # quantity of motion at every timescale
   instead of the vectors. It is built from a cumulative sum, so the cost does not grow with
   window length.
 
-Vectors are exported for H.264 and MPEG-4 Part 2 only; HEVC, VP9 and intra-only formats
+Vectors are exported for H.264 and MPEG-4 Part 2 only. HEVC, VP9 and intra-only formats
 such as MJPEG return none.
 
 ## Reproducibility

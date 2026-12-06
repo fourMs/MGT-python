@@ -23,14 +23,14 @@ tempo and one slow repetition: the same music comes three times, and each row is
 through. The bright bands in the second half of each row are where the three line up. The
 white corner is where the recording ends.*
 
-How to read it: what repeats at the folding period forms a vertical band. A band that slants
+What repeats at the folding period forms a vertical band. A band that slants
 to the right belongs to a period longer than the folding period, one that slants to the left
 to a shorter one. A break in a band is a change of pattern. A last row that is at least half
 filled is kept and shown as missing where the recording has ended.
 
 ## Two kinds of period
 
-When you give no `period`, `estimate_period` looks for one, in one of two ranges.
+When no `period` is given, `estimate_period` looks for one, in one of two ranges.
 
 `search='tempo'` (the default) looks between 0.25 and 10 s for a pulse. It takes the dominant
 frequency of the signal and accepts it only when it is a peak: at least `min_prominence` (6)
@@ -43,7 +43,7 @@ a whole passage. A spectrum cannot do this, since a passage that comes three tim
 three cycles. The signal is smoothed, and the period is the lag of the highest peak of its
 autocorrelation. It is accepted when the correlation there is at least `min_correlation`
 (0.25) and higher than 95% of surrogate signals reach, which have the same smoothness and
-random phases; a slow wander correlates with itself at some lag as a matter of course.
+random phases. A slow wander correlates with itself at some lag as a matter of course.
 `alpha=None` skips that test and returns the strongest lag as a candidate.
 
 When no period passes, the function raises an error that says why and asks for a period.
@@ -62,13 +62,13 @@ period = mg.estimate_period(loudness, sr / 512, search='slow')
 video.folded(period=period)
 ```
 
-The two estimators are shared with [`motion_levels()`](_levels.md), which lists every
-periodicity of a signal at once: `window_spectra` reads the signal in windows for the fast
-range (as `tempo_over_time` does), and `slow_candidates` returns every peak of the smoothed
+The two estimators are shared with [`motion_levels()`](_levels.md), which lists all
+periodicities of a signal at once: `window_spectra` reads the signal in windows for the fast
+range (as `tempo_over_time` does), and `slow_candidates` returns all peaks of the smoothed
 autocorrelation with the level chance reaches, for the slow range (as `search='slow'` does).
 
 `MgVideo.folded()` reads the quantity of motion with the encoder's frame-locked rhythm
-removed (`clean=True`), as `motiontempo()` does; see [`_motiontempo`](_motiontempo.md). The
+removed (`clean=True`), as `motiontempo()` does (see [`_motiontempo`](_motiontempo.md)). The
 two bundled videos are described on the [examples page](../examples.md#the-two-example-videos).
 
 ::: musicalgestures._fold

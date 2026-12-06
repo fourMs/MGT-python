@@ -1,6 +1,6 @@
 # Musicalgestures
 
-API reference for the `musicalgestures` package. Each page below is rendered
+API reference for the `musicalgestures` package. The module pages are rendered
 directly from the source docstrings by
 [mkdocstrings](https://mkdocstrings.github.io/), so the reference always
 matches the code on the current branch.

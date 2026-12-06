@@ -18,18 +18,18 @@ The Musical Gestures Toolbox for Python (`musicalgestures`) turns video of peopl
 pip install musicalgestures
 ```
 
-This needs Python 3.10 or newer and [FFmpeg](https://ffmpeg.org) on your system. The [installation guide](https://fourms.github.io/MGT-python/installation/) covers FFmpeg on Windows, macOS and Linux, and the optional extras.
+This needs Python 3.10 or newer and [FFmpeg](https://ffmpeg.org) on the system. The [installation guide](https://fourms.github.io/MGT-python/installation/) covers FFmpeg on Windows, macOS and Linux, and the optional extras.
 
 ## Quickstart
 
 ```python
 import musicalgestures as mg
 
-v = mg.MgVideo(mg.examples.dance)   # or your own file: mg.MgVideo('dance.mp4')
+v = mg.MgVideo(mg.examples.dance)   # or a local file: mg.MgVideo('dance.mp4')
 v.motiongrams().show()
 ```
 
-This draws motiongrams of a short video that comes with the toolbox. The [Quick Start](https://fourms.github.io/MGT-python/quickstart/) continues from here, or you can try the toolbox in the browser with the Colab notebook above.
+This draws motiongrams of a short video that comes with the toolbox. The [Quick Start](https://fourms.github.io/MGT-python/quickstart/) continues from here, and the Colab notebook above runs the toolbox in the browser.
 
 ## Documentation
 
@@ -39,7 +39,7 @@ This draws motiongrams of a short video that comes with the toolbox. The [Quick 
 
 ## Citing
 
-If you use this toolbox in your research, please cite this article:
+Research that uses the toolbox should cite this article:
 
 > Laczkó, B., & Jensenius, A. R. (2021). [Reflections on the Development of the Musical Gestures Toolbox for Python](http://urn.nb.no/URN:NBN:no-91935). *Proceedings of the Nordic Sound and Music Computing Conference*, Copenhagen.
 

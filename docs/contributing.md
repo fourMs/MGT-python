@@ -1,6 +1,6 @@
 # Contributing to MGT-python
 
-We welcome contributions to the Musical Gestures Toolbox for Python! This guide will help you get started with contributing to the project.
+Contributions to the Musical Gestures Toolbox for Python are welcome, through issues and pull requests on GitHub.
 
 ## Getting Started
 
@@ -8,7 +8,7 @@ We welcome contributions to the Musical Gestures Toolbox for Python! This guide 
 
 1. **Fork** the repository on GitHub: [https://github.com/fourMs/MGT-python](https://github.com/fourMs/MGT-python)
 
-2. **Clone** your fork locally:
+2. **Clone** the fork locally:
    ```bash
    git clone https://github.com/YOUR_USERNAME/MGT-python.git
    cd MGT-python
@@ -62,7 +62,7 @@ git pull upstream master
 git checkout -b feature/your-feature-name
 ```
 
-### 2. Make Your Changes
+### 2. Make the Changes
 
 Follow the coding standards and patterns established in the codebase:
 
@@ -150,7 +150,7 @@ pytest tests/test_video.py::test_video_loading
 
 ### 4. Add Tests
 
-All new functionality should include tests. Add tests to the appropriate file in the `tests/` directory:
+New functionality comes with tests. Add them to the matching file in the `tests/` directory:
 
 #### Test Structure
 ```python
@@ -191,19 +191,19 @@ class TestNewFeature:
 ### 5. Update Documentation
 
 #### Docstrings
-Ensure all new functions and classes have proper docstrings following the Google style.
+Give new functions and classes docstrings in the Google style.
 
 #### User Documentation
 If adding user-facing features, update the relevant documentation files:
 
-- `docs/user-guide/` - User guide sections
-- `docs/examples.md` - Add usage examples
-- `docs/api-reference/` - API documentation (auto-generated from docstrings)
+- `docs/user-guide/`: user guide sections
+- `docs/examples.md`: usage examples
+- `docs/api-reference/`: API documentation (generated from docstrings)
 
 #### Changelog
-Add entry to `CHANGELOG.md` (if it exists) or prepare release notes.
+Add an entry to `CHANGELOG.md` or prepare release notes.
 
-### 6. Commit Your Changes
+### 6. Commit the Changes
 
 #### Commit Message Format
 Use clear, descriptive commit messages:
@@ -227,16 +227,16 @@ git commit -m "Fix video loading issue (#123)"
 
 ### Bug Fixes
 
-1. **Check existing issues** - Make sure the bug hasn't been reported
-2. **Create an issue** if one doesn't exist
+1. **Check existing issues** to see whether the bug has been reported
+2. **Create an issue** if none exists
 3. **Fix the bug** and add a test to prevent regression
-4. **Reference the issue** in your pull request
+4. **Reference the issue** in the pull request
 
 ### New Features
 
 1. **Discuss the feature** by creating an issue first
 2. **Follow existing patterns** in the codebase
-3. **Add comprehensive tests**
+3. **Add tests** for the new behaviour
 4. **Update documentation**
 5. **Consider backward compatibility**
 
@@ -253,11 +253,11 @@ git commit -m "Fix video loading issue (#123)"
 - Create Jupyter notebooks demonstrating features
 - Add real-world use cases
 - Improve existing examples
-- Add visualizations and plots
+- Add visualisations and plots
 
 ## Pull Request Process
 
-### 1. Prepare Your Pull Request
+### 1. Prepare the Pull Request
 
 Before creating a PR:
 
@@ -266,7 +266,7 @@ Before creating a PR:
 git checkout master
 git pull upstream master
 
-# Rebase your feature branch
+# Rebase the feature branch
 git checkout feature/your-feature-name
 git rebase master
 
@@ -364,7 +364,7 @@ audio_path = mg.examples.pianist
 
 ### Mocking External Dependencies
 
-For tests that don't require actual video processing:
+For tests that do not need actual video processing:
 ```python
 from unittest.mock import patch, MagicMock
 
@@ -376,7 +376,7 @@ def test_video_loading(mock_cv2):
     
     # Test the functionality
     mv = mg.MgVideo('fake_video.mp4')
-    # Assert expected behavior
+    # Assert expected behaviour
 ```
 
 ## Release Process
@@ -417,5 +417,3 @@ MGT-python follows semantic versioning (SemVer):
 - Help others learn and grow
 - Follow the project's coding standards
 - Credit others for their contributions
-
-Thank you for contributing to MGT-python! 🎵🎥

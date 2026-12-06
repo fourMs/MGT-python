@@ -1,8 +1,8 @@
 # Pose Tracking
 
-Task reference for pose estimation and motion capture: rendering skeleton video, extracting
-landmark trajectories as numpy arrays, deriving motion signals, segmenting postures, and
-reading mocap files. What the results mean and how to read them is explained in
+MGT-python estimates pose from video and reads motion capture. It renders skeleton video,
+extracts landmark trajectories as numpy arrays, derives motion signals, segments postures, and
+reads mocap files. What the results mean and how to read them is explained in
 [chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture).
 
 ## Pose extraction
@@ -30,7 +30,7 @@ of Caffe weights, are slow without CUDA and need `opencv-python<5`), `style`
 (`'cpu'`/`'gpu'`; OpenPose without CUDA falls back), `threshold` (keypoint confidence, 0–1),
 `data_format` (`'csv'`/`'tsv'`/`'txt'`/`'c3d'`, combinable), and `use_cache` (repeat calls
 with the same `model` and `threshold` reuse the keypoints). Two summary images are attached to
-the result, `pv.average_pose` and `pv.trajectories`, each with a stats CSV;
+the result, `pv.average_pose` and `pv.trajectories`, each with a stats CSV.
 `trajectory_background` (`'black'`/`'white'`/`'transparent'`) and `trajectory_labels=True`
 control the trajectories render. The default backend is MediaPipe (Lugaresi et al., 2019) with the 33-landmark BlazePose model
 (Bazarevsky et al., 2020). Without MediaPipe, `pose()` falls back to OpenPose (Cao et al., 2021)
@@ -66,7 +66,7 @@ keypoint_trajectories(traj['landmarks'], traj['time'], markers=[0, 15, 16],
 ```
 
 A marker is a name, an index, the mean of a group (`{'shoulders': ['lsh', 'rsh']}`) or
-another track on the same frames (`{'slide end': array}`); an unknown name is an error.
+another track on the same frames (`{'slide end': array}`). An unknown name is an error.
 [Explained in the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#keypoint-trajectories-keypoint_trajectories). See
 [`_trajectories`](../musicalgestures/_trajectories.md).
 
@@ -105,7 +105,7 @@ v = mg.marker_velocity(xy, score, t, groups, torso=([11, 12], [23, 24]))
 ```
 
 Height in torso lengths above the hips, and speed in torso lengths per second (0.2–5 Hz). A
-hidden point is a gap that the filter never runs across; `missing_pct` gives each part's share
+hidden point is a gap that the filter never runs across. `missing_pct` gives each part's share
 of missing frames, and `frame=(width, height)` turns points outside the image into gaps.
 [Explained in the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#height-and-speed-of-body-parts-marker_heights-marker_velocity).
 
@@ -119,8 +119,8 @@ m['explained'], m['period_s'], m['horizontal_share'], m['translation']
 ```
 
 Sway modes by principal component analysis, each with loadings, a time series and a dominant
-period; a period at the band edge (`at_band_edge`) means none was found. Include a point that
-should stay still as a control; [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#sway-modes-pose_modes) explains how to read the
+period. A period at the band edge (`at_band_edge`) means none was found. Include a point that
+should stay still as a control. [The wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#sway-modes-pose_modes) explains how to read the
 modes. See [`_posemodes`](../musicalgestures/_posemodes.md).
 
 ## Action functions
@@ -132,8 +132,8 @@ function_summary(spans, {'piece 1': (10, 200)})
 ```
 
 Per-frame labels (`'sound-facilitating: phrasing'`) become spans, and the summary gives the
-share of time and of motion energy per function; `ACTION_FUNCTIONS` holds the four functions
-with their definitions. The rules that decide a label are yours. [The taxonomy is explained in
+share of time and of motion energy per function. `ACTION_FUNCTIONS` holds the four functions
+with their definitions. The rules that decide a label come from the caller. [The taxonomy is explained in
 the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#action-functions-function_spans). See [`_functions`](../musicalgestures/_functions.md).
 
 ## Normalising
@@ -174,7 +174,7 @@ qom, env, fs = mg.normalized_qom(traj['landmarks'][..., :2], traj['fps'])  # bod
 ```
 
 All are numpy-only and NaN-aware, so they work without MediaPipe and on landmarks from any
-source. A limb-speed peak comes before contact, and impacts are candidates; [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#pose-derived-signals-limb-speed-impacts)
+source. A limb-speed peak comes before contact, and impacts are candidates. [The wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#pose-derived-signals-limb-speed-impacts)
 explains both.
 
 ## Posture segmentation
@@ -188,7 +188,7 @@ match_postures(postures, template, 'T-shape')    # label matches; a pose by exam
 ```
 
 A recording in which the body never stops holds no postures. Poses are only proposed as
-labels on postures; the [Concepts page](../concepts.md) carries the position/posture/pose
+labels on postures. The [Concepts page](../concepts.md) carries the position/posture/pose
 scheme, and [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#segmenting-postures-_postures) explains the segmentation.
 
 ## Mocap I/O
@@ -200,15 +200,15 @@ result['r'], result['n']                             # Pearson r, overlapping se
 ```
 
 `compare_modality_envelopes()` takes precomputed 1-D envelopes on a 1 s grid and returns
-`NaN` for `r` below 3 s of overlap; it is for validation, not alignment, and [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#worked-example-validating-video-pose-against-mocap)
+`NaN` for `r` below 3 s of overlap. It is for validation, not alignment, and [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#worked-example-validating-video-pose-against-mocap)
 has a worked example. These
 functions live in [micromotion](https://fourms.github.io/micromotion/) and are
-re-exported here; micromotion's `dominant_frequency()` is not re-exported at the top level,
+re-exported here. Micromotion's `dominant_frequency()` is not re-exported at the top level,
 where `musicalgestures.dominant_frequency` is a different function.
 
 ## Further
 
-- [Chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture): the course chapter that explains what is listed here
+- [Chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture): the course chapter on pose and motion capture
 - [`_posetools`](../musicalgestures/_posetools.md): landmark extraction and derived signals
 - [`_postures`](../musicalgestures/_postures.md): posture segmentation and matching
 - [`_posegram`](../musicalgestures/_posegram.md) · [`_posetimeline`](../musicalgestures/_posetimeline.md): the pose pictures

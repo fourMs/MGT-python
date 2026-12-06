@@ -29,7 +29,7 @@ Each row is scaled to its own range by default (`scale='row'`), from the 2nd to 
 percentile of its values. Rows differ in size more than in timing: hands move faster than a
 torso, and a person near the camera fills more pixels than one at the back, so on a shared
 scale only the largest row shows. Use `scale='shared'` when the amounts are comparable and
-you want to compare them.
+should be compared.
 
 A missing value is drawn in grey and not as zero. A person who left the frame did not stand
 still. A series longer than `max_columns` is pooled by maximum, so one frame of activity

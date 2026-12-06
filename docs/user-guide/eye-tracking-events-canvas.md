@@ -1,7 +1,7 @@
 # Eye Tracking, Events and the Canvas
 
-The reference for a wearer's eye tracker on the video's clock, events of one stream tested
-against events of another, and a painting measured as a time series. What the results mean, with
+MGT-python reads a wearer's eye tracker on the video's clock, tests the events of one stream
+against the events of another, and measures a painting as a time series. What the results mean, with
 the study they were built on, is explained in [chapter 16 of the wiki](https://github.com/fourMs/MGT-python/wiki/16-%E2%80%90-Eye-Tracking,-Events-and-the-Canvas).
 
 ```python

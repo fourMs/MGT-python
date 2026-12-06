@@ -29,8 +29,8 @@ video.pose_timeline(view='marey', every=15, held=True, audio=True)  # every post
 - `trajectories` (for `strip`), singly or as a list: `'temporal'` gives every landmark a
   fading history behind its own posture; `'spatial'` threads head, pelvis and feet through
   the postures; `'path'` adds the room route as a schematic. `None` draws postures alone.
-- `smooth` is the moving-median window for the temporal traces (default 9 frames);
-  `smooth_spatial` the window for the spatial lines (default 45). A window wider than the gap
+- `smooth` is the moving-median window for the temporal traces (default 9 frames),
+  and `smooth_spatial` the window for the spatial lines (default 45). A window wider than the gap
   between two postures flattens that segment, so lower it along with `n_samples` for a short
   recording.
 - `times` gives the axis in seconds, and in minutes and seconds from two minutes on. Without

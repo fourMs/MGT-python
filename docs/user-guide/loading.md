@@ -1,6 +1,6 @@
 # Loading and Showing
 
-The `MgVideo` class is the entry point for working with video files: it holds a reference to the file, applies preprocessing at load time, and exposes all analysis methods. This page is a task reference; the topic is taught in course form in [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/2-%E2%80%90-Loading-and-showing-videos).
+The `MgVideo` class is the entry point for working with video files: it holds a reference to the file, applies preprocessing at load time, and exposes the analysis methods. The topic is taught in course form in [chapter 2 of the wiki](https://github.com/fourMs/MGT-python/wiki/2-%E2%80%90-Loading-and-showing-videos).
 
 ## Loading
 
@@ -10,7 +10,7 @@ import musicalgestures as mg
 mv = mg.MgVideo('/path/to/video.mp4')
 ```
 
-Returns an `MgVideo` object. Most common formats are accepted (MP4, AVI, MOV, MKV, etc.); see [Preprocessing](preprocessing.md) for the options you can apply at load time.
+Returns an `MgVideo` object. Most common formats are accepted (MP4, AVI, MOV, MKV, etc.); see [Preprocessing](preprocessing.md) for the options applied at load time.
 
 ## Showing
 
@@ -73,7 +73,7 @@ mv.color        # True for colour, False for grayscale
 
 ## The frame rate, and what it costs to be wrong about it
 
-Almost every number MGT produces from a video is the frame rate multiplied or divided by something, so a wrong rate rescales the answer without an error; [chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics#the-frame-rate-is-a-number-in-the-file-not-a-fact-about-time) shows how much. Take the rate from the file rather than typing it:
+Almost every number MGT produces from a video is the frame rate multiplied or divided by something, so a wrong rate rescales the answer without an error. [Chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics#the-frame-rate-is-a-number-in-the-file-not-a-fact-about-time) shows how much. Take the rate from the file:
 
 ```python
 mv = mg.MgVideo('/path/to/video.mp4')
@@ -94,7 +94,7 @@ The first two normally agree to within the rounding. The third is not checked ag
 
 ### Functions that take a frame rate
 
-These take an `fps` value and use it to build a time or a frequency axis, so the value goes straight into the result: `dominant_frequency`, `_qom_spectrum`, `impact_detection`, `impact_events`, `limb_speed_from_landmarks`, `_per_marker_stats`, `_ideal_bandpass` (Eulerian magnification), `Flow.get_acceleration`, `frame2ms`, `extract_pose_landmarks(fps=...)` and `MgVideo.from_numpy`. None of them can tell whether the number matches the file, because most of them never see the file. On a 29.97 fps clip, passing 25 scales every reported frequency down by 16.6 %, and passing 15 halves it; the resulting figures still look publishable.
+These take an `fps` value and use it to build a time or a frequency axis, so the value goes straight into the result: `dominant_frequency`, `_qom_spectrum`, `impact_detection`, `impact_events`, `limb_speed_from_landmarks`, `_per_marker_stats`, `_ideal_bandpass` (Eulerian magnification), `Flow.get_acceleration`, `frame2ms`, `extract_pose_landmarks(fps=...)` and `MgVideo.from_numpy`. None of them can tell whether the number matches the file, because most of them never see the file. On a 29.97 fps clip, passing 25 scales every reported frequency down by 16.6 %, and passing 15 halves it. The resulting figures still look publishable.
 
 !!! note "Fractional frame rates are kept exact"
     Every analysis reads the frame rate as a float, so NTSC-rate footage at 29.97 fps
@@ -102,7 +102,7 @@ These take an `fps` value and use it to build a time or a frequency axis, so the
 
 ### Checking a file's rate against its own contents
 
-`get_framecount` counts demuxed packets, or fully decoded frames with `fast=False`, rather than trusting the container's `nb_frames`; `get_length` reads the duration:
+`get_framecount` counts demuxed packets, or fully decoded frames with `fast=False`, and does not trust the container's `nb_frames`. `get_length` reads the duration:
 
 ```python
 from musicalgestures._utils import get_fps, get_framecount, get_length
@@ -111,7 +111,7 @@ fps, frames, seconds = get_fps(f), get_framecount(f), get_length(f)
 print(fps, frames / seconds)        # these should agree
 ```
 
-A disagreement means the container is describing a stream it does not contain, which happens with variable-frame-rate phone captures and with remuxed files. Agreement is not proof, though: the count and the duration are often derived from the declared rate, so a self-consistently wrong file passes. Distinguishing a padded rate means decoding and comparing consecutive frames; the reasoning is taught in [chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics).
+A disagreement means the container is describing a stream it does not contain, which happens with variable-frame-rate phone captures and with remuxed files. Agreement is not proof, though: the count and the duration are often derived from the declared rate, so a self-consistently wrong file passes. Distinguishing a padded rate means decoding and comparing consecutive frames. The reasoning is taught in [chapter 1 of the wiki](https://github.com/fourMs/MGT-python/wiki/1-%E2%80%90-Video-Basics).
 
 ## Further
 

@@ -1,6 +1,6 @@
 # Audio Analysis
 
-Task reference for the audio methods on `MgVideo.audio` and `MgAudio`. Each method returns an `MgFigure` and saves a PNG alongside the source file, and all accept a `title` argument. For the full tutorial, read in order, see [chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/9-%E2%80%90-Audio%E2%80%90based-Processes).
+The audio methods sit on `MgVideo.audio` and `MgAudio`. They return an `MgFigure`, save a PNG alongside the source file, and accept a `title` argument. The full tutorial is [chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/9-%E2%80%90-Audio%E2%80%90based-Processes).
 
 ```python
 import musicalgestures as mg
@@ -17,7 +17,7 @@ audio.waveform(raw=True)                    # raw sample values
 audio.waveform(colored=True, cmap='jet')    # spectral-centroid colouring
 ```
 
-Amplitude over time. `colored=True` draws the envelope coloured by spectral centroid; any Matplotlib colormap name works for `cmap`.
+Amplitude over time. `colored=True` draws the envelope coloured by spectral centroid. Any Matplotlib colormap name works for `cmap`.
 
 ## Spectrogram
 
@@ -45,7 +45,7 @@ audio.chromagram(chroma_type='stft', norm=2, cmap='viridis')
 chroma_data = audio.chromagram().data['chroma']    # shape (12, n_frames)
 ```
 
-Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `'cqt'` (default, the constant-Q transform of Brown, 1991, good for low frequencies), `'stft'` (fast), `'cens'` (robust to timbre and dynamics). `norm=None` disables normalisation.
+Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `'cqt'` (default, the constant-Q transform of Brown, 1991, good for low frequencies), `'stft'` (fast), `'cens'` (largely invariant to timbre and dynamics). `norm=None` disables normalisation.
 
 ## HPSS
 
@@ -53,7 +53,7 @@ Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `
 audio.hpss(residual=True).show()
 ```
 
-Harmonic Percussive Source Separation via median filtering; `residual=True` adds a third component between the two.
+Harmonic Percussive Source Separation via median filtering. `residual=True` adds a third component between the two.
 
 ## Tempogram
 
@@ -71,7 +71,7 @@ t = audio.tempo()
 print(t.data['tempo'], t.data['beat_times'], t.data['beat_regularity'])
 ```
 
-Waveform with beat markers; numbers live in `.data`. Keys: `tempo`, `beat_times`, `ibi`, `beat_regularity`, `beat_phases`, `deviations_s`, `R_beat`, `mu_beat`, `T_fit`, `t0_fit`, `p_rayleigh`.
+Waveform with beat markers, with the numbers in `.data`. Keys: `tempo`, `beat_times`, `ibi`, `beat_regularity`, `beat_phases`, `deviations_s`, `R_beat`, `mu_beat`, `T_fit`, `t0_fit`, `p_rayleigh`.
 
 ## Beat statistics
 
@@ -80,7 +80,7 @@ audio.beat_statistics().show()          # always the audio track
 mv.beat_statistics(source='audio')      # on MgVideo the default is source='motion'
 ```
 
-Circular statistics of beat-timing consistency (polar phase histogram, `R`, Rayleigh p-value); needs at least four detected beats. On `MgVideo` the default `source='motion'` analyses onsets in the quantity of motion, not the audio.
+Circular statistics of beat-timing consistency (polar phase histogram, `R`, Rayleigh p-value). It needs at least four detected beats. On `MgVideo` the default `source='motion'` analyses onsets in the quantity of motion, not the audio.
 
 ## Self-Similarity Matrix (SSM)
 
@@ -103,7 +103,7 @@ RMS energy, spectral flatness, centroid, bandwidth, and rolloff over time in one
 
 ## Audio–motion comparison
 
-`tempo_similarity()`, `phase_synchrony()`, `structure_comparison()`, `motion_audio_coupling()`, and `dynamics_coupling()` compare the sound with the motion of the same performer. They live on `MgVideo`, since they need both tracks; see [Audio–Video Analysis](audio-video.md).
+`tempo_similarity()`, `phase_synchrony()`, `structure_comparison()`, `motion_audio_coupling()`, and `dynamics_coupling()` compare the sound with the motion of the same performer. They are methods of `MgVideo`, since they need both tracks, and [Audio–Video Analysis](audio-video.md) describes them.
 
 ## Signal-analysis utilities
 
@@ -121,12 +121,12 @@ mg.synchrony(sig_a, sig_b, times_a, times_b)       # Pearson r after align + nor
 ```
 
 `dominant_frequency` and `bandpass` take the sampling rate as an argument and cannot check it,
-since they never see the file; pass `mv.fps` rather than a literal. See
+since they never see the file. Pass `mv.fps`, not a literal number. See
 [the frame rate](loading.md#the-frame-rate-and-what-it-costs-to-be-wrong-about-it).
 
 `dominant_frequency` also reports the largest FFT bin in `[fmin, fmax]` whether or not there is
 a peak there. On a spectrum that falls steeply with frequency the largest bin is near `fmin`
-whatever the motion was doing, so the answer tracks the band you chose rather than the body,
+whatever the motion was doing, so the answer tracks the chosen band, not the body,
 and it does not have to land on `fmin` to be doing that. `micromotion.spectral_peak` returns NaN
 in that case and `micromotion.band_edge_sweep` tests an answer already in hand by moving the band
 edge and seeing whether the answer follows.

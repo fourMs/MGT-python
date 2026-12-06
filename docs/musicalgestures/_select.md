@@ -1,5 +1,5 @@
 # Select
 
-Choosing a defensible sample of spans rather than the ones that look best.
+Choosing a defensible sample of spans, not the ones that look best.
 
 ::: musicalgestures._select

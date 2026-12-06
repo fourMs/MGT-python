@@ -1,8 +1,8 @@
 # Video Analysis
 
-This page is the reference for the `MgVideo` analysis methods: what each one returns, one snippet
-per method, and the parameters that matter. Each method writes its output files beside the source
-video and returns a result object you can use directly or pass to further methods. What the
+The `MgVideo` analysis methods are listed here with what they return, one snippet per method and
+the parameters that matter. A method writes its output files beside the source video and returns a
+result object, which can be used directly or passed to further methods. What the
 pictures show and when to use which is taught in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes), with the filter
 threshold in pictures in [chapter 5](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering).
 
@@ -14,7 +14,7 @@ mv = mg.MgVideo('/path/to/video.avi')
 
 ## Choosing a method
 
-| Method | Returns | Use it when you want… |
+| Method | Returns | Use it for… |
 |---|---|---|
 | `motion()` | `MgVideo` | a motion video, both motiongrams, a motion plot and per-frame data in one call |
 | `motionvideo()`, `motiondata()`, `motionplots()` | `MgVideo`, path, `MgImage` | one of those outputs alone |
@@ -63,7 +63,7 @@ mv = mg.MgVideo('/path/to/video.avi')
 
 ## Where, when, or both
 
-A picture of motion answers one of three questions; [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#where-when-or-both) explains each picture.
+A picture of motion answers one of three questions. [Chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#where-when-or-both) explains the pictures.
 
 | Question | Pictures | What they leave out |
 |---|---|---|
@@ -81,12 +81,12 @@ mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column 
 ![Time-coloured composite of the dance example](../images/examples/dancer_time_composite.png)
 *`time_composite()`: every pixel that moved, in the colour of the moment it moved most.*
 
-`combine='latest'` lets the last moment win; `mask=` restricts it to one tracked person. See [`_spacetime`](../musicalgestures/_spacetime.md).
+`combine='latest'` lets the last moment win, and `mask=` restricts it to one tracked person. See [`_spacetime`](../musicalgestures/_spacetime.md).
 
 ![Activity raster of the dance example](../images/examples/dancer_activity_raster.png)
 *`activity_raster()`: one row per body region, each scaled to its own range; grey is missing.*
 
-Pass a `MaskTrack` as `track` for one row per person; `scale='shared'` compares amounts across rows. See [`_raster`](../musicalgestures/_raster.md).
+Pass a `MaskTrack` as `track` for one row per person. `scale='shared'` compares amounts across rows. See [`_raster`](../musicalgestures/_raster.md).
 
 ![Folded view of the dance example](../images/examples/dancer_folded.png)
 *`folded(period=21.3)`: the dancer's quantity of motion, one time through the music per row.*
@@ -102,7 +102,7 @@ All four read the video in one pass with constant memory.
 
 ## AVI conversion (`convert`)
 
-Most methods stream frames through FFmpeg and run on any container, MP4 included. The OpenCV-decoded methods—`flow.dense()`/`flow.sparse()`, `directograms()`, `impacts()`, `history_cv2()`—first convert the input to an all-intra MJPEG `.avi` (cached as `self.as_avi`) for frame-accurate decoding; pass `convert=False` to skip that when your MP4 decodes reliably. `pose()` defaults to `convert=None` (auto): MediaPipe reads the source directly, the OpenPose backends convert. Outputs keep the source container.
+Most methods stream frames through FFmpeg and run on any container, MP4 included. The OpenCV-decoded methods—`flow.dense()`/`flow.sparse()`, `directograms()`, `impacts()`, `history_cv2()`—first convert the input to an all-intra MJPEG `.avi` (cached as `self.as_avi`) for frame-accurate decoding. Pass `convert=False` to skip that when the MP4 decodes reliably. `pose()` defaults to `convert=None` (auto): MediaPipe reads the source directly, the OpenPose backends convert. Outputs keep the source container.
 
 ```python
 mv = mg.MgVideo('clip.mp4')
@@ -116,7 +116,7 @@ Many methods accept `threshold` and `filtertype`:
 - `threshold` (float, 0–1): pixels with a change below this fraction of 255 are set to zero. The default is `0.05`. Higher values remove more background noise but may lose subtle motion.
 - `filtertype` (str): `'Regular'` (default) thresholds and median-filters; `'Binary'` binarises the output; `'Blob'` applies erosion instead.
 
-Pictures of each setting are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering); exact semantics in the [filter reference](../musicalgestures/_filter.md).
+Pictures of each setting are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering), and the exact semantics in the [filter reference](../musicalgestures/_filter.md).
 
 ## Motion analysis
 
@@ -257,11 +257,11 @@ print(md.data['motion_smoothness'], md.data['motion_entropy'])
 md.show()
 ```
 
-The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz). Motion has more power the slower it is, so the largest bin tends to lie near `fmin`; for periodicities, use `motion_levels()`.
+The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz). Motion has more power the slower it is, so the largest bin tends to lie near `fmin`. For periodicities, use `motion_levels()`.
 
 ## Motion vectors
 
-`motionvectors()` draws the motion vectors carried by inter-frame codecs via FFmpeg's `codecview` filter (returns `MgVideo`); `motionvectordata()` reads the same vectors as numbers, and `motionvectoroverview()` renders every vector view on one sheet from a single decode.
+`motionvectors()` draws the motion vectors carried by inter-frame codecs via FFmpeg's `codecview` filter (returns `MgVideo`). `motionvectordata()` reads the same vectors as numbers, and `motionvectoroverview()` renders every vector view on one sheet from a single decode.
 
 ```python
 mvecs = mv.motionvectors()
@@ -273,7 +273,7 @@ mvecs.show()
 
 ## Eulerian Video Magnification
 
-`eulerian()` amplifies subtle changes (returns `MgVideo`). `mode='color'` targets colour changes such as pulse or breathing; `mode='motion'` targets small movements. `freq_low`/`freq_high` set the temporal band in Hz, `amplification` the gain, `levels` the pyramid depth.
+`eulerian()` amplifies subtle changes (returns `MgVideo`). `mode='color'` targets colour changes such as pulse or breathing; `mode='motion'` targets small motion. `freq_low`/`freq_high` set the temporal band in Hz, `amplification` the gain, `levels` the pyramid depth.
 
 ```python
 evm = mv.eulerian(mode='color', freq_low=0.83, freq_high=1.0, amplification=50)
@@ -292,7 +292,7 @@ son.spectrogram().show()
 
 ## Videograms
 
-Videograms apply the motiongram collapsing to the source frames directly, showing the full scene content over time rather than motion only (returns `MgList[MgImage, MgImage]`).
+Videograms apply the motiongram collapsing to the source frames directly, showing the full scene content over time, not only the motion (returns `MgList[MgImage, MgImage]`).
 
 ```python
 videograms = mv.videograms()
@@ -301,7 +301,7 @@ videograms.show(key='horizontal')
 
 ## Self-Similarity Matrix (SSM)
 
-`ssm()` compares each column or row of a motiongram or videogram against all others, revealing periodic structure. `combine=True` folds both axes of motion into a single `MgImage`; otherwise an `MgList` of two matrices is returned.
+`ssm()` compares each column or row of a motiongram or videogram against all others, revealing periodic structure. `combine=True` folds both axes of motion into a single `MgImage`. Otherwise, an `MgList` of two matrices is returned.
 
 ```python
 motionssm = mv.ssm(features='motiongrams', cmap='viridis', norm=2)
@@ -315,7 +315,7 @@ videossm = mv.ssm(features='videograms')
 
 ## Background subtraction
 
-`subtract()` removes a static background from each frame (returns `MgVideo`). With no background image it computes the frame average automatically; `mg.MgVideo(...).plate()` renders the empty room as a median instead.
+`subtract()` removes a static background from each frame (returns `MgVideo`). With no background image it computes the frame average automatically, and `mg.MgVideo(...).plate()` renders the empty room as a median.
 
 ```python
 subtraction = mv.subtract()
@@ -354,7 +354,7 @@ motion_average = mv.motionvideo().blend(component_mode='average')
 
 ## Pose estimation
 
-`pose()` runs skeleton estimation on each frame and returns an `MgVideo`. Its parameters and
+`pose()` runs skeleton estimation frame by frame and returns an `MgVideo`. Its parameters and
 the plots derived from it are on [Pose Tracking](pose-tracking.md#pose-extraction).
 
 ```python
@@ -376,7 +376,7 @@ mv.dynamics_coupling().show()     # audio RMS level vs quantity of motion
 
 ## Optical flow
 
-Sparse flow tracks salient feature points with the Lucas–Kanade method (Lucas & Kanade, 1981); dense flow estimates motion at every pixel with Farnebäck's polynomial expansion (Farnebäck, 2003), hue coding direction. Both return `MgVideo`. `velocity=True` on dense flow returns an `MgFigure` with per-frame speed instead (`distance`/`angle_of_view` calibrate to metres).
+Sparse flow tracks salient feature points with the Lucas–Kanade method (Lucas & Kanade, 1981). Dense flow estimates motion at every pixel with Farnebäck's polynomial expansion (Farnebäck, 2003), hue coding direction. Both return `MgVideo`. With `velocity=True`, dense flow returns an `MgFigure` with per-frame speed (`distance`/`angle_of_view` calibrate to metres).
 
 ```python
 mv.flow.sparse().show()
@@ -390,7 +390,7 @@ xvel = velocity.data['xvel']
 
 ## Face anonymisation
 
-`blur_faces()` detects faces in every frame and applies a blur, black rectangle, or image mask (returns `MgVideo`). `draw_heatmap=True` renders a heatmap of detection centroids instead.
+`blur_faces()` detects faces in every frame and applies a blur, black rectangle, or image mask (returns `MgVideo`). `draw_heatmap=True` renders a heatmap of detection centroids.
 
 ```python
 blur = mv.blur_faces(save_data=True, data_format='csv')
@@ -423,7 +423,7 @@ front = v.view(yaw=0, h_fov=90, v_fov=60)    # rectilinear crop as a regular MgV
 ![Anglegram with AEM overlay](../images/examples/anglegram_aem.png)
 *Visual motion in grey, audio energy in colour, on shared time and azimuth axes.*
 
-The anglegram's azimuth axis defaults to the ambisonic convention (+90° = left), matching ambiscape's audio anglegram; pass `azimuth_convention='image'` to follow image x instead.
+The anglegram's azimuth axis defaults to the ambisonic convention (+90° = left), matching ambiscape's audio anglegram. Pass `azimuth_convention='image'` to follow image x instead.
 
 ## Further
 

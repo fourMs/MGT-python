@@ -1,7 +1,7 @@
 # People on Stage and Camera Motion
 
-The reference for counting performers, following each person with a mask, and separating
-camera motion from the performers' motion. Why the methods work as they do, what they were
+MGT-python counts performers, follows each person with a mask, and separates camera motion
+from the performers' motion. Why the methods work as they do, what they were
 checked on and when to distrust them is explained in
 [chapter 17 of the wiki](https://github.com/fourMs/MGT-python/wiki/17-%E2%80%90-People-on-Stage-and-Camera-Motion).
 
@@ -15,7 +15,7 @@ mg.performer_count(det, start_s=378, end_s=668)          # {'estimate': 1, 'medi
 ```
 
 `on_stage` keeps the boxes whose heads are in the upper half of the frame, dropping the
-audience; the span statistic is a high percentile of the per-frame counts, reported with the
+audience. The span statistic is a high percentile of the per-frame counts, reported with the
 median and maximum. Detection needs the `yolo` extra. See [`_performers`](../musicalgestures/_performers.md).
 
 ## One mask per person
@@ -27,7 +27,7 @@ m = mg.mask_motion("duo.mp4", track)               # motion inside each mask, 25
 mg.MgVideo("duo.mp4").motion(mask=track, mask_object=1)   # the usual motion outputs, for person 1 alone
 ```
 
-`boxes` (normalised `x1, y1, x2, y2`) sets the prompts by hand; `redetect=True` starts each
+`boxes` (normalised `x1, y1, x2, y2`) sets the prompts by hand, and `redetect=True` starts each
 one-minute chunk from new detections. The track is saved as `<video>_masks.npz` and read back
 with `MaskTrack.load`. SAM 2 needs PyTorch with CUDA and is installed from its repository:
 `pip install huggingface_hub "git+https://github.com/facebookresearch/sam2.git"`. See

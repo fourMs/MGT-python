@@ -1,23 +1,23 @@
 # Installation
 
 Installing the toolbox involves two things: Python, which runs the analysis, and FFmpeg,
-which reads and writes the video files. If you have Python 3.10 or newer, the toolbox
-itself is one line in a terminal (the Command Prompt or PowerShell on Windows, Terminal
+which reads and writes the video files. With Python 3.10 or newer, the toolbox itself
+is one line in a terminal (the Command Prompt or PowerShell on Windows, Terminal
 on macOS):
 
 ```bash
 pip install musicalgestures
 ```
 
-FFmpeg is installed separately; see [FFmpeg](#ffmpeg-required) below. Everything else
-on this page is for when something on your machine differs from the common case. The
-wiki chapter [Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation)
-walks through the same steps for readers who have never installed a Python package.
+FFmpeg is installed separately, as described under [FFmpeg](#ffmpeg-required). The
+other sections cover machines that differ from the common case. The wiki chapter
+[Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation) goes through
+the same steps for a first installation of a Python package.
 
 ## Try it without installing: Google Colab
 
-The tutorial notebook runs in Google Colab, in the browser, with nothing installed on
-your computer. Open it, uncomment and run the first code cell (it installs the toolbox
+The tutorial notebook runs in Google Colab, in the browser, with nothing installed
+locally. Open it, uncomment and run the first code cell (it installs the toolbox
 and FFmpeg in the Colab session), restart the session when Colab asks, and run the
 cells in order:
 
@@ -27,8 +27,8 @@ cells in order:
 
 ### Python Version
 
-MGT-python requires Python 3.10 or higher and is tested on 3.10 to 3.14. If you do not have Python yet, the installer
-from [python.org](https://www.python.org/downloads/) or the
+MGT-python requires Python 3.10 or higher and is tested on 3.10 to 3.14. Python itself comes from the installer
+at [python.org](https://www.python.org/downloads/) or the
 [Anaconda](https://www.anaconda.com/download) distribution both work.
 
 ```bash
@@ -65,7 +65,7 @@ These dependencies are declared in the package metadata and are installed automa
 
 ### FFmpeg (Required)
 
-MGT-python relies on FFmpeg for video processing. Install it based on your operating system:
+MGT-python relies on FFmpeg for video processing. Install it for the operating system in use:
 
 #### Ubuntu/Debian
 ```bash
@@ -82,7 +82,7 @@ brew install ffmpeg
 1. With the Windows package manager: `winget install Gyan.FFmpeg`, or with Chocolatey:
    `choco install ffmpeg`
 2. Or by hand: download a build from [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html),
-   extract it, and add its `bin` folder to your system PATH. The wiki chapter
+   extract it, and add its `bin` folder to the system PATH. The wiki chapter
    [Installation](https://github.com/fourMs/MGT-python/wiki/0-‐-Installation#windows)
    gives the commands step by step.
 
@@ -95,7 +95,7 @@ ffmpeg -version
 
 ### OpenCV (Usually automatic)
 
-OpenCV is typically installed automatically with `opencv-python`. If you encounter issues:
+OpenCV is typically installed automatically with `opencv-python`. Some Linux systems also need two packages:
 
 #### Linux additional packages
 ```bash
@@ -108,9 +108,9 @@ The core `pip install musicalgestures` already covers the large majority of feat
  analysis, motiongrams/videograms, average/blend, heatmap, space-time visualisations
 (multishot, silhouette waterfall, motion history), audio analysis (librosa), optical flow
 on the CPU, face blurring, and more. A few capabilities need an optional dependency or a
-specially-built OpenCV. Install only what you need. The quotation marks around the
-package name keep the square brackets from being read by the shell (zsh on macOS needs
-them; they do no harm elsewhere):
+specially-built OpenCV. Install only what the analysis needs. The quotation marks around
+the package name keep the square brackets from being read by the shell. The zsh shell on
+macOS needs them, and they do no harm elsewhere:
 
 | Feature | Install / requirement |
 |---|---|
@@ -124,7 +124,7 @@ them; they do no harm elsewhere):
 
 ### Pose estimation
 
-Which backends you can use depends on your OpenCV:
+The available backends depend on the OpenCV version:
 
 - With `musicalgestures[pose]`, the default MediaPipe backend is used, which is recommended:
   faster on CPU, 33 landmarks, and no CUDA-enabled OpenCV build needed. It carries its own
@@ -135,7 +135,7 @@ Which backends you can use depends on your OpenCV:
 - **On OpenCV 5, the OpenPose backends cannot run at all.** OpenCV removed its Caffe importer
   in 5.0, and `body_25`, `coco` and `mpi` are Caffe models. `pose()` says so with an
   `MgDependencyError` before looking for weights. Install MediaPipe, or install OpenCV 4
-  (`pip install 'opencv-python<5'`) if you need the OpenPose skeletons. They are not
+  (`pip install 'opencv-python<5'`) for the OpenPose skeletons. They are not
   interchangeable: 33 landmarks against BODY_25's 25 is a different skeleton.
 
 Pose model weights are downloaded automatically on first use via Python's `urllib`
@@ -152,8 +152,8 @@ Pose model weights are downloaded automatically on first use via Python's `urlli
 `flow.dense()`, `flow.sparse()` and `blur_faces()` run on the CPU by default
 (`use_gpu=False`). `flow.dense(use_gpu=True)`, `flow.sparse(use_gpu=True)`,
 `blur_faces(use_gpu=True)`, and the OpenPose backends with `device='gpu'` all require an OpenCV built with CUDA support (the
-standard pip `opencv-python` wheels are CPU-only). Every one of these calls falls back to the
-CPU automatically when CUDA is unavailable, so code stays portable. Check what your build
+standard pip `opencv-python` wheels are CPU-only). These calls fall back to the CPU
+automatically when CUDA is unavailable, so code stays portable. Check what the build
 offers:
 
 ```python
@@ -170,9 +170,9 @@ GPU through MediaPipe's own delegate with the standard pip OpenCV, no CUDA build
 ### Other extras
 
 `musicalgestures[ml]` (scikit-learn/torch), `musicalgestures[cli]` (the `musicalgestures`
-command-line tool), and `musicalgestures[soundscape]` (the ambiscape bridge) are also available;
+command-line tool), and `musicalgestures[soundscape]` (the ambiscape bridge) are also available.
 `musicalgestures[full]` installs `pose`, `c3d`, `ml`, `cli`, `soundscape` and
-`motionvectors` together; `yolo` and `rtmpose` are installed on their own.
+`motionvectors` together, while `yolo` and `rtmpose` are installed on their own.
 
 ## Installation Methods
 
@@ -197,7 +197,7 @@ pip install -e .
 
 ### 3. Conda Installation
 
-While not officially supported, you can use conda for dependency management:
+Conda is not officially supported, but works for dependency management:
 
 ```bash
 # Create a new environment
@@ -236,7 +236,7 @@ pip install musicalgestures
 
 ## Verification
 
-Test your installation:
+Test the installation:
 
 ```python
 import musicalgestures as mg
@@ -285,31 +285,31 @@ pip install --user musicalgestures
 ```
 
 #### 4. Jupyter Notebook integration
-If using in Jupyter notebooks, you might need:
+Jupyter notebooks may also need:
 ```bash
 pip install jupyter ipywidgets
 ```
 
 #### 5. Pose estimation in notebooks
 
-The `pose()` workflow downloads its model weights on first use, either MediaPipe weights for the default backend, or the larger OpenPose Caffe weights when an OpenPose model (`'body_25'`/`'coco'`/`'mpi'`) is selected. In non-interactive environments such as notebooks, the download is attempted automatically rather than prompting for input. If CUDA-backed OpenCV DNN support is unavailable, OpenPose models fall back to CPU execution (MediaPipe runs on plain CPU regardless).
+The `pose()` workflow downloads its model weights on first use, either MediaPipe weights for the default backend, or the larger OpenPose Caffe weights when an OpenPose model (`'body_25'`/`'coco'`/`'mpi'`) is selected. In non-interactive environments such as notebooks, the download starts automatically without prompting for input. If CUDA-backed OpenCV DNN support is unavailable, OpenPose models fall back to CPU execution (MediaPipe runs on plain CPU regardless).
 
 ### Getting Help
 
-If you encounter installation issues:
+For installation problems:
 
 1. **Check the [GitHub Issues](https://github.com/fourMs/MGT-python/issues)** for known problems
 2. **Create a new issue** with:
-   - Your operating system and version
+   - Operating system and version
    - Python version (`python --version`)
    - Complete error message
    - Installation method used
 
 ## Next Steps
 
-Once installed successfully:
+After installation:
 
-- [Quick Start](quickstart.md): your first five minutes, with the example videos
+- [Quick Start](quickstart.md): the first five minutes, with the example videos
 - [Examples](examples.md): sample code and the pictures it makes
 - [Loading and Showing](user-guide/loading.md): the first page of the user guide
 - [The wiki](https://github.com/fourMs/MGT-python/wiki): the course, chapter by chapter
@@ -324,7 +324,7 @@ Once installed successfully:
 > OpenCV built from source with CUDA. See [GPU / CUDA acceleration](#gpu-cuda-acceleration).
 
 ### Memory Management
-For processing large videos, ensure adequate RAM and consider:
+Large videos need adequate RAM. Three practices help:
 - Processing videos in chunks
 - Using lower resolution for initial analysis
 - Monitoring memory usage with `htop` or Task Manager

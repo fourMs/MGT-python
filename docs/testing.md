@@ -1,12 +1,12 @@
 # Testing Guide
 
-This guide covers how to run and write tests for MGT-python, ensuring code quality and reliability.
+MGT-python is tested with pytest.
 
 ## Running Tests
 
 ### Prerequisites
 
-Make sure you have the development dependencies installed:
+Install the development dependencies first:
 
 ```bash
 pip install pytest pytest-cov
@@ -72,7 +72,7 @@ tests/
 
 ### Test Organization
 
-Tests are organized by functionality and follow this structure:
+Tests are organised by functionality and follow this structure:
 
 ```python
 import pytest
@@ -521,11 +521,11 @@ pytest -s -vv tests/test_video.py::test_specific_function
 
 ### General Guidelines
 
-1. **Test one thing at a time** - Each test should focus on a single behavior
-2. **Use descriptive names** - Test names should explain what is being tested
-3. **Keep tests independent** - Tests should not depend on each other
-4. **Use fixtures for setup** - Avoid duplication in test setup
-5. **Test both success and failure cases** - Include error condition testing
+1. **Test one thing at a time**: a test focuses on a single behaviour
+2. **Use descriptive names**: a test name says what is being tested
+3. **Keep tests independent**: no test depends on another
+4. **Use fixtures for setup**: avoid duplication in test setup
+5. **Test both success and failure cases**: include error conditions
 
 ### Performance Considerations
 
@@ -569,7 +569,7 @@ chmod +x test_files/*
 
 ### Test Environment
 
-Ensure consistent test environment:
+Keep the test environment consistent:
 
 ```bash
 # Clean Python cache
@@ -586,14 +586,12 @@ source venv/bin/activate
 pip install -e .
 ```
 
-Ready to contribute? Start by running the test suite and then adding tests for your new features!
+## Mypy in CI and locally
 
-## One oracle note, learned the hard way
-
-The CI lint job installs only ruff and mypy — no numpy — so mypy there sees numpy
-as `Any` and flags a different (smaller, but different) error set than a local run
-in a full environment. A red streak of five commits once rode on two annotations a
-numpy-full local mypy never mentioned. The oracle that gates merges is CI's
-configuration, not your venv's: when touching annotations, either run mypy in a
-bare environment or treat the first CI verdict as the check, and never tag until
-it is green — the release ritual's CI gate exists for exactly this.
+The CI lint job installs only ruff and mypy, without numpy, so mypy there sees numpy
+as `Any`. It flags a different and smaller error set than a local run in a full
+environment, and annotations that pass a local mypy with numpy can fail in CI. The
+check that gates merges is the CI configuration, not the local venv. When touching
+annotations, run mypy in a bare environment or treat the first CI verdict as the
+check, and never tag a release until CI is green. The CI gate in the release
+procedure exists for this reason.

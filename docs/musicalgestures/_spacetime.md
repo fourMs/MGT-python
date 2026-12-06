@@ -31,7 +31,7 @@ computation on arrays.
 ## Silhouette panels
 
 `silhouette_panels()` lays one person out as a row of numbered, timed panels at regular
-intervals, under one crop computed from every panel. Give the instants as `n_panels` spread
+intervals, under one crop computed from all panels. Give the instants as `n_panels` spread
 over the recording, as `start` and `step` in seconds, or as a list of `times`. Pass pose
 `landmarks` to draw a stick figure on each silhouette. Paper, ink, line and ground colours are
 RGB parameters.
@@ -47,7 +47,7 @@ an error says so.
 With `held=True` (the default in `silhouette_panels`, an option in `silhouette_waterfall` and
 `spacetime_volume`) the silhouette also takes in whatever differs from the empty room inside a
 box around the person and touches the body or sits next to it. The functions behind it take
-arrays, so you can use them with any segmenter:
+arrays, so that they work with any segmenter:
 
 ```python
 from musicalgestures import held_silhouette, held_axis, held_axes, room_plate_colour
@@ -66,7 +66,7 @@ that `pose_timeline(view='marey', segments=...)` draws.
 Lengths are fractions of the person's height and areas fractions of the person's area, so the
 defaults hold at any resolution. The functions assume a fixed camera, one person (the largest
 is taken), an object that differs from the room by more than `tolerance`, and an empty room
-plate; the wiki lists what happens when the plate is not empty. Pass your own `plate` or a
+plate. The wiki lists what happens when the plate is not empty. Pass a custom `plate` or a
 better `segmenter` (any function from an RGB frame to a mask) when the lines are wrong.
 
 ::: musicalgestures._spacetime

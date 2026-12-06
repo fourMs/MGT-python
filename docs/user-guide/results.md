@@ -1,8 +1,8 @@
 # Working with Results
 
-This page assumes that you know NumPy arrays and pandas DataFrames; if you do not, start with [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html).
+The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
 
-Analysis methods return one of three result types: `MgFigure`, `MgImage`, or `MgList`. All three implement `show()`, can be combined into stacked, time-aligned figures, and are also stored as named attributes on the video they came from. This page is the task reference; the walk-through of the three types is [chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/6-%E2%80%90-Figures,-Images,-Lists).
+Analysis methods return one of three result types: `MgFigure`, `MgImage`, or `MgList`. All three implement `show()`, can be combined into stacked, time-aligned figures, and are also stored as named attributes on the video they came from. The walk-through of the three types is in [chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/6-%E2%80%90-Figures,-Images,-Lists).
 
 ## Showing results
 
@@ -12,7 +12,7 @@ spectrogram.show()
 mv.show(key='plot')     # look up a stored result by key
 ```
 
-Call `show()`; result objects do not render as the last expression of a notebook cell. `to_html()` on `MgImage`/`MgFigure` gives an HTML snippet. `show(key=...)` finds a stored result only after the method that produces it has run.
+Result objects do not render as the last expression of a notebook cell, so call `show()`. `to_html()` on `MgImage`/`MgFigure` gives an HTML snippet. `show(key=...)` finds a stored result only after the method that produces it has run.
 
 ## Saving and locating output files
 
@@ -57,7 +57,7 @@ fig.savefig('spectrogram_hires.png', dpi=300)
 
 ## Results stored on the object
 
-Every analysis method returns its result and also stores it on the video it was called on. The stored name says what the result is: `_video` for an `MgVideo`, `_image` for an `MgImage`, `_figure` for an `MgFigure`, `_audio` for an `MgAudio`. The attributes are declared on the class, so an editor completes them and a type checker follows them; they come into existence when the method that produces them runs.
+Every analysis method returns its result and also stores it on the video it was called on. The stored name says what the result is: `_video` for an `MgVideo`, `_image` for an `MgImage`, `_figure` for an `MgFigure`, `_audio` for an `MgAudio`. The attributes are declared on the class, so an editor completes them and a type checker follows them. They come into existence when the method that produces them runs.
 
 | method | stores |
 |---|---|
@@ -128,13 +128,13 @@ Older names still work and are removed in 2.0. If a script uses one, the value i
 mv.motionvideo().history().average().show()
 ```
 
-Every analysis method returns its result object, so calls chain as long as the types are compatible. See [chapter 7 of the wiki](https://github.com/fourMs/MGT-python/wiki/7-%E2%80%90-Chaining) for the pattern.
+Analysis methods return their result objects, so calls chain as long as the types are compatible. See [chapter 7 of the wiki](https://github.com/fourMs/MGT-python/wiki/7-%E2%80%90-Chaining) for the pattern.
 
 ## Pages and figures for a performer
 
-`player_page()` writes a page that plays a recording with its strips, curves and timed notes;
-`coherent_figure()` stacks pitch, intonation, tempo, loudness and motion on one time axis; and
-`trim_to_performance()` cuts a recording to the performance at its start and end. Each is
+`player_page()` writes a page that plays a recording with its strips, curves and timed notes.
+`coherent_figure()` stacks pitch, intonation, tempo, loudness and motion on one time axis, and
+`trim_to_performance()` cuts a recording to the performance at its start and end. All three are
 explained with an example in [chapter 12 of the wiki](https://github.com/fourMs/MGT-python/wiki/12-%E2%80%90-Segmentation-and-Annotation#a-player-page-for-the-person-in-the-recording).
 See [`_playerpage`](../musicalgestures/_playerpage.md), [`_coherent`](../musicalgestures/_coherent.md)
 and [`_trim`](../musicalgestures/_trim.md).

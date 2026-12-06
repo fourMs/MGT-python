@@ -25,7 +25,7 @@ video.motiontempo(clean=False)   # the frame differences as they are
 ## The estimate
 
 The signal is cut into windows of 12 s, 4 s apart. Each window gives the frequency of its
-largest spectral component between 40 and 240 per minute; a window whose largest component
+largest spectral component between 40 and 240 per minute. A window whose largest component
 sits on the edge of the range gives no value. A tempo is reported when at least `min_share`
 (by default half) of all windows agree with their median to within 8%, a window at half or
 double the median counting as agreeing. The tempo is the median of the agreeing windows, and
@@ -39,7 +39,7 @@ its whole length, which must be a clear spectral peak.
 `tempo_similarity()` uses the same estimate, and `folded()`,
 `beat_statistics(source='motion')`, `phase_synchrony()` and `dynamics_coupling()` read the
 same cleaned signal. The quantity of motion that `motion()` writes to its data file is left as
-measured. [`motion_levels()`](_levels.md) lists every level, of which `motiontempo()` reports
+measured. [`motion_levels()`](_levels.md) lists all levels, of which `motiontempo()` reports
 the one strongest in most windows of the beat range.
 
 ## Removing the encoder's rhythm
@@ -52,7 +52,7 @@ frames of the cycle that depart from the rest, spikes and dips alike, by interpo
 subtracts what remains of the cycle's average shape. A signal without such a comb is
 returned unchanged.
 
-Two limits. An artefact that is periodic but irregular within its cycle, such as a pulldown
+There are two limits. An artefact that is periodic but irregular within its cycle, such as a pulldown
 cadence, is not a full comb and stays in the signal. A keyframe interval that fits fewer than
 eight times into the recording is not looked for.
 

@@ -1,19 +1,19 @@
 # Audio–Video Analysis
 
-MGT-python treats sound and movement as two views of the same performance. This page collects the
-tools that cross the two domains, converting between them, aligning them, and measuring how
-similar a performer's motion is to the sound they make. They are especially useful for studying a
-single dancer who is also the sound source.
+MGT-python treats sound and movement as two views of the same performance. Its audio–video
+tools cross the two domains. They convert between them, align them, and measure how similar a
+performer's motion is to the sound they make. They suit the study of a single dancer who is also
+the sound source.
 
 All methods below are called on an `MgVideo`:
 
 ```python
 import musicalgestures as mg
-mv = mg.MgVideo(mg.examples.pianist)   # or your own file
+mv = mg.MgVideo(mg.examples.pianist)   # or another file
 ```
 
 The analysis methods require the video to have an audio track and return an `MgFigure` (numeric
-results in `.data`); most also save a CSV next to the image.
+results in `.data`). Most also save a CSV next to the image.
 
 ---
 
@@ -25,8 +25,8 @@ These methods convert or re-time across the two domains.
 
 `sonomotiongram()` sonifies the motiongram (Jensenius & Godøy, 2013): the motiongram matrix is treated as a magnitude
 spectrogram (spatial position → frequency, motion intensity → amplitude) and resynthesised to audio
-via an inverse STFT (Griffin–Lim; Griffin & Lim, 1984). It returns an [`MgAudio`](audio-analysis.md), so you can analyse
-or play the result.
+via an inverse STFT (Griffin–Lim; Griffin & Lim, 1984). It returns an [`MgAudio`](audio-analysis.md), which can be analysed
+or played.
 
 ```python
 son = mv.sonomotiongram(sonogram='vertical')   # or 'horizontal' — returns MgAudio
@@ -56,10 +56,10 @@ them, quantifying how similar the sound and the motion are.
 
 `tempo_similarity()` compares the audio tempo (from the onset-strength envelope) with the
 motion tempo (from the quantity-of-motion envelope). The two-panel figure overlays the
-normalised envelopes and shows their cross-correlation; the report lists audio BPM, motion BPM,
+normalised envelopes and shows their cross-correlation. The report lists audio BPM, motion BPM,
 their ratio and nearest harmonic relationship, the peak cross-correlation and its lag, and the
 zero-lag correlation. The motion tempo is the one `motiontempo()` reports, estimated in
-windows on the cleaned signal; for motion without a tempo it is NaN, and so are the ratio and
+windows on the cleaned signal. For motion without a tempo it is NaN, and so are the ratio and
 the agreement. Of the [two example videos](../examples.md#the-two-example-videos) the pianist
 has a tempo and the dancer has none.
 
@@ -77,7 +77,7 @@ print(ts.data['tempo_ratio'], ts.data['nearest_harmonic'])
 
 `phase_synchrony()` band-passes both the audio onset envelope and the quantity of motion to the tempo
 band `[fmin, fmax]` Hz and compares their instantaneous phases (Hilbert transform). It reports the
-**phase-locking value** (PLV, 0–1: how consistent the audio↔motion phase difference is) and draws
+phase-locking value (PLV, 0–1: how consistent the audio↔motion phase difference is) and draws
 a polar histogram of the phase difference.
 
 ```python
@@ -94,7 +94,7 @@ print(ps.data)                                 # PLV, mean phase difference, …
 `structure_comparison()` builds a self-similarity matrix (SSM; Foote & Cooper, 2003) of the audio (from MFCC frames) and
 of the video (from low-resolution frame appearance), resampled to the same number of time points,
 and shows them side by side with their absolute difference map. Bright regions in the difference
-are where the audio structure and the video structure diverge; it reports an overall
+are where the audio structure and the video structure diverge. The method also reports an overall
 structural-agreement score.
 
 ```python
@@ -108,7 +108,7 @@ sc.show()
 ### Body–audio coupling
 
 `motion_audio_coupling()` correlates each pose marker's speed with the audio onset envelope,
-revealing which body parts are most rhythmically tied to the music. The figure shows a body map (the
+which shows the body parts most rhythmically tied to the music. The figure shows a body map (the
 average pose with markers coloured by correlation) plus a ranked bar chart, and a CSV of per-marker
 correlations. It reuses cached pose keypoints or runs `pose()` first (pose kwargs forwarded).
 
@@ -124,7 +124,7 @@ bc.show()
 
 `dynamics_coupling()` compares the audio RMS level with the quantity of motion (QoM). Does the
 performer move more when the music is louder? It aligns the two envelopes and reports their
-correlation at zero lag and at the best lag within `max_lag` seconds; the figure overlays the
+correlation at zero lag and at the best lag within `max_lag` seconds. The figure overlays the
 normalised envelopes and shows an RMS-vs-motion scatter.
 
 ```python
@@ -139,13 +139,13 @@ dc.show()
 
 ## Related, single-domain rhythm tools
 
-These analyse rhythm within one domain but are natural companions to the comparisons above:
+These tools analyse rhythm within one domain and complement the comparisons above:
 
 - `beat_statistics(source='motion')`: circular timing statistics of the motion onsets (use
   `source='audio'` for the audio track). Its rate is the number of onsets the detector accepts
   per minute, not a periodicity. See [Audio Analysis](audio-analysis.md).
 - `motiontempo()`: one motion tempo (Hz/BPM), the level strongest in most windows of the beat
-  range, with the encoder's keyframe rhythm removed first; NaN when the motion has no clear
+  range, with the encoder's keyframe rhythm removed first. It is NaN when the motion has no clear
   tempo. See [Video Analysis](video-analysis.md).
 - `motion_levels()` / `motion_tempogram()`: every periodicity in the motion, each marked as
   present in the recording's sound or not, and the two tempograms on the same axes. See

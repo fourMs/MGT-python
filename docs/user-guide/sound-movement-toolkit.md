@@ -1,12 +1,11 @@
 # Sound–Movement Analysis Toolkit
 
-This page assumes that you know NumPy arrays and pandas DataFrames; if you do not, start with [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html).
+The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
 
 Alongside the `MgVideo`/`MgAudio` methods, MGT-python has a lower-level toolkit of
 plain-numpy sound–movement analysis functions. They operate directly on arrays (onset times,
-trajectories, waveforms) with no video decoding or rendering, and every function is
-importable from `musicalgestures` except where noted. This page is a task reference; the
-explanations are in
+trajectories, waveforms) with no video decoding or rendering, and all of them are
+importable from `musicalgestures` except where noted. The explanations are in
 [chapter 11](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment)
 and
 [chapter 13](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit)
@@ -21,9 +20,9 @@ idx = pick_peaks(qom_curve, fs=30.0, rel_threshold=0.4, min_interval=0.2)
 ```
 
 `pick_peaks()` is the single adaptive peak-picker shared by the event detectors in `_pulse`
-and `_audiofeatures`; it returns integer sample indices. Suitable values differ by signal
-type, so tune the parameters rather than relying on the defaults, which the docstring
-records as provisional.
+and `_audiofeatures`. It returns integer sample indices. Suitable values differ by signal
+type, so tune the parameters. The docstring records the defaults as
+provisional.
 
 ## Pulse and cycle segmentation
 
@@ -65,9 +64,9 @@ speed, fs_out = band_limited_qom(marker_xyz, fs=100.0)   # 0.2–5 Hz band
 qom_speed = accel_to_speed(accel_xyz, fs=100.0)          # speed series (m/s)
 ```
 
-Implemented in [micromotion](https://github.com/fourMs/micromotion) and re-exported here;
-micromotion's documentation is the signature reference. Never average the raw acceleration
-magnitude, which measures calibration rather than motion; [chapter 13 of the wiki](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit#the-trap-averaging-the-raw-acceleration-magnitude)
+Implemented in [micromotion](https://github.com/fourMs/micromotion) and re-exported here.
+Micromotion's documentation is the signature reference. Never average the raw acceleration
+magnitude, which measures calibration, not motion. [Chapter 13 of the wiki](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit#the-trap-averaging-the-raw-acceleration-magnitude)
 shows why.
 For the pose-specific `pose_qom()`/`body_scale()`/`normalized_qom()` see
 [Pose Tracking](pose-tracking.md#derived-signals).
@@ -82,7 +81,7 @@ onsets = energy_onsets(y, sr)          # onset times (s) from the RMS envelope
 t60, span = t60_backward_decay(y, sr)  # reverberation time
 ```
 
-Scipy-only features complementing the librosa-based `MgAudio` methods; also
+These Scipy-only features complement the librosa-based `MgAudio` methods, together with
 `spectral_flux()`, `spectral_flux_onsets()`, and `attack_spectral_centroid()`.
 `energy_onsets()` is reliable for discrete strokes but over-fragments sustained rolls.
 

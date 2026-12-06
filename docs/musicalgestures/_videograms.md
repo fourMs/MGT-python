@@ -1,7 +1,7 @@
 # Videograms
 
 A videogram averages each frame across one axis and stacks the result over time. A slit-scan
-keeps one line of each frame instead. Both answer the spatial-temporal question: one spatial
+keeps only one line of each frame. Both answer the spatial-temporal question: one spatial
 dimension against time.
 
 ## Slit-scan
@@ -23,8 +23,8 @@ height against 63 seconds. An arm that passes the line leaves its shape in time.
 
 With `axis='x'` a pixel column is kept and time runs left to right; with `axis='y'` a row is
 kept and time runs top to bottom. What crosses the line is drawn in full detail and in
-colour, and what never reaches it is not in the picture, so where the line goes decides what
-you see:
+colour, and what never reaches it is not in the picture, so the position of the line decides what
+is shown:
 
 - a number puts it at that pixel, and the default is the centre;
 - `position='motion'` puts it on the column or row with the most motion over the recording;

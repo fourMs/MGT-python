@@ -1,9 +1,7 @@
 # Gallery
 
-Every picture below is something the toolbox makes, rendered from the bundled example
-videos. Click any image to open the page that explains the function behind it. If you
-know what you want an analysis to look like but not what it is called, this page is
-the index to use.
+The pictures are made by the toolbox from the bundled example videos. Click an image to
+open the page that describes the function behind it.
 
 ## Looking at a recording
 

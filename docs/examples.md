@@ -1,14 +1,14 @@
 # Examples
 
-This page gives working examples for common tasks, each run on the example videos that
-come with the toolbox. The [Quick Start](quickstart.md) is the shorter first read; the
-[Gallery](gallery.md) indexes every picture by what it looks like.
+The examples cover common tasks and run on the two videos that come with the toolbox. The
+[Quick Start](quickstart.md) is shorter, and the [Gallery](gallery.md) indexes the pictures
+by what they look like.
 
 ## The two example videos
 
 Two recordings ship with the package and are used throughout the documentation. They stand
-for the material the toolbox is made for, and they differ in the ways that matter for a
-temporal analysis, so it helps to know what each one is before reading a result from it.
+for the material the toolbox is made for. They differ in the ways that matter for a
+temporal analysis, and a result from either is read against what the recording holds.
 
 **`mg.examples.dance` (`dancer.avi`, 63 s).** A dancer moves fluently to musical sound that
 has no pulse. The motion has no tempo, and no level in the beat range. The only repetition is
@@ -20,7 +20,7 @@ function that returns one is reporting something else, such as the keyframe inte
 file.
 
 **`mg.examples.pianist` (`pianist.avi`, 98 s).** A pianist plays a fast piece in 3/4, in
-phrases. It is a recording with several simultaneous levels, and that is what music is like:
+phrases. The recording has several simultaneous levels:
 a beat near 110 per minute that fluctuates slightly from phrase to phrase, as played music
 does, and the faster motion of the hands at twice and three times the beat. The sound has the
 same three levels. The motion keeps the beat of the sound (113 per minute against 111), and
@@ -29,7 +29,7 @@ recording comes round a second time.
 
 The two are reference cases in the test suite (`tests/test_reference_examples.py`): the
 dancer must come out with no tempo, no level in the beat range and one slow level that its
-music supports; the pianist with a motion tempo that matches the tempo of its own sound and a
+music supports. The pianist must come out with a motion tempo that matches the tempo of its own sound and a
 spread that is neither zero nor wide, more than one level, a beat level within 5% of the
 sound's and at least one faster level in the same family. No level of either may be the
 encoder's frame lattice unless the sound has it too.
@@ -183,7 +183,7 @@ import musicalgestures as mg
 
 mv = mg.MgVideo(mg.examples.dance)
 
-# Pose estimation — defaults to the MediaPipe backend (33 landmarks, fast on
+# Pose estimation defaults to the MediaPipe backend (33 landmarks, fast on
 # plain CPU, no CUDA-enabled OpenCV build required). Downloads model weights on
 # first use; device='gpu' falls back to CPU if unavailable.
 try:
@@ -265,7 +265,7 @@ mv = mg.MgVideo(mg.examples.dance)
 
 # resample() returns a NEW MgVideo; the original mv is untouched
 mv25 = mv.resample(fps=25)        # retime to 25 fps (duration-preserving)
-fast = mv.resample(speed=2.0)     # 2× faster — video and audio retimed in sync
+fast = mv.resample(speed=2.0)     # 2× faster, video and audio retimed in sync
 dec  = mv.resample(skip=2)        # discard 2 frames for every one kept
 
 mv25.show()
@@ -332,7 +332,7 @@ mv.dynamics_coupling().show()     # RMS level vs. quantity of motion
 
 The [sound–movement analysis toolkit](user-guide/sound-movement-toolkit.md) is a set of
 plain-numpy functions, not `MgVideo`/`MgAudio` methods. They operate on arrays, so no video
-file is needed for this example; a list of stroke onset times is enough:
+file is needed for this example. A list of stroke onset times is enough:
 
 ```python
 import numpy as np
@@ -479,7 +479,7 @@ mg.MgVideo(mg.examples.dance, skip=15).motionvideo().average().show()
 
 ## Gallery
 
-A visual tour of the outputs produced by the methods above; the [Gallery](gallery.md) page links each kind of picture to the page that explains it. Each image was rendered from one of the bundled example clips (`mg.examples.dance` or `mg.examples.pianist`).
+The pictures show the outputs of the methods in the examples. The [Gallery](gallery.md) links each kind of picture to the page that explains it. All were rendered from one of the bundled example clips (`mg.examples.dance` or `mg.examples.pianist`).
 
 ### Motion
 

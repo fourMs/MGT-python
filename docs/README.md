@@ -2,7 +2,7 @@
 
 The Musical Gestures Toolbox for Python (`musicalgestures`) is a collection of tools for visualising and analysing motion in video recordings, together with the sound that accompanies them.
 
-This folder holds the source of the [documentation site](https://fourms.github.io/MGT-python/); read it there. The pages, in the order a newcomer meets them:
+This folder holds the source of the [documentation site](https://fourms.github.io/MGT-python/), which is the place to read it. The pages, in reading order:
 
 - [Home](index.md): what the toolbox is for, and where to start
 - [Installation](installation.md)

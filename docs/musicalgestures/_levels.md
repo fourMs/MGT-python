@@ -17,7 +17,7 @@ for level in levels["levels"]:
 figure = video.motion_tempogram()              # MgFigure; data holds the same levels
 ```
 
-On arrays, with your own signal (one value per frame, or any envelope):
+On arrays, with a signal of one value per frame or any other envelope:
 
 ```python
 from musicalgestures import motion_levels, motion_tempogram, motion_tempogram_view
