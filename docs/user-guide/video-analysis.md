@@ -1,6 +1,10 @@
 # Video Analysis
 
-All video analysis methods are called on an `MgVideo` object. Each method writes output files alongside the source video and returns a result object you can use directly or pass to further methods.
+This page is the reference for the `MgVideo` analysis methods: what each one returns, one snippet
+per method, and the parameters that matter. Each method writes its output files beside the source
+video and returns a result object you can use directly or pass to further methods. What the
+pictures show and when to use which is taught in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes), with the filter
+threshold in pictures in [chapter 5](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering).
 
 ```python
 import musicalgestures as mg
@@ -8,40 +12,58 @@ import musicalgestures as mg
 mv = mg.MgVideo('/path/to/video.avi')
 ```
 
-This page is a task reference: one snippet per method, with returns and gotchas. The course lives on the wiki and reads in order: [chapter 4](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes) walks through the video-based processes, [chapter 5](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering) shows in pictures what the threshold keeps and discards, and [chapter 15](https://github.com/fourMs/MGT-python/wiki/15-%E2%80%90-360-Video-Anglegrams-and-AEM) covers 360 video.
-
 ## Choosing a method
 
-Several methods have overlapping or similar-sounding names. This table disambiguates the most commonly confused pairs, one line each:
-
-| Method | Use it when you want… |
-|---|---|
-| `average()` | a long-exposure mean of all frames. It is a convenience alias for `blend(component_mode='average')`. |
-| `blend()` | to composite all frames with a chosen mode (`'average'`, `'lighten'`, `'darken'`, …). |
-| `history()` | a **video** where each frame carries a trail of overlaid past frames. |
-| `motionhistory()` | a single **Motion History Image**, one image where brightness encodes *when* motion last happened (recency; order-dependent). |
-| `motion().average()` / `heatmap()` | a single motion-**density** image: *where and how much* motion happened (order-independent). |
-| `motiongrams()` | how **motion** (frame differences) is distributed in space over time. |
-| `videograms()` | how the **raw pixel intensity** (the whole scene, not motion) is distributed in space over time. |
-| `ssm()` on `MgVideo` | self-similarity from **visual** features (`features='motiongrams'`/`'videograms'`). |
-| `ssm()` on `MgAudio` | self-similarity from **audio** features (`features='spectrogram'`/`'chromagram'`/`'tempogram'`). |
-| `pose_waterfall()` | pose **markers** flowing through `(x, time, y)` space (needs pose data). |
-| `silhouette_waterfall()` | the **silhouette** profile cascading over a time axis (no pose needed). |
-| `silhouette_panels()` | the person as a **silhouette in a row of panels** at regular intervals, with what they hold. |
-| `time_composite()` | one image of **where** motion was, coloured by **when** (spatial). |
-| `activity_raster()` | **when** each person or body region was active, one row each (temporal). |
-| `folded()` | whether motion **repeats**: the signal stacked with one period per row (temporal). |
-| `slitscan()` | **one pixel line** of every frame over time, sharp and in colour (spatial-temporal). |
-| `motiontempo()` | one **motion** tempo: the level strongest in most windows of the beat range. |
-| `motion_levels()` / `motion_tempogram()` | every **periodicity** in the motion at once, from a repeated passage to the hands, and its picture over time (temporal). |
-| `motiondescriptors()` | scalar summaries of *how* something moves: motion energy, smoothness (SPARC), entropy, and spectral descriptors. |
-| audio `tempo()` / `tempogram()` | the **audio** tempo / rhythmic periodicity. |
-| `tempo_similarity()` | to **compare** motion tempo against audio tempo. |
+| Method | Returns | Use it when you want… |
+|---|---|---|
+| `motion()` | `MgVideo` | a motion video, both motiongrams, a motion plot and per-frame data in one call |
+| `motionvideo()`, `motiondata()`, `motionplots()` | `MgVideo`, path, `MgImage` | one of those outputs alone |
+| `motionscore()` | `float` | the average VMAF motion score |
+| `motiongrams()` | `MgList` | how **motion** (frame differences) is distributed in space over time |
+| `videograms()` | `MgList` | how the **raw pixel intensity** (the whole scene, not motion) is distributed in space over time |
+| `ssm()` on `MgVideo` | `MgList` or `MgImage` | self-similarity from **visual** features (`features='motiongrams'`/`'videograms'`) |
+| `ssm()` on `MgAudio` | `MgList` or `MgImage` | self-similarity from **audio** features (`features='spectrogram'`/`'chromagram'`/`'tempogram'`) |
+| `average()` | `MgImage` | a long-exposure mean of all frames; an alias for `blend(component_mode='average')` |
+| `blend()` | `MgImage` | all frames composited with a chosen mode (`'average'`, `'lighten'`, `'darken'`, …) |
+| `heatmap()`, `motion().average()` | `MgImage` | a motion-**density** image: where and how much motion happened (order-independent) |
+| `motionhistory()` | `MgImage` | a **Motion History Image**: when motion last happened (recency; order-dependent) |
+| `history()` | `MgVideo` | a **video** where each frame carries a trail of past frames |
+| `time_composite()` | `MgFigure` | one image of **where** motion was, coloured by **when** (spatial) |
+| `activity_raster()` | `MgFigure` | **when** each person or body region was active, one row each (temporal) |
+| `folded()` | `MgFigure` | whether motion **repeats**: the signal stacked with one period per row (temporal) |
+| `slitscan()` | `MgFigure` | **one pixel line** of every frame over time, sharp and in colour (spatial-temporal) |
+| `silhouette_waterfall()` | `MgFigure` | the **silhouette** profile cascading over a time axis (no pose needed) |
+| `silhouette_panels()` | `MgImage` | the person as a **silhouette in a row of panels** at regular intervals, with what they hold |
+| `spacetime_volume()` | `MgFigure` | a 3D `(x, y, t)` silhouette point cloud |
+| `plate()` | `MgImage` | the empty room, as a median over frames sampled across the recording |
+| `multishot()` | `MgImage` | chronophotography: many moments in one picture; `stroboscope()` is a deprecated alias, removed at 2.0 |
+| `typical_frame()`, `draw_typical()` | dict, RGB array | the medoid frame of a stretch with the body's and the motion's occupancy ([`_frameaverage`](../musicalgestures/_frameaverage.md)) |
+| `subtract()` | `MgVideo` | background subtraction |
+| `grid()` | `MgImage` | evenly spaced frames in one image |
+| `motiontempo()` | `MgFigure` | one **motion** tempo: the level strongest in most windows of the beat range |
+| `motion_levels()` / `motion_tempogram()` | dict / `MgFigure` | every **periodicity** in the motion at once, from a repeated passage to the hands, and its picture over time |
+| `motiondescriptors()` | `MgFigure` | scalar summaries of how something moves: motion energy, smoothness (SPARC), entropy, spectral descriptors |
+| `motionvectors()` | `MgVideo` | the codec's motion vectors drawn as arrows |
+| `motionvectordata()` | `MgMotionVectorData` | the same vectors as numbers, one row per frame |
+| `motionvectoroverview()` | `MgFigure` | every motion-vector view on one sheet, from a single decode |
+| `motionvectorhistory()` | `MgImage` | where motion went, coloured by direction |
+| `motionvectorgrams()` | `MgList` | motiongrams from the vectors |
+| `motionvectorwaterfall()` | `MgFigure` | motion profiles cascading through time |
+| `motionscape()` | `MgFigure` | quantity of motion at every timescale at once, as a triangle after Craig Sapp's keyscapes |
+| `eulerian()` | `MgVideo` | subtle colour or motion changes amplified |
+| `sonomotiongram()` | `MgAudio` | the motiongram as sound |
+| `flow.sparse()`, `flow.dense()` | `MgVideo` | optical flow |
+| `blur_faces()` | `MgVideo` | faces anonymised |
+| `warp_audiomotion_beats()` | `MgVideo` | a video re-timed so that motion beats fall on audio beats |
+| `directograms()` | `MgFigure` | a histogram of motion direction over time |
+| `impacts()` | `MgFigure` | visual onset envelopes |
+| `pose()` and the pose plots | `MgVideo`, `MgFigure` | skeletons; see [Pose Tracking](pose-tracking.md) |
+| `tempo_similarity()` and the other audio–motion reports | `MgFigure` | sound against motion; see [Audio–Video Analysis](audio-video.md) |
+| audio `tempo()` / `tempogram()` | `MgFigure` | the **audio** tempo or rhythmic periodicity; see [Audio Analysis](audio-analysis.md) |
 
 ## Where, when, or both
 
-A picture of motion answers one of three questions, and it helps to know which before
-choosing:
+A picture of motion answers one of three questions; [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#where-when-or-both) explains each picture.
 
 | Question | Pictures | What they leave out |
 |---|---|---|
@@ -59,24 +81,24 @@ mv.slitscan(axis='x', position='motion')   # spatial-temporal: one pixel column 
 ![Time-coloured composite of the dance example](../images/examples/dancer_time_composite.png)
 *`time_composite()`: every pixel that moved, in the colour of the moment it moved most.*
 
-`time_composite()` paints each moving pixel in the hue of its moment, early to late, over the dimmed average frame, with a colour bar for time. Where a pixel moved more than once the strongest moment wins; `combine='latest'` lets the last one win. `mask=` restricts it to one tracked person. See [`_spacetime`](../musicalgestures/_spacetime.md).
+`combine='latest'` lets the last moment win; `mask=` restricts it to one tracked person. See [`_spacetime`](../musicalgestures/_spacetime.md).
 
 ![Activity raster of the dance example](../images/examples/dancer_activity_raster.png)
 *`activity_raster()`: one row per body region, each scaled to its own range; grey is missing.*
 
-`activity_raster()` draws one row per body region from pose landmarks, or one row per person when you pass a `MaskTrack` as `track`. Rows are scaled each to its own range by default, since hands move faster than a torso; `scale='shared'` compares amounts. A missing measurement is grey and not zero. See [`_raster`](../musicalgestures/_raster.md).
+Pass a `MaskTrack` as `track` for one row per person; `scale='shared'` compares amounts across rows. See [`_raster`](../musicalgestures/_raster.md).
 
 ![Folded view of the dance example](../images/examples/dancer_folded.png)
 *`folded(period=21.3)`: the dancer's quantity of motion, one time through the music per row.*
 
-`folded()` cuts the quantity of motion at a period and stacks the pieces, so that what repeats lines up vertically and drift shows as a slant. Give `period` in seconds or leave it out to have it estimated: `search='tempo'` (the default) looks for a steady pulse, `search='slow'` for a passage that comes round again after tens of seconds. When the signal has no clear period, an error says so and no period is guessed. The dancer above is a recording with no tempo and one slow repetition, the same music three times; the pianist is one with several simultaneous levels and no repetition, for which `motion_tempogram()` is the picture to use. The [examples page](../examples.md#the-two-example-videos) describes both videos. See [`_fold`](../musicalgestures/_fold.md).
+Give `period` in seconds, or leave it out to have it estimated (`search='tempo'` for a steady pulse, `search='slow'` for a passage that comes round again); with no clear period, an error says so. See [`_fold`](../musicalgestures/_fold.md).
 
 ![Slit-scan of the dance example](../images/examples/dancer_slitscan.png)
 *`slitscan(axis='x', position='motion')`: one pixel column of every frame, side by side.*
 
-`slitscan()` keeps one pixel column (`axis='x'`) or row (`axis='y'`) of every frame, in colour, with time along the long side. A videogram averages across the frame; the slit keeps one line sharp. Put the line at a pixel, at the strongest motion (`position='motion'`), or on a tracked point (`follow=`). See [`_videograms`](../musicalgestures/_videograms.md).
+`position=` takes a pixel or `'motion'`; `follow=` keeps the line on a tracked point. See [`_videograms`](../musicalgestures/_videograms.md).
 
-All four read the video in one pass with constant memory and sample a long recording, so they work from a few seconds to an hour.
+All four read the video in one pass with constant memory.
 
 ## AVI conversion (`convert`)
 
@@ -94,7 +116,7 @@ Many methods accept `threshold` and `filtertype`:
 - `threshold` (float, 0–1): pixels with a change below this fraction of 255 are set to zero. The default is `0.05`. Higher values remove more background noise but may lose subtle motion.
 - `filtertype` (str): `'Regular'` (default) thresholds and median-filters; `'Binary'` binarises the output; `'Blob'` applies erosion instead.
 
-Worked visual examples are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering); exact semantics in the [filter reference](../musicalgestures/_filter.md).
+Pictures of each setting are in [chapter 5 of the wiki](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering); exact semantics in the [filter reference](../musicalgestures/_filter.md).
 
 ## Motion analysis
 
@@ -123,7 +145,7 @@ The CSV contains one row per frame:
 | ComX, ComY | Centroid of motion (normalised 0–1) |
 | AomX1, AomY1, AomX2, AomY2 | Bounding box of motion area (normalised) |
 
-On long recordings, restrict the work to what you will read: `mv.motion(motion_analysis='qom', save_motiongrams=False)` is roughly 4x faster than the defaults.
+On long recordings, `mv.motion(motion_analysis='qom', save_motiongrams=False)` is about 4× faster than the defaults; [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#long-recordings) has the timings.
 
 ## Motiongrams
 
@@ -153,7 +175,7 @@ heat.show()
 
 ## Space-time visualisations
 
-Silhouettes are extracted with MediaPipe selfie segmentation when available, else by background subtraction against the average frame (`method='auto'|'mediapipe'|'bgsub'`; best on static-camera recordings). For cleaner silhouettes raise `threshold`, tune `kernel_size`, and set `keep_largest=True`.
+Silhouettes come from MediaPipe selfie segmentation when it is installed, else from background subtraction (`method='auto'|'mediapipe'|'bgsub'`); `threshold`, `kernel_size` and `keep_largest=True` clean them. [Chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#cleaner-silhouettes) explains the pictures.
 
 ```python
 mv.multishot(n_bodies=6).show()      # chronophotography (MgImage); stroboscope() is a deprecated alias
@@ -166,12 +188,26 @@ mv.motionhistory().show()            # Motion History Image (MgImage); no silhou
 ![Multishot chronophotograph of the dance example](../images/examples/dancer_multishot.png)
 *Multishot: several moments of the recording composited into one picture.*
 
-`silhouette_panels()` shows one person as a dark silhouette in a row of numbered, timed panels that share one crop, the layout of Muybridge's locomotion plates. Choose the instants with `n_panels`, with `start` and `step` in seconds, or with `times`; pass `landmarks` for a stick figure on each silhouette. With `held=True` (the default) the silhouette includes what the person holds, such as an instrument: whatever differs from the empty room next to the body. This needs a fixed camera, one person, and an object that differs from the room. A panel without a person stays empty and is counted in the returned image's `data`. `silhouette_waterfall()` and `spacetime_volume()` take `held=True` as well. The [`_spacetime`](../musicalgestures/_spacetime.md) page lists the assumptions.
+`silhouette_panels()` takes the instants as `n_panels`, as `start` and `step` in seconds, or as `times`; `landmarks` adds a stick figure, and `held=True` (the default) includes what the person holds. Empty panels are counted in the returned image's `data`. The assumptions behind `held` are in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#silhouette-panels) and on [`_spacetime`](../musicalgestures/_spacetime.md).
 
 ![Silhouette panels of the dance example](../images/examples/dancer_silhouette_panels.png)
 *Silhouette panels: eight instants under one crop, with the pose drawn on top.*
 
-`motionhistory()` encodes recency (order-dependent), while `heatmap()`/`motion().average()` encode density (order-independent). Its `decay` sets trail length as a fraction of the clip; `normalize` defaults to `False` because normalising over-brightens residual trails on clips that end in stillness. Chapter 4 of the wiki works through the density-against-recency distinction.
+`motionhistory()` takes `decay` (trail length as a fraction of the clip), `threshold`, `blur` and `normalize` (default `False`). Density against recency is explained in [chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#one-image-from-a-whole-clip-density-and-recency).
+
+## Many moments in one picture
+
+```python
+fan, room = mg.multishot('take.mp4', n_bodies=20, n_candidates=20, select='even', colorize=True,
+                         opacity=0.3, background='average', allow_edge=True)
+mg.contact_sheet(['take.mp4'] * 20, at=list(np.linspace(60, 900, 20)), columns=4,
+                 labels=[f'{t:.0f} s' for t in np.linspace(60, 900, 20)])
+```
+
+Twenty evenly spaced moments at 30% opacity over the average image, and the same moments as a
+contact sheet; `allow_edge=True` keeps a performer whom the frame cuts. [Chapter 4 of the
+wiki](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes#many-moments-in-one-picture) explains the picture. See [`_multishot`](../musicalgestures/_multishot.md)
+and [`_contactsheet`](../musicalgestures/_contactsheet.md).
 
 ## Motion tempo
 
@@ -185,11 +221,11 @@ print(mt.data['frame_locked'])                              # the encoder's rhyt
 mt.show()
 ```
 
-The tempo is estimated in windows of 12 s because played and danced tempo moves by phrase, and one spectrum over a whole recording smears a moving tempo. A tempo is reported when half of the windows agree with their median to within 8%; it is their median, and `tempo_quartiles` is the spread. Half, because a tempo that fluctuates with its phrases often has a third of its windows off the median; for a recording of a minute or two, raise `min_share` when a false tempo costs more than a missed one. When the windows do not agree, `tempo_bpm` is NaN and a warning gives the reason: motion without a pulse has no tempo. Of the [two example videos](../examples.md#the-two-example-videos), the pianist comes out at 109 per minute, beside 112 for its sound, and the dancer with no tempo.
+A tempo is reported when half of the 12 s windows agree with their median to within 8%; raise `min_share` for a stricter test. When they do not agree, `tempo_bpm` is NaN and a warning gives the reason. `clean=False` skips the removal of the encoder's keyframe rhythm. Why the windows, the threshold and the cleaning are as they are, with the two example videos as cases, is in [chapter 11 of the wiki](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment#pulse-in-a-video-motion-tempo-and-levels). See [`_motiontempo`](../musicalgestures/_motiontempo.md).
 
 ### Several levels at once
 
-Music runs at several temporal levels at the same time, and that is a property of music, not a fault of the measurement: the hands subdivide the beat, beats group into bars and bars into phrases, and a passage may come round again. `motiontempo()` reports one of these levels. `motion_levels()` lists all of them, from tens of seconds down to eight per second, each with its period, its strength against chance, its steadiness (the share of windows in which it stands out) and a flag when it falls on the encoder's frame lattice, and groups levels at 3/2, 2, 3 and 4 into metrical families. `motion_tempogram()` draws the windowed spectrum over time on a logarithmic rate axis with the levels marked, and the sound's tempogram beneath it, measured the same way.
+`motion_levels()` lists every periodicity in the motion, from tens of seconds down to eight per second, each with its period, strength against chance, presence, a frame-lattice flag and its metrical family. `motion_tempogram()` draws them over time with the sound's tempogram beneath.
 
 ```python
 levels = mv.motion_levels()                       # compared with the recording's sound
@@ -201,9 +237,7 @@ mv.motion_tempogram().show()
 ![Motion tempogram of the pianist](../images/examples/pianist_motion_tempogram.png)
 *`motion_tempogram()` on the pianist: a beat near 113 per minute and levels at twice and three times it, in motion and sound.*
 
-The pianist moves at its beat (113 per minute; 111 in its sound) and at twice and three times it; the dancer has no level in the beat range and one slow level, the music's repetition at 21 s, which its motion follows below chance. See [`_levels`](../musicalgestures/_levels.md).
-
-Compressed video carries a keyframe rhythm in its frame differences: the difference jumps at every keyframe, often every 12 frames, which at 25 frames a second is 125 per minute, inside the tempo band and usually stronger than the motion. A converted frame rate adds a rhythm of repeated frames. `motiontempo()` removes what repeats on an exact frame lattice before it estimates (`clean=True`); set `clean=False` to analyse the frame differences as they are. Cleaning is an analysis step: the quantity of motion that `motion()` writes to its data file stays as measured. The [`_motiontempo`](../musicalgestures/_motiontempo.md) page describes the method and its limits.
+See [`_levels`](../musicalgestures/_levels.md).
 
 ## Motion descriptors
 
@@ -223,7 +257,7 @@ print(md.data['motion_smoothness'], md.data['motion_entropy'])
 md.show()
 ```
 
-The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz) so slow drift near 0 Hz does not masquerade as the dominant motion periodicity. Motion has more power the slower it is, so the largest bin still tends to lie near `fmin`: 21.0 per minute for the dancer and 13.5 for the pianist, where signals with the same broad spectrum and no order put theirs below 30 per minute in 97% and 94% of cases. For periodicities, use `motion_levels()`.
+The spectral descriptors use a Hann window (`window='none'` for rectangular) and search a motion band (`fmin`/`fmax`, default 0.2–10 Hz). Motion has more power the slower it is, so the largest bin tends to lie near `fmin`; for periodicities, use `motion_levels()`.
 
 ## Motion vectors
 
@@ -249,7 +283,7 @@ evm.show()
 
 ## Sonomotiongram
 
-`sonomotiongram()` treats the motiongram as a magnitude spectrogram and resynthesises it to audio via an inverse STFT (Griffin–Lim). It returns an [`MgAudio`](audio-analysis.md); the rendered WAV is at `.filename`.
+`sonomotiongram()` returns an [`MgAudio`](audio-analysis.md), with the rendered WAV at `.filename`; [Audio–Video Analysis](audio-video.md#sonification-motion-sound) explains it.
 
 ```python
 son = mv.sonomotiongram(sonogram='vertical')   # or 'horizontal'
@@ -320,33 +354,17 @@ motion_average = mv.motionvideo().blend(component_mode='average')
 
 ## Pose estimation
 
-`pose()` runs skeleton estimation on each frame (returns `MgVideo`). The full tutorial is on the [Pose Tracking](pose-tracking.md) page and in [chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture); complete signatures in the [pose reference](../musicalgestures/_pose.md).
+`pose()` runs skeleton estimation on each frame and returns an `MgVideo`. Its parameters and
+the plots derived from it are on [Pose Tracking](pose-tracking.md#pose-extraction).
 
 ```python
-pose = mv.pose()                                # MediaPipe (default): 33 landmarks, fast on CPU
-pose = mv.pose(model='coco', device='cpu', downsampling_factor=4)   # OpenPose, multi-person
-pose = mv.pose(style='markers', overlay=False, background='white')  # print-friendly render
-pose = mv.pose(marker_history=10)               # motion trail behind each marker
+pose = mv.pose()
 pose.show()
 ```
 
-Key parameters: `model` (`'mediapipe'` default; `'body_25'`/`'coco'`/`'mpi'` need ~200 MB Caffe downloads and are slow without CUDA), `style` (`'both'`/`'markers'`/`'skeleton'`), `overlay`, `background` (`'black'`/`'white'`), `device` (`'cpu'`/`'gpu'`; OpenPose without CUDA falls back), `threshold` (keypoint confidence, 0–1), `data_format` (`'csv'`/`'tsv'`/`'txt'`/`'c3d'`, combinable), and `use_cache` (re-render a different style without re-running inference). Two summary images are attached to the result—`pv.average_pose` and `pv.trajectories`—plus a per-marker stats CSV; `trajectory_background` (`'black'`/`'white'`/`'transparent'`) and `trajectory_labels=True` control the trajectories render.
-
-Derived pose plots reuse cached keypoints (or run `pose()` first, forwarding pose kwargs):
-
-```python
-mv.pose_waterfall(style='skeleton', n_samples=60).show()   # (x, time, y) waterfall (MgFigure)
-mv.pose_segments(n_bins=24).show()      # per-segment circular (rose) statistics + CSV
-mv.pose_center().show()                 # centre on the global centroid (mccenter port)
-mv.pose_distance().show()               # cumulative distance travelled per marker (mccumdist port)
-```
-
-!!! tip "GPU acceleration"
-    `pose(model='mediapipe', device='gpu')` works with the standard pip OpenCV. The OpenCV-based methods (`flow.dense(use_gpu=True)`, `blur_faces(use_gpu=True)`, OpenPose `device='gpu'`) need OpenCV built with CUDA; check with `mg.cuda_build_available()`.
-
 ## Audio–motion analysis
 
-Reports comparing a performer's sound with their movement have their own page: [Audio–Video Analysis](audio-video.md).
+Reports comparing a performer's sound with their motion have their own page: [Audio–Video Analysis](audio-video.md).
 
 ```python
 mv.tempo_similarity().show()      # audio tempo vs motion tempo
@@ -382,7 +400,7 @@ heatmap = mv.blur_faces(draw_heatmap=True, neighbours=128, resolution=500, save_
 
 ## Warp audio–motion beats
 
-`warp_audiomotion_beats()` aligns the motion beats (Davis's visual beats, from directograms) with audio beats to create a re-timed video (returns `MgVideo`). Its building blocks are available directly: `directograms()` factors motion magnitude into angular bins over time, like a spectrogram with angles replacing frequencies, and `impacts()` derives visual onset envelopes from directogram deceleration. Both return `MgFigure`.
+`warp_audiomotion_beats()` is explained on [Audio–Video Analysis](audio-video.md#beat-aligned-video-warp). Its building blocks are available directly: `directograms()` factors motion magnitude into angular bins over time, like a spectrogram with angles replacing frequencies, and `impacts()` derives visual onset envelopes from directogram deceleration. Both return `MgFigure`.
 
 ```python
 warp = mv.warp_audiomotion_beats('/path/to/audio.wav')
@@ -412,6 +430,7 @@ The anglegram's azimuth axis defaults to the ambisonic convention (+90° = left)
 Course chapters on the wiki:
 
 - [Chapter 4: Video-based Processes](https://github.com/fourMs/MGT-python/wiki/4-%E2%80%90-Video%E2%80%90based-Processes)
+- [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment#pulse-in-a-video-motion-tempo-and-levels): motion tempo and levels
 - [Chapter 5: The Effects of Filtering](https://github.com/fourMs/MGT-python/wiki/5-%E2%80%90-The-Effects-of-Filtering)
 - [Chapter 10: Pose and Motion Capture](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture)
 - [Chapter 15: 360 Video Anglegrams and AEM](https://github.com/fourMs/MGT-python/wiki/15-%E2%80%90-360-Video-Anglegrams-and-AEM)
@@ -421,20 +440,5 @@ API reference:
 - [_motionvideo](../musicalgestures/_motionvideo.md), [_filter](../musicalgestures/_filter.md), [_heatmap](../musicalgestures/_heatmap.md), [_spacetime](../musicalgestures/_spacetime.md), [_multishot](../musicalgestures/_multishot.md)
 - [_motiontempo](../musicalgestures/_motiontempo.md), [_motiondescriptors](../musicalgestures/_motiondescriptors.md), [_motionvectors](../musicalgestures/_motionvectors.md), [_eulerian](../musicalgestures/_eulerian.md)
 - [_sonification](../musicalgestures/_sonification.md), [_videograms](../musicalgestures/_videograms.md), [_ssm](../musicalgestures/_ssm.md), [_subtract](../musicalgestures/_subtract.md), [_grid](../musicalgestures/_grid.md), [_history](../musicalgestures/_history.md), [_blend](../musicalgestures/_blend.md)
-- [_pose](../musicalgestures/_pose.md), [_flow](../musicalgestures/_flow.md), [_blurfaces](../musicalgestures/_blurfaces.md), [_warp](../musicalgestures/_warp.md), [_directograms](../musicalgestures/_directograms.md), [_impacts](../musicalgestures/_impacts.md)
+- [_flow](../musicalgestures/_flow.md), [_blurfaces](../musicalgestures/_blurfaces.md), [_warp](../musicalgestures/_warp.md), [_directograms](../musicalgestures/_directograms.md), [_impacts](../musicalgestures/_impacts.md)
 - [_360video](../musicalgestures/_360video.md), [_anglegram](../musicalgestures/_anglegram.md)
-
-
-## A fan of moments through a recording
-
-```python
-fan, room = mg.multishot('take.mp4', n_bodies=20, n_candidates=20, select='even', colorize=True,
-                         opacity=0.3, background='average', allow_edge=True)
-mg.contact_sheet(['take.mp4'] * 20, at=list(np.linspace(60, 900, 20)), columns=4,
-                 labels=[f'{t:.0f} s' for t in np.linspace(60, 900, 20)])
-```
-
-Twenty evenly spaced moments, each body masked, tinted by time and laid at 30% opacity on the
-average image, show how posture and the angle of an instrument change across a recording; the
-contact sheet shows the same moments plainly, with their times. `allow_edge=True` keeps a
-performer whom the frame cuts.
