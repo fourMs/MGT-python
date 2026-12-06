@@ -8,6 +8,7 @@ The `MgVideo` class is the entry point for working with video files: it holds a 
 import musicalgestures as mg
 
 mv = mg.MgVideo('/path/to/video.mp4')
+mv = mg.MgVideo(mg.examples.dance)       # the dance video that ships with the package
 ```
 
 Returns an `MgVideo` object. Most common formats are accepted (MP4, AVI, MOV, MKV, etc.); see [Preprocessing](preprocessing.md) for the options applied at load time.

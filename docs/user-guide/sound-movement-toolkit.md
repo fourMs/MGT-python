@@ -1,7 +1,5 @@
 # Sound–Movement Analysis Toolkit
 
-The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
-
 Alongside the `MgVideo`/`MgAudio` methods, MGT-python has a lower-level toolkit of
 plain-numpy sound–movement analysis functions. They operate directly on arrays (onset times,
 trajectories, waveforms) with no video decoding or rendering, and all of them are
@@ -10,6 +8,8 @@ importable from `musicalgestures` except where noted. The explanations are in
 and
 [chapter 13](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit)
 of the wiki course.
+
+The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
 
 ## Peak-picking core
 
@@ -45,7 +45,7 @@ motion with the cycles.
 
 ![Pulse and cycle segmentation](../images/examples/pulse_segmentation.gif)
 
-## Cross-modal alignment
+## Aligning sound and motion
 
 ```python
 from musicalgestures import xcorr_lag, anchor_and_match, offset_stats
@@ -147,7 +147,7 @@ images.
 
 ## Further
 
-- [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment): the course treatment of peak-picking, cycle segmentation and cross-modal alignment
+- [Chapter 11: Pulse, Cycles and Alignment](https://github.com/fourMs/MGT-python/wiki/11-%E2%80%90-Pulse,-Cycles-and-Alignment): the course treatment of peak-picking, cycle segmentation and the alignment of sound and motion
 - [Chapter 13: Sound–Movement Analysis Toolkit](https://github.com/fourMs/MGT-python/wiki/13-%E2%80%90-Sound%E2%80%93Movement-Analysis-Toolkit): the course treatment of QoM, audio features, sway and physiology
 - API reference: [`_peaks`](../musicalgestures/_peaks.md), [`_pulse`](../musicalgestures/_pulse.md), [`_alignment`](../musicalgestures/_alignment.md), [`_qom`](../musicalgestures/_qom.md), [`_posture`](../musicalgestures/_posture.md), [`_physio`](../musicalgestures/_physio.md), [`_audiofeatures`](../musicalgestures/_audiofeatures.md), [`_mocap`](../musicalgestures/_mocap.md), [`_motionanalysis`](../musicalgestures/_motionanalysis.md)
 

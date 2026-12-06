@@ -1,8 +1,8 @@
 # Core Classes
 
-The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
-
 MGT-python is built around a small set of classes. `MgVideo` is the main entry point. The other classes are either returned by its methods or used as direct entry points for audio-only work.
+
+The examples assume familiarity with NumPy arrays and pandas DataFrames, which [NumPy for absolute beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) and [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) introduce.
 
 ## Class hierarchy
 

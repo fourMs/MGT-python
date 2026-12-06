@@ -10,6 +10,7 @@ threshold in pictures in [chapter 5](https://github.com/fourMs/MGT-python/wiki/0
 import musicalgestures as mg
 
 mv = mg.MgVideo('/path/to/video.avi')
+mv = mg.MgVideo(mg.examples.dance)   # or the dance video that ships with the package
 ```
 
 ## Choosing a method
@@ -19,29 +20,29 @@ mv = mg.MgVideo('/path/to/video.avi')
 | `motion()` | `MgVideo` | a motion video, both motiongrams, a motion plot and per-frame data in one call |
 | `motionvideo()`, `motiondata()`, `motionplots()` | `MgVideo`, path, `MgImage` | one of those outputs alone |
 | `motionscore()` | `float` | the average VMAF motion score |
-| `motiongrams()` | `MgList` | how **motion** (frame differences) is distributed in space over time |
-| `videograms()` | `MgList` | how the **raw pixel intensity** (the whole scene, not motion) is distributed in space over time |
-| `ssm()` on `MgVideo` | `MgList` or `MgImage` | self-similarity from **visual** features (`features='motiongrams'`/`'videograms'`) |
-| `ssm()` on `MgAudio` | `MgList` or `MgImage` | self-similarity from **audio** features (`features='spectrogram'`/`'chromagram'`/`'tempogram'`) |
+| `motiongrams()` | `MgList` | how motion (frame differences) is distributed in space over time |
+| `videograms()` | `MgList` | how the raw pixel intensity (the whole scene, not motion) is distributed in space over time |
+| `ssm()` on `MgVideo` | `MgList` or `MgImage` | self-similarity from visual features (`features='motiongrams'`/`'videograms'`) |
+| `ssm()` on `MgAudio` | `MgList` or `MgImage` | self-similarity from audio features (`features='spectrogram'`/`'chromagram'`/`'tempogram'`) |
 | `average()` | `MgImage` | a long-exposure mean of all frames; an alias for `blend(component_mode='average')` |
 | `blend()` | `MgImage` | all frames composited with a chosen mode (`'average'`, `'lighten'`, `'darken'`, …) |
-| `heatmap()`, `motion().average()` | `MgImage` | a motion-**density** image: where and how much motion happened (order-independent) |
-| `motionhistory()` | `MgImage` | a **Motion History Image**: when motion last happened (recency; order-dependent) |
-| `history()` | `MgVideo` | a **video** where each frame carries a trail of past frames |
-| `time_composite()` | `MgFigure` | one image of **where** motion was, coloured by **when** (spatial) |
-| `activity_raster()` | `MgFigure` | **when** each person or body region was active, one row each (temporal) |
-| `folded()` | `MgFigure` | whether motion **repeats**: the signal stacked with one period per row (temporal) |
-| `slitscan()` | `MgFigure` | **one pixel line** of every frame over time, sharp and in colour (spatial-temporal) |
-| `silhouette_waterfall()` | `MgFigure` | the **silhouette** profile cascading over a time axis (no pose needed) |
-| `silhouette_panels()` | `MgImage` | the person as a **silhouette in a row of panels** at regular intervals, with what they hold |
+| `heatmap()`, `motion().average()` | `MgImage` | a motion-density image: where and how much motion happened (order-independent) |
+| `motionhistory()` | `MgImage` | a Motion History Image: when motion last happened (recency; order-dependent) |
+| `history()` | `MgVideo` | a video where each frame carries a trail of past frames |
+| `time_composite()` | `MgFigure` | one image of where motion was, coloured by when (spatial) |
+| `activity_raster()` | `MgFigure` | when each person or body region was active, one row each (temporal) |
+| `folded()` | `MgFigure` | whether motion repeats: the signal stacked with one period per row (temporal) |
+| `slitscan()` | `MgFigure` | one pixel line of every frame over time, sharp and in colour (spatial-temporal) |
+| `silhouette_waterfall()` | `MgFigure` | the silhouette profile cascading over a time axis (no pose needed) |
+| `silhouette_panels()` | `MgImage` | the person as a silhouette in a row of panels at regular intervals, with what they hold |
 | `spacetime_volume()` | `MgFigure` | a 3D `(x, y, t)` silhouette point cloud |
 | `plate()` | `MgImage` | the empty room, as a median over frames sampled across the recording |
 | `multishot()` | `MgImage` | chronophotography: many moments in one picture; `stroboscope()` is a deprecated alias, removed at 2.0 |
 | `typical_frame()`, `draw_typical()` | dict, RGB array | the medoid frame of a stretch with the body's and the motion's occupancy ([`_frameaverage`](../musicalgestures/_frameaverage.md)) |
 | `subtract()` | `MgVideo` | background subtraction |
 | `grid()` | `MgImage` | evenly spaced frames in one image |
-| `motiontempo()` | `MgFigure` | one **motion** tempo: the level strongest in most windows of the beat range |
-| `motion_levels()` / `motion_tempogram()` | dict / `MgFigure` | every **periodicity** in the motion at once, from a repeated passage to the hands, and its picture over time |
+| `motiontempo()` | `MgFigure` | one motion tempo: the level strongest in most windows of the beat range |
+| `motion_levels()` / `motion_tempogram()` | dict / `MgFigure` | every periodicity in the motion at once, from a repeated passage to the hands, and its picture over time |
 | `motiondescriptors()` | `MgFigure` | scalar summaries of how something moves: motion energy, smoothness (SPARC), entropy, spectral descriptors |
 | `motionvectors()` | `MgVideo` | the codec's motion vectors drawn as arrows |
 | `motionvectordata()` | `MgMotionVectorData` | the same vectors as numbers, one row per frame |
@@ -59,7 +60,7 @@ mv = mg.MgVideo('/path/to/video.avi')
 | `impacts()` | `MgFigure` | visual onset envelopes |
 | `pose()` and the pose plots | `MgVideo`, `MgFigure` | skeletons; see [Pose Tracking](pose-tracking.md) |
 | `tempo_similarity()` and the other audio–motion reports | `MgFigure` | sound against motion; see [Audio–Video Analysis](audio-video.md) |
-| audio `tempo()` / `tempogram()` | `MgFigure` | the **audio** tempo or rhythmic periodicity; see [Audio Analysis](audio-analysis.md) |
+| audio `tempo()` / `tempogram()` | `MgFigure` | the audio tempo or rhythmic periodicity; see [Audio Analysis](audio-analysis.md) |
 
 ## Where, when, or both
 
@@ -67,9 +68,9 @@ A picture of motion answers one of three questions. [Chapter 4 of the wiki](http
 
 | Question | Pictures | What they leave out |
 |---|---|---|
-| **Spatial**: where in the frame was the motion? | `heatmap()`, `motionhistory()`, `time_composite()` | the course of events; `time_composite()` keeps it as colour |
-| **Temporal**: when was there motion, and does it repeat? | `motion()` plots, `activity_raster()`, `folded()`, `motiontempo()` | where in the frame it was |
-| **Spatial-temporal**: where along one axis, at each moment? | `motiongrams()`, `videograms()`, `slitscan()` | the other spatial axis |
+| Spatial: where in the frame was the motion? | `heatmap()`, `motionhistory()`, `time_composite()` | the course of events; `time_composite()` keeps it as colour |
+| Temporal: when was there motion, and does it repeat? | `motion()` plots, `activity_raster()`, `folded()`, `motiontempo()` | where in the frame it was |
+| Spatial-temporal: where along one axis, at each moment? | `motiongrams()`, `videograms()`, `slitscan()` | the other spatial axis |
 
 ```python
 mv.time_composite()                        # spatial: where, coloured by when (MgFigure)

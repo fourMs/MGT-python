@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pose_modes()` (`_posemodes`): sway modes by principal component analysis of chosen keypoints.
 - `function_spans()`, `function_summary()` and `ACTION_FUNCTIONS` (`_functions`).
 - `trim_to_performance()`, `performance_cut()` and `keyframe_times()` (`_trim`).
+- Documentation: guide pages open with what they are for and run on the bundled dance video; Concepts defines landmark (keypoint, marker), threshold, spectrogram, optical flow and the result objects; no bold inside table sentences on Video Analysis; "cross-modal" becomes "sound and motion" (2026-12-06).
 
 ## [1.33.0] — 2026-12-03
 

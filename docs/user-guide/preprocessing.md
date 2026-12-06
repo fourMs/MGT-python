@@ -1,6 +1,6 @@
 # Preprocessing
 
-All preprocessing is applied at load time by passing arguments to `MgVideo`. Steps execute in a fixed order: trim → skip → fix → rotate → contrast/brightness → crop → greyscale. The topic is taught in course form in [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/03-%E2%80%90-Preprocessing).
+Preprocessing cuts a recording down to the part under study (trimming, cropping, rotating, adjusting the picture) before any analysis sees it. All preprocessing is applied at load time by passing arguments to `MgVideo`. Steps execute in a fixed order: trim → skip → fix → rotate → contrast/brightness → crop → greyscale. The topic is taught in course form in [chapter 3 of the wiki](https://github.com/fourMs/MGT-python/wiki/03-%E2%80%90-Preprocessing).
 
 ## Trim, skip, rotate, adjust
 
@@ -9,6 +9,7 @@ import musicalgestures as mg
 
 mv = mg.MgVideo('/path/to/video.avi', starttime=5, endtime=15, skip=3,
                 rotate=90, contrast=100, brightness=20)
+mv = mg.MgVideo(mg.examples.dance, starttime=5, endtime=15)   # runs on the bundled dance video
 ```
 
 `starttime` and `endtime` are in seconds, and `skip=n` keeps every (n+1)th frame. `rotate` accepts any angle in degrees, including fractional values such as `5.31`. `contrast` and `brightness` are percentages in the range −100 to 100, where 0 leaves the video unchanged.

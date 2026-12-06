@@ -1,11 +1,12 @@
 # Audio Analysis
 
-The audio methods sit on `MgVideo.audio` and `MgAudio`. They return an `MgFigure`, save a PNG alongside the source file, and accept a `title` argument. The full tutorial is [chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/09-%E2%80%90-Audio%E2%80%90based-Processes).
+Waveforms, spectrograms and the other audio pictures show the sound of a recording, so that it can be read beside the motion. The audio methods sit on `MgVideo.audio` and `MgAudio`. They return an `MgFigure`, save a PNG alongside the source file, and accept a `title` argument. The full tutorial is [chapter 9 of the wiki](https://github.com/fourMs/MGT-python/wiki/09-%E2%80%90-Audio%E2%80%90based-Processes).
 
 ```python
 import musicalgestures as mg
 
-audio = mg.MgVideo('/path/to/video.avi').audio   # from a video
+audio = mg.MgVideo(mg.examples.dance).audio      # the sound of the bundled dance video
+audio = mg.MgVideo('/path/to/video.avi').audio   # or of another video
 audio = mg.MgAudio('/path/to/audio.mp3')         # or an audio file directly
 ```
 
@@ -32,7 +33,7 @@ Mel spectrogram of frequency content over time.
 
 ![Mel spectrogram of the dance example's audio](../images/examples/spectrogram.png)
 
-## MFCC
+## Timbre over time (MFCC)
 
 ```python
 audio.mfcc(n_mfcc=20).show()
@@ -43,7 +44,7 @@ Mel-frequency cepstral coefficients: the spectral envelope, the measured counter
 
 ![MFCC of the dance example's audio](../images/examples/mfcc.png)
 
-## Chromagram
+## Pitch classes over time (chromagram)
 
 ```python
 audio.chromagram().show()
@@ -55,7 +56,7 @@ Energy on the 12 pitch classes over time. `chroma_type` selects the algorithm: `
 
 ![Chromagram of the dance example's audio](../images/examples/chromagram.png)
 
-## HPSS
+## Separating harmonic and percussive sound (HPSS)
 
 ```python
 audio.hpss(residual=True).show()

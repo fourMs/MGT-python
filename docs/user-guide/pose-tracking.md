@@ -1,7 +1,7 @@
 # Pose Tracking
 
 MGT-python estimates pose from video and reads motion capture. It renders skeleton video,
-extracts landmark trajectories as numpy arrays, derives motion signals, segments postures, and
+extracts [landmark](../concepts.md#terms) trajectories (the tracked body points over time) as numpy arrays, derives motion signals, segments postures, and
 reads mocap files. What the results mean and how to read them is explained in
 [chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture).
 

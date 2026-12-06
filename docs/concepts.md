@@ -29,6 +29,21 @@ linked pages.
   landmarks, and their positions over time are landmark trajectories. See
   [Pose estimation, and swapping detectors](#pose-estimation-and-swapping-detectors)
   below and the [Pose Tracking](user-guide/pose-tracking.md) page.
+- **Landmark, keypoint, marker**: three names for one tracked point on the body. The
+  text says landmark. Function and parameter names also say keypoint
+  (`keypoint_trajectories()`) or marker (`marker_history`), and in motion capture the
+  point is a reflective marker on the skin.
+- **Threshold**: the smallest change between frames that counts as motion. Sensor noise
+  makes every pixel flicker a little, and the threshold keeps that flicker out of the
+  motion video and the measurements. [The Effects of Filtering](https://github.com/fourMs/MGT-python/wiki/05-%E2%80%90-The-Effects-of-Filtering)
+  shows what it does in pictures.
+- **Spectrogram**: a picture of sound with time along one axis and frequency along the
+  other, brighter where there is more energy. See [Audio Analysis](user-guide/audio-analysis.md).
+- **Optical flow**: the direction and speed of motion at points in the frame, estimated
+  from consecutive frames. Sparse flow follows a few points, dense flow covers every pixel.
+- **Result objects**: what an analysis hands back. `MgVideo` is a video, `MgAudio` a
+  sound, `MgImage` a saved picture, `MgFigure` a plot together with the numbers behind it,
+  and `MgList` several of these at once. See [Working with Results](user-guide/results.md).
 
 The [Gallery](gallery.md) shows a picture of each.
 
