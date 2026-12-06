@@ -131,10 +131,9 @@ segmentation is built to tell a detector trembling from a body moving.
 ## Where your literature connects
 
 - **Music research.** The motion/action/gesture levels come from the musical-gestures
-  literature (Jensenius, Wanderley, Godøy & Leman 2010; Jensenius, *Sound Actions*,
-  MIT Press 2022). Godøy's coarticulation work ties postures to action chunking as
+  literature (Jensenius et al., 2010; Jensenius, 2022). Godøy's coarticulation work (Godøy et al., 2010) ties postures to action chunking as
   goal postures. The visualisation tradition descends from the motiongram work
-  (Jensenius 2007).
+  (Jensenius, 2007).
 - **Psychology.** What this toolbox calls posture is the static configuration your
   literature measures as the bodily channel of expression (de Gelder 2006); what it
   calls a pose corresponds to a deliberately produced display, as in posed versus
@@ -150,3 +149,10 @@ segmentation is built to tell a detector trembling from a body moving.
   segmented and interpreted levels, with the caveat that this toolbox keeps
   segmentation and recognition deliberately apart, and treats meaning as out of scope
   for classifiers.
+
+## References
+
+- Godøy, R. I., Jensenius, A. R., & Nymoen, K. (2010). Chunking in Music by Coarticulation. *Acta Acoustica United with Acoustica*, 96(4), 690–700. https://doi.org/10.3813/AAA.918323
+- Jensenius, A. R. (2007). *Action–Sound: Developing Methods and Tools to Study Music-Related Body Movement* [PhD thesis]. University of Oslo. http://urn.nb.no/URN:NBN:no-18922
+- Jensenius, A. R., Wanderley, M. M., Godøy, R. I., & Leman, M. (2010). Musical gestures: Concepts and methods in research. In R. I. Godøy & M. Leman (Eds.), *Musical gestures: Sound, movement, and meaning* (pp. 12–35). Routledge. http://urn.nb.no/URN:NBN:no-62321
+- Jensenius, A. R. (2022). *Sound actions: Conceptualizing musical instruments*. MIT Press. https://mitpress.mit.edu/9780262544634/sound-actions/
