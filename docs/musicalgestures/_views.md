@@ -6,7 +6,7 @@ The other views in the toolbox show the signal of a long recording. These figure
 `Hierarchy` and the ELAN exporter, show the annotations made on it, which is what somebody
 annotating hours of video works with.
 
-## `tier_map`—where is there anything to look at
+## How `tier_map` works
 
 ![Tier map](../images/examples/tier_map.png)
 
@@ -14,7 +14,7 @@ Every tier as a density band across the recording. Brightness is the fraction of
 covered. Empty tiers are drawn as empty bands and not omitted, since the view is also meant to
 show what has *not* been annotated.
 
-## `concordance`—every instance of one category, side by side
+## How `concordance` works
 
 ![Concordance](../images/examples/concordance.png)
 
@@ -29,7 +29,7 @@ cap left out.
 Keyframes on the time axis with the annotation tiers beneath them, pinned to the same
 x-limits so a frame is never drawn above a span it does not belong to.
 
-## `structure_map`—where a recording repeats itself
+## How `structure_map` works
 
 ![Structure map](../images/examples/structure_map.png)
 
