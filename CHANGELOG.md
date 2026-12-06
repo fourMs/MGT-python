@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The waveform panel of `render_timeline()` and `speech_segments()` read the sound of a video file through `audio_source`, which extracts it with ffmpeg. librosa opens video only through audioread, which is not installed on Python 3.13 and later, so on those versions both raised `Format not recognised`. A test switches off librosa's audioread fallback so that it fails on any Python if this step is skipped (2026-12-06).
 - Tested on Python 3.13 and 3.14 as well as 3.10 to 3.12, on Linux, macOS and Windows. Two `pose_mocapgram` tests need `micromotion.mocapgram`, which is not in a micromotion release yet: release micromotion first and raise the `micromotion>=` pin to that version (2026-12-06).
+- `player_page()` refuses a video path with a leading slash on Windows too, where `Path('/home/x').is_absolute()` is false (2026-12-06).
+- The type check passes again under the pinned mypy 2.3.1: annotations in `_functions.py` and `_rodtrack.py`, typed `out` parameters in `_playerpage.py`, and a guard on the ffmpeg pipe in `_frameaverage.py` (2026-12-06).
 - `player_page()` keeps the reader's place while the video plays; only the comment list follows the playhead.
 - The classic `pose_mocapgram()` labels its columns with the true bin width, `round(bin_s * fs) / fs`, so the picture no longer ends early.
 

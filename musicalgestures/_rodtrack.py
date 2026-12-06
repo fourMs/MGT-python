@@ -29,6 +29,8 @@ jitter enters the length, so an anchor from a pose model should be smoothed firs
 """
 from __future__ import annotations
 
+from typing import Any
+
 import subprocess
 
 import numpy as np
@@ -350,8 +352,8 @@ def track_rod_tip(video, anchor, times, anchor_size, hint=None, windows=None,
         windows = [(float(np.nanmin(times)), float(np.nanmax(times)))]
     hint = None if hint is None else np.asarray(hint, float)
 
-    out = dict(time=[], tip=[], anchor=[], length=[], angle=[], coverage=[])
-    kw = dict(r_min=r_min, r_max=r_max, band=band, gap=gap, win=win, min_density=min_density,
+    out: dict[str, list] = dict(time=[], tip=[], anchor=[], length=[], angle=[], coverage=[])
+    kw: dict[str, Any] = dict(r_min=r_min, r_max=r_max, band=band, gap=gap, win=win, min_density=min_density,
               start_max=start_max, min_coverage=min_coverage)
     for (a, b) in windows:
         a, b = float(a), float(b)

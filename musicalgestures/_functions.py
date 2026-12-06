@@ -99,7 +99,7 @@ def function_summary(spans, windows) -> dict:
     """
     out = {}
     for name, (a, b) in windows.items():
-        res = {}
+        res: dict = {}
         dur = float(b - a)
         for s in spans:
             lo, hi = max(a, s["start"]), min(b, s["end"])

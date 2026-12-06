@@ -99,7 +99,8 @@ def _num(v, nd=3):
 
 def _take_payload(tk, max_points):
     video = str(tk["video"])
-    if Path(video).is_absolute() or ":" in video.split("/")[0]:
+    # a leading slash is absolute on every system, though Windows reads "/home/x" as relative
+    if Path(video).is_absolute() or video.startswith(("/", "\\")) or ":" in video.split("/")[0]:
         raise ValueError(f"the video must be a relative path beside the page, not {video!r}")
     out = dict(label=str(tk.get("label", video)), video=video,
                duration=float(tk["duration"]), offset=float(tk.get("offset", 0.0)))
@@ -168,7 +169,7 @@ def _take_payload(tk, max_points):
     return out
 
 
-def player_page(out, takes, title: str = "Recording", description: str = "",
+def player_page(out: str | Path, takes, title: str = "Recording", description: str = "",
                 sync=None, legend=None, max_points: int = 20000, pair=None,
                 trails: bool = True, labels: dict | None = None, description_label: str | None = None,
                 fold_over: int = 200):
@@ -248,7 +249,7 @@ def _esc(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
-def player_proxy(video, out, height: int = 720, fps: float | None = None,
+def player_proxy(video, out: str | Path, height: int = 720, fps: float | None = None,
                  hwaccel: str | None = None, crf: int = 23) -> Path:
     """An H.264 and AAC copy of a video that every browser plays, for `player_page`.
 

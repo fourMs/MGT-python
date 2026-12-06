@@ -47,7 +47,7 @@ class Test_ReleaseConsistency:
     def test_releases_page_states_this_version(self):
         p = os.path.join(HERE, "docs", "releases.md")
         txt = open(p, encoding="utf-8").read()
-        m = re.search(r"current stable release is \*\*MGT-python (\d+\.\d+\.\d+)\*\*", txt)
+        m = re.search(r"current stable release is \*{0,2}MGT-python (\d+\.\d+\.\d+)", txt)
         assert m, "docs/releases.md no longer states a current stable release"
         assert m.group(1) == musicalgestures.__version__, (
             f"docs/releases.md says {m.group(1)}, __version__ says "

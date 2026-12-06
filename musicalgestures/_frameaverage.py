@@ -210,6 +210,7 @@ def average_image(video, start: float | None = None, end: float | None = None, w
           ["-ss", f"{a:.3f}", "-i", str(video), "-t", f"{b - a:.3f}", "-vf", f"fps={rate:.6f},scale={width}:{h}",
            "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    assert p.stdout is not None
     total, n, size = np.zeros((h, width, 3)), 0, width * h * 3
     try:
         while True:
