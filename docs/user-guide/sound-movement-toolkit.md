@@ -96,8 +96,9 @@ print(metrics['path_len'], metrics['area95'], metrics['ap_ml_sd_ratio'])
 ```
 
 Returns CoP path length and rate, the 95% confidence-ellipse area, ML/AP ranges, SDs and
-their ratios, and mean sway frequency per axis. The complexity and direction measures
-(`stabilogram_diffusion()`, `dfa()`, `sample_entropy()`, `sway_orientation()`, ...) are
+their ratios, and mean sway frequency per axis (Prieto et al., 1996). The complexity and direction measures
+(`stabilogram_diffusion()` after Collins & De Luca, 1993; `dfa()` after Peng et al., 1994;
+`sample_entropy()` after Richman & Moorman, 2000; `sway_orientation()`, ...) are
 implemented in micromotion and re-exported here.
 
 ## Physiology features
@@ -142,8 +143,11 @@ images.
 ## References
 
 - Camurri, A., Mazzarino, B., & Volpe, G. (2004). Analysis of Expressive Gesture: The EyesWeb Expressive Gesture Processing Library. In *Gesture-based Communication in Human-Computer Interaction, LNAI 2915* (pp. 460–467). Berlin Heidelberg: Springer-Verlag. http://link.springer.com/chapter/10.1007/978-3-540-24598-8_42
-- González Sánchez, V., Zelechowska, A., & Jensenius, A. R. (2018). Correspondences Between Music and Involuntary Human Micromotion During Standstill. *Frontiers in Psychology*, 9(1382). https://doi.org/10.3389/fpsyg.2018.01382
-- González Sánchez, V., Żelechowska, A., & Jensenius, A. R. (2020). Analysis of the Movement-Inducing Effects of Music through the Fractality of Head Sway during Standstill. *Journal of Motor Behavior*, 52(6), 734–749. https://doi.org/10.1080/00222895.2019.1689909
+- Collins, J. J., & De Luca, C. J. (1993). Open-loop and closed-loop control of posture: A random-walk analysis of center-of-pressure trajectories. *Experimental Brain Research*, 95(2), 308–318. https://doi.org/10.1007/BF00229788
+- González Sánchez, V. E., Żelechowska, A., & Jensenius, A. R. (2018). Correspondences Between Music and Involuntary Human Micromotion During Standstill. *Frontiers in Psychology*, 9, 1382. https://doi.org/10.3389/fpsyg.2018.01382
+- González Sánchez, V. E., Żelechowska, A., & Jensenius, A. R. (2020). Analysis of the Movement-Inducing Effects of Music through the Fractality of Head Sway during Standstill. *Journal of Motor Behavior*, 52(6), 734–749. https://doi.org/10.1080/00222895.2019.1689909
 - Jensenius, A. R., Bjerkestrand, K. A. V., & Johnson, V. (2014). How still is still? Exploring human standstill for artistic applications. *International Journal of Arts and Technology*, 7(2/3), 207–222. https://doi.org/10.1504/IJART.2014.060943
-- Prieto, T. E., Myklebust, J. B., & Myklebust, B. M. (1993). Characterization and modeling of postural steadiness in the elderly: a review. *IEEE Transactions on Rehabilitation Engineering*, 1(1), 26–34. https://doi.org/10.1109/86.242405
+- Peng, C.-K., Buldyrev, S. V., Havlin, S., Simons, M., Stanley, H. E., & Goldberger, A. L. (1994). Mosaic organization of DNA nucleotides. *Physical Review E*, 49(2), 1685–1689. https://doi.org/10.1103/PhysRevE.49.1685
+- Prieto, T. E., Myklebust, J. B., Hoffmann, R. G., Lovett, E. G., & Myklebust, B. M. (1996). Measures of postural steadiness: differences between healthy young and elderly adults. *IEEE Transactions on Biomedical Engineering*, 43(9), 956–966. https://doi.org/10.1109/10.532130
 - Riaz, M., Upham, F., Burnim, K., Bishop, L., & Jensenius, A. R. (2023). Comparing inertial motion sensors for capturing human micromotion. *Proceedings of the sound and music computing conference 2023*. https://doi.org/10.5281/zenodo.8316051
+- Richman, J. S., & Moorman, J. R. (2000). Physiological time-series analysis using approximate entropy and sample entropy. *American Journal of Physiology-Heart and Circulatory Physiology*, 278(6), H2039–H2049. https://doi.org/10.1152/ajpheart.2000.278.6.H2039

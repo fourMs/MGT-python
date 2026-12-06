@@ -32,7 +32,8 @@ of Caffe weights, are slow without CUDA and need `opencv-python<5`), `style`
 with the same `model` and `threshold` reuse the keypoints). Two summary images are attached to
 the result, `pv.average_pose` and `pv.trajectories`, each with a stats CSV;
 `trajectory_background` (`'black'`/`'white'`/`'transparent'`) and `trajectory_labels=True`
-control the trajectories render. Without MediaPipe, `pose()` falls back to OpenPose
+control the trajectories render. The default backend is MediaPipe (Lugaresi et al., 2019) with the 33-landmark BlazePose model
+(Bazarevsky et al., 2020). Without MediaPipe, `pose()` falls back to OpenPose (Cao et al., 2021)
 `body_25`, and on OpenCV 5 the OpenPose backends raise `MgDependencyError`.
 
 `extract_pose_landmarks()` needs MediaPipe and returns a dict whose `landmarks` array is
@@ -142,7 +143,7 @@ from musicalgestures import normalise_poses
 normalised = normalise_poses(traj['landmarks'])   # (F, L, 2), pelvis-centred, torso-scaled
 ```
 
-`normalise_poses()` is detector-agnostic: it recognises MediaPipe-33, YOLO/COCO-17 and
+`normalise_poses()` is detector-agnostic: it recognises MediaPipe-33, YOLO/COCO-17 (Maji et al., 2022) and
 the OpenPose skeletons by landmark count, and takes explicit `anchors` for anything else.
 Frames the detector missed come back as `NaN`, never interpolated.
 
@@ -217,7 +218,11 @@ where `musicalgestures.dominant_frequency` is a different function.
 
 ## References
 
+- Bazarevsky, V., Grishchenko, I., Raveendran, K., Zhu, T., Zhang, F., & Grundmann, M. (2020). BlazePose: On-device Real-time Body Pose tracking. *arXiv*. https://doi.org/10.48550/arXiv.2006.10204
 - Burger, B., & Toiviainen, P. (2013). MoCap Toolbox - A Matlab toolbox for computational analysis of movement data. *Proceedings of the Sound and Music Computing Conference*, 172–178. https://jyx.jyu.fi/dspace/handle/123456789/42837
-- Jensenius, A. R., Skogstad, S., Nymoen, K., Torresen, J., & Høvin, M. E. (2009). Reduced displays of multidimensional motion capture data sets of musical performance. *Proceedings of the Conference of the European Society for the Cognitive Sciences of Music*.
+- Cao, Z., Hidalgo, G., Simon, T., Wei, S.-E., & Sheikh, Y. (2021). OpenPose: Realtime Multi-Person 2D Pose Estimation Using Part Affinity Fields. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 43(1), 172–186. https://doi.org/10.1109/TPAMI.2019.2929257
+- Jensenius, A. R., Skogstad, S., Nymoen, K., Godøy, R. I., Torresen, J., & Høvin, M. E. (2009). Reduced displays of multidimensional motion capture data sets of musical performance. *Proceedings of the Conference of the European Society for the Cognitive Sciences of Music*.
 - Jensenius, A. R., Wanderley, M. M., Godøy, R. I., & Leman, M. (2010). Musical gestures: Concepts and methods in research. In R. I. Godøy & M. Leman (Eds.), *Musical gestures: Sound, movement, and meaning* (pp. 12–35). Routledge. http://urn.nb.no/URN:NBN:no-62321
+- Lugaresi, C., Tang, J., Nash, H., McClanahan, C., Uboweja, E., Hays, M., Zhang, F., Chang, C.-L., Yong, M. G., Lee, J., Chang, W.-T., Hua, W., Georg, M., & Grundmann, M. (2019). MediaPipe: A Framework for Building Perception Pipelines. *arXiv*. https://doi.org/10.48550/arXiv.1906.08172
+- Maji, D., Nagori, S., Mathew, M., & Poddar, D. (2022). YOLO-Pose: Enhancing YOLO for Multi Person Pose Estimation Using Object Keypoint Similarity Loss. *arXiv*. https://doi.org/10.48550/arXiv.2204.06806
 - Wade, L., Needham, L., McGuigan, P., & Bilzon, J. (2022). Applications and limitations of current markerless motion capture methods for clinical gait biomechanics. *PeerJ*, 10, e12995. https://doi.org/10.7717/peerj.12995
