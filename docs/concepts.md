@@ -135,14 +135,14 @@ segmentation is built to tell a detector trembling from a body moving.
   goal postures. The visualisation tradition descends from the motiongram work
   (Jensenius, 2007).
 - **Psychology.** What this toolbox calls posture is the static configuration your
-  literature measures as the bodily channel of expression (de Gelder 2006); what it
+  literature measures as the bodily channel of expression (De Gelder, 2006); what it
   calls a pose corresponds to a deliberately produced display, as in posed versus
   spontaneous expressions. Annotation, co-occurrence, and the segmentation layers are
   the bridge from video to codeable units.
 - **Human movement science.** The countable, configurational sense of posture used
   here matches ISO 11226 ("position of body segments and joints"); postural control
   and sway in your sense live in the balance functions, which quantify the dynamics
-  of maintaining quiet stance (Prieto et al. 1996). Landmark trajectories from video
+  of maintaining quiet stance (Prieto et al., 1996). Landmark trajectories from video
   are positions in the kinematic sense and can feed your own pipelines directly.
 - **Computer science.** Pose estimation output sits at the measurement level;
   recognition hierarchies (action primitives, actions, activities) map onto the
@@ -152,7 +152,9 @@ segmentation is built to tell a detector trembling from a body moving.
 
 ## References
 
+- De Gelder, B. (2006). Towards the neurobiology of emotional body language. *Nature Reviews Neuroscience*, 7(3), 242–249. https://doi.org/10.1038/nrn1872
 - Godøy, R. I., Jensenius, A. R., & Nymoen, K. (2010). Chunking in Music by Coarticulation. *Acta Acoustica United with Acoustica*, 96(4), 690–700. https://doi.org/10.3813/AAA.918323
 - Jensenius, A. R. (2007). *Action–Sound: Developing Methods and Tools to Study Music-Related Body Movement* [PhD thesis]. University of Oslo. http://urn.nb.no/URN:NBN:no-18922
 - Jensenius, A. R., Wanderley, M. M., Godøy, R. I., & Leman, M. (2010). Musical gestures: Concepts and methods in research. In R. I. Godøy & M. Leman (Eds.), *Musical gestures: Sound, movement, and meaning* (pp. 12–35). Routledge. http://urn.nb.no/URN:NBN:no-62321
 - Jensenius, A. R. (2022). *Sound actions: Conceptualizing musical instruments*. MIT Press. https://mitpress.mit.edu/9780262544634/sound-actions/
+- Prieto, T. E., Myklebust, J. B., Hoffmann, R. G., Lovett, E. G., & Myklebust, B. M. (1996). Measures of postural steadiness: differences between healthy young and elderly adults. *IEEE Transactions on Biomedical Engineering*, 43(9), 956–966. https://doi.org/10.1109/10.532130
