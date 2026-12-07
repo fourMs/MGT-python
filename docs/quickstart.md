@@ -278,7 +278,7 @@ MGT-python creates several types of output files:
 ### Image Files
 - `*_average.png`: Average of all frames
 - `*_mgh.png`: y-motiongram
-- `*_mgv.png`: x-motiongram
+- `*_mgv.png`: x-motiongram ([Motiongram names](concepts.md#motiongram-names) compares the two)
 
 ### Data Files
 - `*_motion.csv`: Numerical motion data

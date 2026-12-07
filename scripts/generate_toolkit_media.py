@@ -331,27 +331,27 @@ def make_motiongram() -> None:
 
     clip = dancer_clip(8, 48, "clip_gram.avi")
     gray = decode_gray(clip, 10.0, 320)
-    mg_h = motiongram_data(gray, orientation="horizontal")  # (W, T-1)
-    mg_v = motiongram_data(gray, orientation="vertical")    # (H, T-1)
-    for gram in (mg_h, mg_v):  # suppress codec noise, lift faint motion
+    mg_x = motiongram_data(gray, orientation="x")  # (W, T-1)
+    mg_y = motiongram_data(gray, orientation="y")  # (H, T-1)
+    for gram in (mg_x, mg_y):  # suppress codec noise, lift faint motion
         gram[gram < 0.03] = 0.0
     gamma = 0.5
-    T = mg_h.shape[1]
+    T = mg_x.shape[1]
     dur = T / 10.0
 
     n_frames, fps = 72, 12
-    n_h = 40           # horizontal build-up
-    n_hold, n_v = 8, 16
+    n_x = 40           # x-motiongram build-up
+    n_hold, n_y = 8, 16
 
     def draw(fig, i):
         ax = fig.add_subplot(111)
         fig.subplots_adjust(left=0.10, right=0.97, top=0.88, bottom=0.15)
-        if i < n_h + n_hold:
-            gram, label, ylab = mg_h, "'horizontal'", "image column"
-            frac = min(1.0, i / (n_h - 1))
+        if i < n_x + n_hold:
+            gram, label, ylab = mg_x, "'x'", "image column"
+            frac = min(1.0, i / (n_x - 1))
         else:
-            gram, label, ylab = mg_v, "'vertical'", "image row"
-            frac = min(1.0, (i - n_h - n_hold) / (n_v - 1))
+            gram, label, ylab = mg_y, "'y'", "image row"
+            frac = min(1.0, (i - n_x - n_hold) / (n_y - 1))
         _style(ax, f"motiongram_data(frames, orientation={label})")
         k = max(2, int(frac * T))
         ax.imshow(gram[:, :k] ** gamma, cmap="inferno", aspect="auto",

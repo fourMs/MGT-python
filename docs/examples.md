@@ -146,9 +146,9 @@ def analyze_video_batch(video_pattern):
 # results = analyze_video_batch('videos/*.mp4')
 ```
 
-![The same call over three clips: one motiongram each](images/examples/batch_motiongrams.png)
+![The same call over three clips: one y-motiongram each](images/examples/batch_motiongrams.png)
 
-*The same call over three clips: one motiongram each.*
+*The same call over three clips: one y-motiongram each.*
 
 ### Detailed Audio Analysis
 
@@ -271,9 +271,9 @@ dec  = mv.resample(skip=2)        # discard 2 frames for every one kept
 mv25.show()
 ```
 
-![The same recording's motiongram before and after resample(skip=2)](images/examples/resample_comparison.png)
+![The same recording's y-motiongram before and after resample(skip=2)](images/examples/resample_comparison.png)
 
-*The same recording's motiongram before and after resample(skip=2).*
+*The same recording's y-motiongram before and after resample(skip=2).*
 
 ### Motion descriptors
 
@@ -493,13 +493,13 @@ The pictures show the outputs of the methods in the examples. The [Gallery](gall
 
 ![y-motiongram](images/examples/motiongram_h.png)
 
-*`mv.motiongrams()[1]`: motion collapsed over rows, time on the x-axis.*
+*`mv.motiongrams()[1]`: vertical position kept, time running to the right.*
 
 **x-motiongram**
 
 ![x-motiongram](images/examples/motiongram_v.png)
 
-*`mv.motiongrams()[0]`: motion collapsed over columns, time on the y-axis.*
+*`mv.motiongrams()[0]`: horizontal position kept, time running downward.*
 
 **Motion history**
 

@@ -7,8 +7,8 @@ open the page that describes the function behind it.
 
 | | | |
 |---|---|---|
-| [![Motion video](images/examples/motion.gif)](user-guide/video-analysis.md) | [![Motiongram](images/examples/motiongram_v.png)](user-guide/video-analysis.md) | [![Videogram](images/examples/videogram_v.png)](user-guide/video-analysis.md) |
-| motion video | motiongram | videogram |
+| [![Motion video](images/examples/motion.gif)](user-guide/video-analysis.md) | [![x-motiongram](images/examples/motiongram_v.png)](user-guide/video-analysis.md) | [![Videogram](images/examples/videogram_v.png)](user-guide/video-analysis.md) |
+| motion video | x-motiongram | videogram |
 | [![Average image](images/examples/average.png)](user-guide/video-analysis.md) | [![History video](images/examples/history.gif)](user-guide/video-analysis.md) | [![Motion heatmap](images/examples/heatmap.png)](user-guide/video-analysis.md) |
 | average image | history video | motion heatmap |
 | [![Multishot, evenly sampled](images/examples/stroboscope.png)](user-guide/video-analysis.md) | [![Silhouette waterfall](images/examples/silhouette_waterfall.png)](user-guide/video-analysis.md) | [![Motion history image](images/examples/motionhistory.png)](user-guide/video-analysis.md) |

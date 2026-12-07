@@ -137,13 +137,14 @@ The array-level pose workflow (`extract_pose_landmarks()`, `limb_speed_from_land
 ```python
 from musicalgestures import motiongram_data
 
-mgv = motiongram_data(frames, orientation='vertical')     # image row vs. time
-mgh = motiongram_data(frames, orientation='horizontal')   # image column vs. time
+mgy = motiongram_data(frames, orientation='y')   # y-motiongram: image row against time
+mgx = motiongram_data(frames, orientation='x')   # x-motiongram: image column against time
 ```
 
 `motiongram_data()` (in `_motionanalysis`) computes a motiongram as a plain numpy array from
 a stack of greyscale frames, the data counterpart of `MgVideo.motiongrams()`'s rendered
-images.
+images. Both orientations return time along the second axis; [Motiongram names](../concepts.md#motiongram-names)
+compares the two.
 
 ![Motiongram data of the dance example, in both orientations](../images/examples/motiongram_orientation.gif)
 

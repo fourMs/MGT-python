@@ -789,7 +789,7 @@ def make_pages() -> None:
     take = dict(label="Dancer", video=os.path.basename(proxy), duration=dur,
                 sections=[dict(name="first half", start=0.0, end=dur / 2),
                           dict(name="second half", start=dur / 2, end=dur)],
-                strips=[dict(name="vertical motiongram", image=gram, start=0.0, end=dur,
+                strips=[dict(name="y-motiongram", image=gram, start=0.0, end=dur,
                              cmap="magma", origin="upper")],
                 curves=[dict(name="wrist speed", t=t, y=speed, unit="px/s", colour=AQUA)],
                 keypoints=dict(names=["nose", "left wrist", "right wrist", "left ankle",
@@ -798,7 +798,7 @@ def make_pages() -> None:
                 summary=f"{len(notes)} held postures found by segment_postures().")
     html = player_page(os.path.join(page_dir, "player.html"), [take],
                        title="Dancer", description="The bundled dancer example with its "
-                       "vertical motiongram, wrist speed and held postures.")
+                       "y-motiongram, wrist speed and held postures.")
     screenshot(str(html), "dancer_player_page.png", size=(1400, 1060), preload_auto=True)
 
     # --- zoom page, from an mp4 copy so the browser can play it
@@ -822,7 +822,7 @@ def make_pages() -> None:
     rows = [dict(kind="cqt", label="pitch (constant-Q)", height=2.0, **cq),
             dict(kind="line", label="loudness (dB re median)", t=loud["t"], y=loud["rel_db"],
                  ref=0.0, fill=True),
-            dict(kind="motiongram", label="vertical motiongram", height=1.4, image=gram[::-1],
+            dict(kind="motiongram", label="y-motiongram", height=1.4, image=gram[::-1],
                  extent=(0.0, dur), ends=("floor", "top")),
             dict(kind="lines", label="height above hips\n(torso lengths)", height=1.2,
                  lines=[dict(t=t, y=(hips - lm[:, R_WR, 1]) / unit, colour=BLUE,

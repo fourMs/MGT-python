@@ -30,12 +30,12 @@ Supported key values:
 | `'motion'` | Motion video |
 | `'history'` | History video |
 | `'motionhistory'` | Motion history video (chained) |
-| `'horizontal'` | Horizontal-motion motiongram/videogram |
-| `'vertical'` | Vertical-motion motiongram/videogram |
-| `'mgh'` / `'vgh'` | Horizontal motiongram / videogram (alias of `'horizontal'`) |
-| `'mgv'` / `'vgv'` | Vertical motiongram / videogram (alias of `'vertical'`) |
-| `'mgx'` / `'mgy'` | Literal x / y motiongram file (legacy) |
-| `'vgx'` / `'vgy'` | Literal x / y videogram file (legacy) |
+| `'horizontal'` | The wide picture, time running to the right: the y-motiongram, or the videogram drawn the same way |
+| `'vertical'` | The tall picture, time running downward: the x-motiongram, or the videogram drawn the same way |
+| `'mgh'` / `'vgh'` | y-motiongram / its videogram (alias of `'horizontal'`) |
+| `'mgv'` / `'vgv'` | x-motiongram / its videogram (alias of `'vertical'`) |
+| `'mgx'` / `'mgy'` | x-motiongram / y-motiongram (legacy) |
+| `'vgx'` / `'vgy'` | x / y videogram (legacy) |
 | `'ssm'` | Self-similarity matrix |
 | `'blend'` | Blended image |
 | `'plot'` | Motion plot image |

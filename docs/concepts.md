@@ -13,9 +13,10 @@ linked pages.
   stands still turns black, and everything that moves shows up as a bright outline.
 - **Motiongram**: one image that shows a whole motion video over time. Each frame of the
   motion video is squeezed into a single line, and the lines are laid side by side, so
-  a lifted arm becomes a streak, much as a spectrogram shows sound over time. The
-  x-motiongram keeps the horizontal position (a tall picture), the y-motiongram the
-  vertical position (a wide picture).
+  a lifted arm becomes a streak, much as a spectrogram shows sound over time. A
+  motiongram is named by the position it keeps: the x-motiongram keeps horizontal
+  position, the y-motiongram vertical position. The two are compared in
+  [Motiongram names](#motiongram-names).
 - **Videogram**: the same squeezing done to the original video, so the picture shows what
   the camera saw, compressed into one image.
 - **Average image**: all frames of a video blended into one, like a long-exposure
@@ -46,6 +47,24 @@ linked pages.
   and `MgList` several of these at once. See [Working with Results](user-guide/results.md).
 
 The [Gallery](gallery.md) shows a picture of each.
+
+## Motiongram names
+
+A motiongram is named by the image axis whose position it keeps. The other axis is averaged
+away, and time takes its place.
+
+| Name | Position kept | Motion it shows | Shape of the picture | File suffix | `show()` key |
+|---|---|---|---|---|---|
+| x-motiongram | horizontal (image column against time) | sideways travel | one row per frame, time running downward, as wide as the video; tall once the clip has more frames than the video has columns | `_mgv.png` (`_mgx_ffmpeg.png` from `motiongrams_ffmpeg()`) | `'vertical'`, `'mgv'` or `'mgx'`; item 0 of `motiongrams()` |
+| y-motiongram | vertical (image row against time) | up-and-down motion | one column per frame, time running to the right, as high as the video; wide once the clip has more frames than the video has rows | `_mgh.png` (`_mgy_ffmpeg.png` from `motiongrams_ffmpeg()`) | `'horizontal'`, `'mgh'` or `'mgy'`; item 1 of `motiongrams()` |
+
+The file suffixes and the `show()` keys `'vertical'` and `'horizontal'` name the direction
+time runs in the picture, not the motion shown. The `orientation` argument of
+`motiongram_data()` takes `'x'` or `'y'`; its deprecated values `'vertical'` and
+`'horizontal'` name the motion shown, so `'vertical'` there means the y-motiongram. The
+array `motiongram_data()` returns has time along its second axis for both orientations.
+`motion()` keeps the two pictures as `motiongram_x_image` and `motiongram_y_image`.
+Videograms follow the same names and suffixes (`_vgv.png`, `_vgh.png`).
 
 ## Two rows, three levels
 

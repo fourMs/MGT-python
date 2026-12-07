@@ -22,9 +22,12 @@ wrists, then eight hand points, then hips, knees, ankles, feet. Plotted that way
 four rows in three places and the picture says nothing. Ordered anatomically a moving limb
 is a contiguous band, and the axis reads *head / arms / hands / torso / legs*.
 
-`posegram_spatial()` puts image position on the vertical axis, as an x-motiongram
-does. A body crossing the frame draws the same diagonal in both, so the
-two can be read against each other. Where they disagree, either the pixels saw
+`posegram_spatial()` puts image position on the vertical axis and time along the horizontal
+axis. With `axis='vertical'` (the default) it bins the landmarks by height, as the
+y-motiongram does, and a raised arm draws the same arc in both. With `axis='horizontal'` it
+bins them by sideways position, as the x-motiongram does, turned so that time runs to the
+right, and a body crossing the frame draws the same slant in both. Either way the two can be
+read against each other. Where they disagree, either the pixels saw
 something the pose model missed or the model invented something the pixels do not support.
 
 `weight='speed'` is the motiongram's own quantity and the comparable one. `weight='presence'`

@@ -156,12 +156,16 @@ On long recordings, `mv.motion(motion_analysis='qom', save_motiongrams=False)` i
 motiongrams = mv.motiongrams()        # returns MgList[MgImage, MgImage]
 motiongrams[0].show()                 # x-motiongram (…_mgv.png)
 motiongrams[1].show()                 # y-motiongram (…_mgh.png)
-motiongrams.show(key='horizontal')    # select a panel by orientation
-mv.show(key='vertical')               # shorthand from the source MgVideo
+motiongrams.show(key='horizontal')    # the y-motiongram, the picture with time running right
+mv.show(key='vertical')               # the x-motiongram, from the source MgVideo
 ```
 
+The x-motiongram keeps horizontal position and shows sideways travel; the y-motiongram keeps
+vertical position and shows up-and-down motion. [Motiongram names](../concepts.md#motiongram-names)
+gives the shapes, file suffixes and `show()` keys of both.
+
 ![x-motiongram of the dance example](../images/examples/motiongram_v.png)
-*x-motiongram: horizontal motion collapsed onto the x-axis, stacked top→bottom over time.*
+*x-motiongram: horizontal position across, time running downward, so sideways travel draws a slant.*
 
 ## Motion heatmap
 
@@ -299,7 +303,7 @@ evm.show()
 `sonomotiongram()` returns an [`MgAudio`](audio-analysis.md), with the rendered WAV at `.filename`; [Audio–Video Analysis](audio-video.md#sonification-motion-sound) explains it.
 
 ```python
-son = mv.sonomotiongram(sonogram='vertical')   # or 'horizontal'
+son = mv.sonomotiongram(sonogram='vertical')   # the y-motiongram; 'horizontal' for the x-motiongram
 son.spectrogram().show()
 ```
 

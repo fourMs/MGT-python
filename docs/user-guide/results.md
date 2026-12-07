@@ -141,9 +141,9 @@ explained with an example in [chapter 12 of the wiki](https://github.com/fourMs/
 See [`_playerpage`](../musicalgestures/_playerpage.md), [`_coherent`](../musicalgestures/_coherent.md)
 and [`_trim`](../musicalgestures/_trim.md).
 
-![A player page for the dancer, with keypoints on the video, a vertical motiongram, wrist speed and held postures](../images/examples/dancer_player_page.png)
+![A player page for the dancer, with keypoints on the video, a y-motiongram, wrist speed and held postures](../images/examples/dancer_player_page.png)
 
-![The dancer's music as a constant-Q spectrum and relative loudness, above a vertical motiongram and the heights of the wrists, on one time axis](../images/examples/dancer_coherent.png)
+![The dancer's music as a constant-Q spectrum and relative loudness, above a y-motiongram and the heights of the wrists, on one time axis](../images/examples/dancer_coherent.png)
 
 ## Further
 

@@ -29,7 +29,7 @@ via an inverse STFT (Griffin–Lim; Griffin & Lim, 1984). It returns an [`MgAudi
 or played.
 
 ```python
-son = mv.sonomotiongram(sonogram='vertical')   # or 'horizontal' — returns MgAudio
+son = mv.sonomotiongram(sonogram='vertical')   # the y-motiongram as sound; 'horizontal' for the x-motiongram
 son.waveform().show()
 son.spectrogram().show()
 # rendered WAV at son.filename

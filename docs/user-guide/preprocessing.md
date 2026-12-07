@@ -45,7 +45,7 @@ dec  = mv.resample(skip=2)         # discard 2 frames for every one kept
 
 `resample()` returns a new `MgVideo` and leaves the original untouched. When operations are combined they apply in order `skip` → `speed`/`fps`. The output name defaults to the input name with a `_resampled` suffix, and `target_name` and `overwrite` work as for the other methods.
 
-![The same recording's motiongram before and after resample(skip=2)](../images/examples/resample_comparison.png)
+![The same recording's y-motiongram before and after resample(skip=2)](../images/examples/resample_comparison.png)
 
 ## Keep intermediate files
 
