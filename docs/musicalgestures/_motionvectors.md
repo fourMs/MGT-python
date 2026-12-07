@@ -3,7 +3,7 @@
 These functions read the motion vectors an inter-frame codec has already stored in a video,
 so that motion is not computed again. What the pictures show, how far the vectors can be trusted
 and which files carry them is explained in
-[chapter 4 of the wiki](https://github.com/fourMs/MGT-python/wiki/04-%E2%80%90-Video%E2%80%90based-Processes#surveying-a-lot-of-material).
+[chapter 18 of the wiki](https://github.com/fourMs/MGT-python/wiki/18-%E2%80%90-Surveying-a-Lot-of-Material).
 
 ```python
 import musicalgestures as mg

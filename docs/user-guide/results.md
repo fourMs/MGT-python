@@ -130,7 +130,7 @@ Older names still work and are removed in 2.0. If a script uses one, the value i
 mv.motionvideo().history().average().show()
 ```
 
-Analysis methods return their result objects, so calls chain as long as the types are compatible. See [chapter 7 of the wiki](https://github.com/fourMs/MGT-python/wiki/07-%E2%80%90-Chaining) for the pattern.
+Analysis methods return their result objects, so calls chain as long as the types are compatible. See [chaining in chapter 6 of the wiki](https://github.com/fourMs/MGT-python/wiki/06-%E2%80%90-Figures,-Images,-Lists#chaining) for the pattern.
 
 ## Pages and figures for a performer
 
