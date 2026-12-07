@@ -1023,6 +1023,25 @@ def framediff_ffmpeg(filename: str, target_name: str | None = None, color: bool 
     return target_name
 
 
+def color_source(filename: str, color: str) -> list:
+    """
+    Returns the ffmpeg input arguments for a plain colour picture as long as a video.
+
+    A lavfi `color=` source never ends on its own; with the size, frame rate and duration
+    of `filename` it ends with the video, so no filter graph it feeds can run on after it.
+
+    Args:
+        filename (str): Path to the video whose size, frame rate and duration to copy.
+        color (str): The colour, in any form ffmpeg accepts ('black', '0x1a1a1a').
+
+    Returns:
+        list: `['-f', 'lavfi', '-i', 'color=...']`, to add to an ffmpeg command.
+    """
+    width, height = get_widthheight(filename)
+    return ['-f', 'lavfi', '-i',
+            f'color=c={color}:s={width}x{height}:r={get_fps(filename)}:d={get_length(filename)}']
+
+
 def threshold_ffmpeg(filename: str, threshold: float = 0.1, target_name: str | None = None, binary: bool = False, overwrite: bool = True) -> str:
     """
     Renders a pixel-thresholded video from the input using ffmpeg.
@@ -1049,17 +1068,14 @@ def threshold_ffmpeg(filename: str, threshold: float = 0.1, target_name: str | N
 
     pass_if_containers_match(filename, target_name)
 
-    width, height = get_widthheight(filename)
-
     thresh_color = matplotlib.colors.to_hex([threshold, threshold, threshold])
     thresh_color = '0x' + thresh_color[1:]
 
+    cmd = ['ffmpeg', '-y', '-i', filename] + color_source(filename, thresh_color) + color_source(filename, 'black')
     if binary == False:
-        cmd = ['ffmpeg', '-y', '-i', filename, '-f', 'lavfi', '-i', f'color={thresh_color},scale={width}:{height}', '-f', 'lavfi',
-               '-i', f'color=black,scale={width}:{height}', '-i', filename, '-lavfi', 'format=gbrp,threshold', '-q:v', '3', "-c:a", "copy", target_name]
+        cmd += ['-i', filename, '-lavfi', 'format=gbrp,threshold', '-q:v', '3', "-c:a", "copy", target_name]
     else:
-        cmd = ['ffmpeg', '-y', '-i', filename, '-f', 'lavfi', '-i', f'color={thresh_color},scale={width}:{height}', '-f', 'lavfi',
-               '-i', f'color=black,scale={width}:{height}', '-f', 'lavfi', '-i', f'color=white,scale={width}:{height}', '-lavfi', 'format=gray,threshold', '-q:v', '3', "-c:a", "copy", target_name]
+        cmd += color_source(filename, 'white') + ['-lavfi', 'format=gray,threshold', '-q:v', '3', "-c:a", "copy", target_name]
 
     ffmpeg_cmd(cmd, get_length(filename),
                pb_prefix='Rendering threshold video:')

@@ -3,7 +3,7 @@ import os
 import matplotlib
 
 import musicalgestures
-from musicalgestures._utils import generate_outfilename, pass_if_container_is, get_length, ffmpeg_cmd
+from musicalgestures._utils import generate_outfilename, pass_if_container_is, get_length, ffmpeg_cmd, color_source
 
 def mg_subtract(
         self: "musicalgestures.MgVideo",
@@ -46,8 +46,6 @@ def mg_subtract(
     if not overwrite:
         target_name = generate_outfilename(target_name)
     
-    width, height = self.width, self.height
-
     if bg_img is None:
         # Render an average image of the video file for background subtraction
         bg_img = musicalgestures.MgVideo(self.filename).blend(component_mode='average').filename
@@ -58,7 +56,6 @@ def mg_subtract(
     # Set input/output and background color to white
     cmd = ['ffmpeg', '-y', '-i', bg_img, '-i', self.filename]
     cmd_end = ['-shortest', '-pix_fmt', 'yuv420p', target_name]
-    cmd_filter = f'color={bg_color}:size={width}x{height} [matte];[1:0]'
 
     # Set color mode
     if color == True:
@@ -66,7 +63,12 @@ def mg_subtract(
     else:
         pixformat = 'gray'
 
-    cmd_filter += f'format={pixformat}, split[mask][video];[0:0][mask]'
+    # The matte is painted over a copy of the video rather than taken from an endless
+    # `color=` source: maskedmerge takes its clock from the matte, so an endless matte
+    # never lets the graph end. Painted over the video, it has the video's frames.
+    cmd_filter = (f'[1:0]format={pixformat}, split=3[mask][video][paint];'
+                  f'[paint]drawbox=x=0:y=0:w=iw:h=ih:color={bg_color}:t=fill,format={pixformat}[matte];'
+                  '[0:0][mask]')
 
     # Set frame difference
     if filtertype is not None:
@@ -83,12 +85,11 @@ def mg_subtract(
     # Set threshold
     if filtertype is not None:
         if filtertype.lower() == 'regular':
-            cmd += ['-f', 'lavfi', '-i', f'color={thresh_color},scale={width}:{height}', 
-                    '-f', 'lavfi', '-i', f'color=black,scale={width}:{height}']
+            cmd += color_source(self.filename, thresh_color) + color_source(self.filename, 'black')
             cmd_filter += '[1][diff]threshold,'
         elif filtertype.lower() == 'binary':
-            cmd += ['-f', 'lavfi', '-i', f'color={thresh_color},scale={width}:{height}', '-f', 'lavfi', '-i',
-                    f'color=black,scale={width}:{height}', '-f', 'lavfi', '-i', f'color=white,scale={width}:{height}']
+            cmd += (color_source(self.filename, thresh_color) + color_source(self.filename, 'black')
+                    + color_source(self.filename, 'white'))
             cmd_filter += ' threshold,'
         elif filtertype.lower() == 'blob':
             # cmd_filter += 'erosion,' # erosion is always 3x3 so we will hack it with a median filter with percentile=0 which will pick minimum values

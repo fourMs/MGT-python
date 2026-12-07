@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 import matplotlib
-from musicalgestures._utils import get_widthheight
+from musicalgestures._utils import color_source
 
 
 def filter_frame(motion_frame, filtertype, threshold, kernel_size):
@@ -69,8 +69,6 @@ def filter_frame_ffmpeg(filename, cmd, color, blur, filtertype, threshold, kerne
     else:
         cmd_filter += 'tblend=all_mode=difference,'
 
-    width, height = get_widthheight(filename)
-
     threshold_color = matplotlib.colors.to_hex([threshold, threshold, threshold])
     threshold_color = '0x' + threshold_color[1:]
 
@@ -87,12 +85,11 @@ def filter_frame_ffmpeg(filename, cmd, color, blur, filtertype, threshold, kerne
         #: 2026-08-27; the account is in plans/2026-08-27-threshold-does-not-threshold-
         #: the-difference.md, and it changes every quantity-of-motion number this package
         #: produced before that date.
-        cmd += ['-f', 'lavfi', '-i', f'color={threshold_color},scale={width}:{height}',
-                '-f', 'lavfi', '-i', f'color=black,scale={width}:{height}']
+        cmd += color_source(filename, threshold_color) + color_source(filename, 'black')
         cmd_filter += '[d1][1][2][d2]threshold,'
     elif filtertype.lower() == 'binary':
-        cmd += ['-f', 'lavfi', '-i', f'color={threshold_color},scale={width}:{height}', '-f', 'lavfi', '-i',
-                f'color=black,scale={width}:{height}', '-f', 'lavfi', '-i', f'color=white,scale={width}:{height}']
+        cmd += (color_source(filename, threshold_color) + color_source(filename, 'black')
+                + color_source(filename, 'white'))
         cmd_filter += 'threshold,'
     elif filtertype.lower() == 'blob':
         # cmd_filter += 'erosion,' # erosion is always 3x3 so we will hack it with a median filter with percentile=0 which will pick minimum values

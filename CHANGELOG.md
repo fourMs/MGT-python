@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `MgVideo.subtract()` ends with the video. Its background matte came from an endless lavfi `color=` source, which `maskedmerge` takes its clock from, so the render ran forever on a clip without sound and on some runs with sound. The matte is now painted over a copy of the video, and the plain-colour inputs of the threshold graphs (`subtract()`, `motionvideo_ffmpeg()`, `motiongrams_ffmpeg()`, `threshold_ffmpeg()`, `find_motion_box_ffmpeg()`) come from `color_source()`, which gives them the video's size, frame rate and duration (2026-12-07).
 - CI stops a test after 10 minutes and a job after 45, and names the test that stopped. A test on Linux had been hanging with an ffmpeg process at about 31% of the suite, on Python 3.10 to 3.13, until GitHub cancelled the job after 6 hours (2026-12-07).
 - The `motiongrams_ffmpeg` test renders a 1 s clip instead of the whole pianist example: 0.6 s instead of 78 s locally, and under the 10-minute limit on macOS runners, where it had passed that limit on three Python versions (2026-12-07).
 - The waveform panel of `render_timeline()` and `speech_segments()` read the sound of a video file through `audio_source`, which extracts it with ffmpeg. librosa opens video only through audioread, which is not installed on Python 3.13 and later, so on those versions both raised `Format not recognised`. A test switches off librosa's audioread fallback so that it fails on any Python if this step is skipped (2026-12-06).

@@ -3,7 +3,7 @@ from __future__ import annotations
 import cv2
 import os
 import asyncio
-from musicalgestures._utils import MgProgressbar, get_length, get_widthheight, get_first_frame_as_image, get_box_video_ratio, roundup, crop_ffmpeg, wrap_str, in_colab
+from musicalgestures._utils import MgProgressbar, get_length, get_widthheight, get_first_frame_as_image, get_box_video_ratio, roundup, crop_ffmpeg, wrap_str, in_colab, color_source
 
 def find_motion_box_ffmpeg(filename: str, motion_box_thresh: float = 0.1, motion_box_margin: int = 12):
     """
@@ -37,8 +37,9 @@ def find_motion_box_ffmpeg(filename: str, motion_box_thresh: float = 0.1, motion
 
     pb = MgProgressbar(total=total_time, prefix='Finding area of motion:')
 
-    command = ['ffmpeg', '-y', '-i', filename, '-f', 'lavfi', '-i', f'color={thresh_color},scale={width}:{height}', '-f', 'lavfi', '-i', f'color=black,scale={width}:{height}', '-f',
-               'lavfi', '-i', f'color=white,scale={width}:{height}', '-lavfi', 'format=gray,tblend=all_mode=difference,threshold,cropdetect=round=2:limit=0:reset=0', '-f', 'null', '/dev/null']
+    command = (['ffmpeg', '-y', '-i', filename] + color_source(filename, thresh_color)
+               + color_source(filename, 'black') + color_source(filename, 'white')
+               + ['-lavfi', 'format=gray,tblend=all_mode=difference,threshold,cropdetect=round=2:limit=0:reset=0', '-f', 'null', os.devnull])
 
     process = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
