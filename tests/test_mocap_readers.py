@@ -6,7 +6,7 @@ documented five-line header format, and the C3D files are written by ezc3d itsel
 rather than hand-crafted binary bytes. The FreeMoCap fixtures rebuild the recording
 folder layout verified in the FreeMoCap source (output_data/*_body_3d_xyz.npy plus
 the timestamp records under synchronized_videos/timestamps/). Tests feed reader
-output through compare_modality_envelopes to hold the readers to the read_qtm_tsv
+output through compare_envelopes to hold the readers to the read_qtm_tsv
 contract.
 """
 import json
@@ -14,7 +14,7 @@ import json
 import numpy as np
 import pytest
 
-from musicalgestures import read_trc, read_c3d, read_freemocap, compare_modality_envelopes
+from musicalgestures import read_trc, read_c3d, read_freemocap, compare_envelopes
 from musicalgestures._posetools import MEDIAPIPE_LANDMARK_NAMES
 
 try:
@@ -270,7 +270,7 @@ class TestReadFreemocap:
 
 
 class TestFeedsDownstream:
-    def test_trc_output_feeds_compare_modality_envelopes(self, tmp_path):
+    def test_trc_output_feeds_compare_envelopes(self, tmp_path):
         # ten seconds of sinusoidal motion at 120 Hz, written as TRC, read back,
         # reduced to a per-frame motion envelope, and correlated with itself.
         fs = 120.0
@@ -298,11 +298,11 @@ class TestFeedsDownstream:
         assert fs_read == fs
         # per-frame motion envelope: summed marker displacement between frames
         env = np.nansum(np.linalg.norm(np.diff(data, axis=0), axis=2), axis=1)
-        out = compare_modality_envelopes(env, env, fs_read, fs_read)
+        out = compare_envelopes(env, env, fs_read, fs_read)
         assert out["n"] >= 9
         assert out["r"] == pytest.approx(1.0, abs=1e-9)
 
-    def test_freemocap_output_feeds_compare_modality_envelopes(self, tmp_path):
+    def test_freemocap_output_feeds_compare_envelopes(self, tmp_path):
         # ten seconds of sinusoidal motion at 30 Hz over the 33-landmark body,
         # written into a synthetic recording folder, read back, reduced to a
         # per-frame motion envelope, and correlated with itself.
@@ -317,6 +317,6 @@ class TestFeedsDownstream:
         assert names == list(MEDIAPIPE_LANDMARK_NAMES)
         assert fs_read == fs
         env = np.nansum(np.linalg.norm(np.diff(data, axis=0), axis=2), axis=1)
-        out = compare_modality_envelopes(env, env, fs_read, fs_read)
+        out = compare_envelopes(env, env, fs_read, fs_read)
         assert out["n"] >= 9
         assert out["r"] == pytest.approx(1.0, abs=1e-9)

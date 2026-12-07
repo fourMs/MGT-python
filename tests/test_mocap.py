@@ -1,4 +1,4 @@
-"""Tests for musicalgestures._mocap (QTM TSV loader + cross-modality utils).
+"""Tests for musicalgestures._mocap (QTM TSV loader + envelope comparison).
 
 Synthetic ground truth: an in-test QTM TSV string fixture exercises the
 loader (marker names, autodetected data start, zeros->NaN); known-lag
@@ -8,7 +8,7 @@ exercises the dominant-frequency estimator.
 import numpy as np
 import pytest
 
-from musicalgestures import read_qtm_tsv, compare_modality_envelopes
+from musicalgestures import read_qtm_tsv, compare_envelopes
 from musicalgestures._mocap import dominant_frequency
 
 
@@ -75,7 +75,7 @@ class TestCompareModalityEnvelopes:
         fs_a, fs_b = 30.0, 100.0
         env_a = np.repeat(base, int(fs_a))
         env_b = np.repeat(base, int(fs_b))
-        out = compare_modality_envelopes(env_a, env_b, fs_a, fs_b)
+        out = compare_envelopes(env_a, env_b, fs_a, fs_b)
         assert out["r"] == pytest.approx(1.0, abs=1e-6)
         assert out["n"] == secs
 
@@ -84,14 +84,24 @@ class TestCompareModalityEnvelopes:
         fs = 30.0
         env_a = np.repeat(rng.standard_normal(60), int(fs))
         env_b = np.repeat(rng.standard_normal(60), int(fs))
-        out = compare_modality_envelopes(env_a, env_b, fs, fs)
+        out = compare_envelopes(env_a, env_b, fs, fs)
         assert abs(out["r"]) < 0.4
 
     def test_constant_envelope_returns_nan(self):
         env_a = np.ones(600)
         env_b = np.repeat(np.arange(20.0), 30)
-        out = compare_modality_envelopes(env_a, env_b, 30.0, 30.0)
+        out = compare_envelopes(env_a, env_b, 30.0, 30.0)
         assert np.isnan(out["r"])
+
+    def test_old_name_warns_and_matches(self):
+        import musicalgestures as mg
+        env_a = np.repeat(np.arange(20.0) % 5, 30)
+        env_b = env_a + 0.5
+        with pytest.warns(DeprecationWarning, match=r"removed in 2\.0; use compare_envelopes"):
+            old = mg.compare_modality_envelopes(env_a, env_b, 30.0, 30.0)
+        new = compare_envelopes(env_a, env_b, 30.0, 30.0)
+        assert old["n"] == new["n"]
+        assert old["r"] == pytest.approx(new["r"])
 
 
 class TestDominantFrequency:

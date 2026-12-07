@@ -24,7 +24,7 @@ recording folders of the markerless FreeMoCap system. All return exactly the con
 of :func:`read_qtm_tsv` --- ``(marker_names, data, fs)`` with ``data`` of shape
 ``(frames, markers, 3)``, gaps as ``NaN`` and positions in millimetres --- so everything
 downstream of the QTM reader, such as
-:func:`~micromotion.mocap.compare_modality_envelopes`, consumes their output unchanged.
+:func:`compare_envelopes`, consumes their output unchanged.
 """
 from __future__ import annotations
 
@@ -37,12 +37,13 @@ from pathlib import Path
 import numpy as np
 
 from micromotion.mocap import (  # noqa: F401
-    compare_modality_envelopes,
+    compare_modality_envelopes as _compare_envelopes,
     dominant_frequency,
     read_qtm_tsv,
 )
 
 __all__ = [
+    "compare_envelopes",
     "compare_modality_envelopes",
     "dominant_frequency",
     "read_qtm_tsv",
@@ -50,6 +51,55 @@ __all__ = [
     "read_c3d",
     "read_freemocap",
 ]
+
+
+
+def compare_envelopes(env_a, env_b, fs_a, fs_b) -> dict:
+    """
+    Correlate two motion envelopes after resampling to a common grid.
+
+    Both 1-D envelopes are averaged within each second onto a shared
+    one-sample-per-second grid, truncated to their common length, and compared
+    with the Pearson correlation, for example video pose against motion capture,
+    or one camera view against another. The inputs are precomputed envelopes,
+    such as per-frame quantity of motion; the function does not compute them.
+    The per-second step is the frame rate rounded to an integer, so a
+    non-integer rate such as 29.97 fps drifts slightly over a long signal; the
+    function suits validation rather than precise alignment. The implementation
+    is ``micromotion.mocap.compare_modality_envelopes``.
+
+    Args:
+        env_a (np.ndarray): First 1-D motion envelope.
+        env_b (np.ndarray): Second 1-D motion envelope.
+        fs_a (float): Sampling rate of ``env_a`` in Hz.
+        fs_b (float): Sampling rate of ``env_b`` in Hz.
+
+    Returns:
+        dict: ``{"r", "n"}``, where ``r`` is the Pearson correlation of the two
+            per-second envelopes and ``n`` the number of common seconds. ``r``
+            is ``nan`` with fewer than three common seconds or when either
+            resampled envelope is constant.
+    """
+    result: dict = _compare_envelopes(env_a, env_b, fs_a, fs_b)
+    return result
+
+
+def compare_modality_envelopes(env_a, env_b, fs_a, fs_b) -> dict:
+    """
+    Deprecated name of :func:`compare_envelopes`, removed in 2.0.
+
+    Args:
+        env_a (np.ndarray): First 1-D motion envelope.
+        env_b (np.ndarray): Second 1-D motion envelope.
+        fs_a (float): Sampling rate of ``env_a`` in Hz.
+        fs_b (float): Sampling rate of ``env_b`` in Hz.
+
+    Returns:
+        dict: As :func:`compare_envelopes`.
+    """
+    warnings.warn("compare_modality_envelopes() is deprecated and will be removed in 2.0; "
+                  "use compare_envelopes().", DeprecationWarning, stacklevel=2)
+    return compare_envelopes(env_a, env_b, fs_a, fs_b)
 
 
 # Conversion factors onto the contract's millimetre convention. QTM TSV exports carry

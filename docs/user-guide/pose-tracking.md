@@ -219,15 +219,16 @@ scheme, and [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Po
 
 ```python
 names, data, fs = mg.read_qtm_tsv('take01.tsv')     # data: (T, M, 3), zeros -> NaN
-result = mg.compare_modality_envelopes(env_video, env_mocap, fs_a, fs_b)
+result = mg.compare_envelopes(env_video, env_mocap, fs_a, fs_b)
 result['r'], result['n']                             # Pearson r, overlapping seconds
 ```
 
-`compare_modality_envelopes()` takes precomputed 1-D envelopes on a 1 s grid and returns
+`compare_envelopes()` takes precomputed 1-D envelopes on a 1 s grid and returns
 `NaN` for `r` below 3 s of overlap. It is for validation, not alignment, and [the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture#worked-example-validating-video-pose-against-mocap)
-has a worked example. These
-functions live in [micromotion](https://fourms.github.io/micromotion/) and are
-re-exported here. Micromotion's `dominant_frequency()` is not re-exported at the top level,
+has a worked example. `read_qtm_tsv()` lives in
+[micromotion](https://fourms.github.io/micromotion/) and is re-exported here, and
+`compare_envelopes()` calls micromotion's implementation. `compare_modality_envelopes()` is a
+deprecated name for `compare_envelopes()`, removed in 2.0. Micromotion's `dominant_frequency()` is not re-exported at the top level,
 where `musicalgestures.dominant_frequency` is a different function.
 
 ## Further
