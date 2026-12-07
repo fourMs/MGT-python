@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 import cv2
 import numpy as np
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.ticker import MaxNLocator
@@ -65,6 +64,14 @@ def slow_dot(X: np.ndarray, Y: np.ndarray, length: int):
         pb.progress(length)
     return S
 
+def similarity_label(norm) -> str:
+    """The colour-bar label of an SSM whose feature columns were normalised with `norm`."""
+    if norm == 2:
+        return 'Similarity (cosine)'
+    name = {np.inf: 'maximum', 1: 'Manhattan', -np.inf: 'minimum'}.get(norm, f'{norm}-')
+    return f'Similarity (dot product of {name}-norm features)'.replace('--', '-')
+
+
 def mg_ssm(
         self,
         features: str = 'motiongrams',
@@ -93,7 +100,7 @@ def mg_ssm(
         norm (int, optional): Normalize the columns of the feature sequence. Possible to compute Manhattan norm (1), Euclidean norm (2), Minimum norm (-np.inf), Maximum norm (np.inf), etc. Defaults to np.inf.
         norm_threshold (float, optional): Only the columns with norm at least `norm_threshold` are normalized. Defaults to 0.001.
         combine (bool, optional): For 'motiongrams', compute a single SSM from the concatenated
-            horizontal + vertical motiongram features (both axes of motion in one display) and
+            x- and y-motiongram features (both axes of motion in one display) and
             return a single MgImage instead of an MgList of two. Defaults to False.
         cmap (str, optional): A Colormap instance or registered colormap name. The colormap maps the C values to colors. Defaults to 'gray_r'.
         use_median (bool, optional): If True the algorithm applies a median filter on the thresholded frame-difference stream. Defaults to False.
@@ -155,7 +162,7 @@ def mg_ssm(
         X = librosa.util.normalize(self.ssm_figure.data[0].astype('float32'), norm=norm, threshold=norm_threshold)
         Y = librosa.util.normalize(self.ssm_figure.data[1].astype('float32'), norm=norm, threshold=norm_threshold)
 
-        # Combined SSM: stack horizontal + vertical motiongram features per frame so a
+        # Combined SSM: stack x- and y-motiongram features per frame so a
         # single self-similarity matrix reflects both axes of motion at once.
         if combine:
             n = min(X.shape[-1], Y.shape[-1])
@@ -168,14 +175,13 @@ def mg_ssm(
             elif title:
                 ax.set_title(title)
             else:
-                ax.set_title('Combined (horizontal + vertical) motion SSM')
-            img = ax.imshow(XY_ssm, aspect='auto', cmap=cmap)
+                ax.set_title('Combined (x + y) motion SSM')
+            img = ax.imshow(XY_ssm, aspect='auto', cmap=cmap, vmin=0, vmax=float(XY_ssm.max()))
             if invert_yaxis:
                 ax.invert_yaxis()
             ax.set_xlabel('Time [frames]')
             ax.set_ylabel('Time [frames]')
-            cb_norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-            fig.colorbar(mpl.cm.ScalarMappable(norm=cb_norm, cmap=cmap), ax=ax, aspect=50)
+            fig.colorbar(img, ax=ax, aspect=50, label=similarity_label(norm))
             fig.tight_layout()
             plt.savefig(target_name, format='png', facecolor='white', transparent=False)
             plt.close()
@@ -195,7 +201,7 @@ def mg_ssm(
         if title is None:
             title = ''
         if title == 'filename':
-            title = 'Vertical motiongram: ' + os.path.basename(self.of + self.fex)
+            title = 'x-motiongram: ' + os.path.basename(self.of + self.fex)
         ax0.set_title(title)
         if invert_yaxis:
             ax0.invert_yaxis()
@@ -206,14 +212,12 @@ def mg_ssm(
         ax1 = fig.add_subplot(gs[1:])
         ax1.xaxis.set_major_locator(MaxNLocator(8))
         ax1.yaxis.set_major_locator(MaxNLocator(8))
-        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap)
+        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, vmin=0, vmax=float(X_ssm.max()))
         if invert_yaxis:
             ax1.invert_yaxis()
         ax1.set_xlabel('Time [frames]')
         ax1.set_ylabel('Time [frames]')
-        # Normalize colobar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax1, aspect=50)
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         plt.savefig(out_x, format='png', facecolor='white', transparent=False)
@@ -227,7 +231,7 @@ def mg_ssm(
         if title is None:
             title = ''
         if title == 'filename':
-            title = 'Horizontal motiongram: ' + os.path.basename(self.of + self.fex)
+            title = 'y-motiongram: ' + os.path.basename(self.of + self.fex)
         ax0.set_title(title)
         ax0.invert_yaxis()
         img0 = ax0.imshow(Y, aspect='auto', cmap=cmap)
@@ -237,21 +241,17 @@ def mg_ssm(
         ax1 = fig.add_subplot(gs[1:])
         ax1.xaxis.set_major_locator(MaxNLocator(8))
         ax1.yaxis.set_major_locator(MaxNLocator(8))
-        img1 = ax1.imshow(Y_ssm, aspect='auto', cmap=cmap)
+        img1 = ax1.imshow(Y_ssm, aspect='auto', cmap=cmap, vmin=0, vmax=float(Y_ssm.max()))
         if invert_yaxis:
             ax1.invert_yaxis()
         ax1.set_xlabel('Time [frames]')
         ax1.set_ylabel('Time [frames]')
-        # Normalize colorbar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax1, aspect=50)
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         plt.savefig(out_y, format='png', facecolor='white', transparent=False)
         plt.close()
 
-        # mg_ssm also saves the motiongrams SSM as MgImages to
-        # self.motiongram_vertical_image and self.motiongram_horizontal_image of the parent MgVideo
         return MgList(MgImage(out_x), MgImage(out_y))
     
     elif features == 'videograms':
@@ -299,7 +299,7 @@ def mg_ssm(
         if title is None:
             title = ''
         if title == 'filename':
-            title = 'Vertical videogram: ' + os.path.basename(self.of + self.fex)
+            title = 'x-videogram: ' + os.path.basename(self.of + self.fex)
         ax0.set_title(title)
         ax0.invert_yaxis()
         img0 = ax0.imshow(X, aspect='auto', cmap=cmap)
@@ -309,13 +309,11 @@ def mg_ssm(
         ax1 = fig.add_subplot(gs[1:])
         ax1.xaxis.set_major_locator(MaxNLocator(8))
         ax1.yaxis.set_major_locator(MaxNLocator(8))
-        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap)
+        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, vmin=0, vmax=float(X_ssm.max()))
         ax1.invert_yaxis()
         ax1.set_xlabel('Time [frames]')
         ax1.set_ylabel('Time [frames]')
-        # Normalize colobar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax1, aspect=50)
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         plt.savefig(out_x, format='png', facecolor='white', transparent=False)
@@ -329,7 +327,7 @@ def mg_ssm(
         if title is None:
             title = ''
         if title == 'filename':
-            title = 'Horizontal videogram: ' + os.path.basename(self.of + self.fex)
+            title = 'y-videogram: ' + os.path.basename(self.of + self.fex)
         ax0.set_title(title)
         ax0.invert_yaxis()
         img0 = ax0.imshow(Y, aspect='auto', cmap=cmap)
@@ -339,13 +337,11 @@ def mg_ssm(
         ax1 = fig.add_subplot(gs[1:])
         ax1.xaxis.set_major_locator(MaxNLocator(8))
         ax1.yaxis.set_major_locator(MaxNLocator(8))
-        img1 = ax1.imshow(Y_ssm, aspect='auto', cmap=cmap)
+        img1 = ax1.imshow(Y_ssm, aspect='auto', cmap=cmap, vmin=0, vmax=float(Y_ssm.max()))
         ax1.invert_yaxis()
         ax1.set_xlabel('Time [frames]')
         ax1.set_ylabel('Time [frames]')
-        # Normalize colorbar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax1, aspect=50)
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         self.ssm_figure = MgFigure(figure=None, figure_type='video.ssm', data=(vgx, vgy), layers=None, image=(target_name_vgx, target_name_vgy))
@@ -353,8 +349,6 @@ def mg_ssm(
         plt.savefig(out_y, format='png', facecolor='white', transparent=False)
         plt.close()
 
-        # mg_ssm also saves the motiongrams SSM as MgImages to
-        # self.motiongram_vertical_image and self.motiongram_horizontal_image of the parent MgVideo
         return MgList(MgImage(out_x), MgImage(out_y))
 
     elif features == 'spectrogram':
@@ -398,12 +392,14 @@ def mg_ssm(
         left = - (frame_length / sr) / 2
         right = spectrogram.shape[1] * hop_length / sr + (frame_length / sr) / 2
 
-        img1 = ax1.imshow(librosa.amplitude_to_db(X_ssm, ref=np.max), aspect='auto', cmap=cmap, extent=[left,right,right,left])
+        # The SSM is a similarity, not a level: drawn as computed, from 0, never in dB.
+        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, extent=[left,right,right,left],
+                          vmin=0, vmax=float(X_ssm.max()))
         if invert_yaxis:
             ax1.invert_yaxis()
         ax1.set_xlabel('Time [seconds]')
         ax1.set_ylabel('Time [seconds]')
-        fig.colorbar(img1, ax=ax1, aspect=50, format="%+2.f dB")
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         self.ssm_figure = MgFigure(figure=fig, figure_type='audio.ssm', data=X_ssm, layers=None, image=target_name)
@@ -443,14 +439,13 @@ def mg_ssm(
         if title == 'filename':
             title = 'Chromagram: ' + os.path.basename(self.of + self.fex)
         ax0.set_title(title)
-        img0 = librosa.display.specshow(X, y_axis='chroma', x_axis='time', cmap=cmap, sr=sr, hop_length=hop_length)
+        img0 = librosa.display.specshow(X, y_axis='chroma', x_axis='time', cmap=cmap, sr=sr, hop_length=hop_length,
+                                        vmin=0, vmax=float(X.max()))
 
         # Format ticks
         ax0.xaxis.set_major_formatter(formatter)
         ax0.xaxis.set_major_locator(MaxNLocator(8))
-        # Normalize colorbar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax0, aspect=15)
+        fig.colorbar(img0, ax=ax0, aspect=15)
         ax0.set_xlabel('')
         
         ax1 = fig.add_subplot(gs[1:])
@@ -459,14 +454,13 @@ def mg_ssm(
         left = - (frame_length / sr) / 2
         right = chromagram.shape[1] * hop_length / sr + (frame_length / sr) / 2
 
-        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, extent=[left,right,right,left])
+        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, extent=[left,right,right,left],
+                          vmin=0, vmax=float(X_ssm.max()))
         if invert_yaxis:
             ax1.invert_yaxis()
         ax1.set_xlabel('Time [seconds]')
         ax1.set_ylabel('Time [seconds]')
-        # Normalize colorbar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax1, aspect=50)
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         self.ssm_figure = MgFigure(figure=fig, figure_type='audio.ssm', data=X_ssm, layers=None, image=target_name)
@@ -509,11 +503,9 @@ def mg_ssm(
         if title == 'filename':
             title = 'Tempogram: ' + os.path.basename(self.of + self.fex)
         ax0.set_title(title)
-        img0 = librosa.display.specshow(X, y_axis='tempo', x_axis='time', cmap=cmap, sr=sr, hop_length=hop_length)
-        
-        # Normalize colorbar
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax0, aspect=15)
+        img0 = librosa.display.specshow(X, y_axis='tempo', x_axis='time', cmap=cmap, sr=sr, hop_length=hop_length,
+                                        vmin=0, vmax=float(X.max()))
+        fig.colorbar(img0, ax=ax0, aspect=15)
         ax0.axhline(tempo, color='w', linestyle='--', alpha=1, label='Estimated tempo={:g}'.format(tempo))
         ax0.xaxis.set_major_locator(MaxNLocator(8))
         ax0.xaxis.set_major_formatter(formatter)
@@ -526,13 +518,13 @@ def mg_ssm(
         left = - (frame_length / sr) / 2
         right = tempogram.shape[1] * hop_length / sr + (frame_length / sr) / 2
 
-        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, extent=[left,right,right,left])
+        img1 = ax1.imshow(X_ssm, aspect='auto', cmap=cmap, extent=[left,right,right,left],
+                          vmin=0, vmax=float(X_ssm.max()))
         if invert_yaxis:
             ax1.invert_yaxis()
         ax1.set_xlabel('Time [seconds]')
         ax1.set_ylabel('Time [seconds]')
-        norm = mpl.colors.Normalize(vmin=0, vmax=1.0)
-        fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax1, aspect=50)
+        fig.colorbar(img1, ax=ax1, aspect=50, label=similarity_label(norm))
         fig.tight_layout()
 
         self.ssm_figure = MgFigure(figure=fig, figure_type='audio.ssm', data=X_ssm, layers=None, image=target_name)
