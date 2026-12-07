@@ -15,6 +15,7 @@ jobs:
   test:
     name: "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     permissions:
       contents: read
 
@@ -56,7 +57,7 @@ jobs:
       run: python -c "import musicalgestures; print('Import OK')"
 
     - name: Run tests
-      run: pytest tests/ --tb=short -q
+      run: pytest tests/ --tb=short -q --timeout=600
 
   lint:
     name: "Lint & type-check"

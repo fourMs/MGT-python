@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- CI stops a test after 10 minutes and a job after 45, and names the test that stopped. A test on Linux had been hanging with an ffmpeg process at about 31% of the suite, on Python 3.10 to 3.13, until GitHub cancelled the job after 6 hours (2026-12-07).
 - The waveform panel of `render_timeline()` and `speech_segments()` read the sound of a video file through `audio_source`, which extracts it with ffmpeg. librosa opens video only through audioread, which is not installed on Python 3.13 and later, so on those versions both raised `Format not recognised`. A test switches off librosa's audioread fallback so that it fails on any Python if this step is skipped (2026-12-06).
 - Tested on Python 3.13 and 3.14 as well as 3.10 to 3.12, on Linux, macOS and Windows. `pose_mocapgram` uses `micromotion.mocapgram`, so MGT now requires `micromotion>=1.16.0` (2026-12-06).
 - `player_page()` refuses a video path with a leading slash on Windows too, where `Path('/home/x').is_absolute()` is false (2026-12-06).
