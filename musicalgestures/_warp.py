@@ -5,12 +5,12 @@ import os
 import numpy as np
 import librosa
 import soundfile as sf
-import subprocess
+import tempfile
 
 import musicalgestures
 from musicalgestures._directograms import mg_directograms
 from musicalgestures._impacts import impact_envelope
-from musicalgestures._utils import MgProgressbar, generate_outfilename, wrap_str, audio_source
+from musicalgestures._utils import MgProgressbar, generate_outfilename, audio_source, ffmpeg_cmd
 
 # numba is imported lazily to keep `import musicalgestures` fast; `_ensure_numba()` JIT-compiles
 # `beats_diff` on first use.
@@ -46,17 +46,22 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
         filtertype (str, optional): 'Regular' turns all values below `threshold` to 0. 'Binary' turns all values below `threshold` to 0, above `threshold` to 1. 'Blob' removes individual pixels with erosion method. 'Adaptative' perform adaptative threshold as the weighted sum of 11 neighborhood pixels where weights are a Gaussian window. Defaults to 'Adaptative'.
         threshold (float, optional): Eliminates pixel values less than given threshold. Ranges from 0 to 1. Defaults to 0.05.
         kernel_size (int, optional): Size of structuring element. Defaults to 5.
-        target_name (str, optional): Target output name for the directogram. Defaults to None (which assumes that the input filename with the suffix "_dg" should be used).
+        target_name (str, optional): Target output name for the warped video, always an .avi. Defaults to None (which assumes that the input filename with the suffix "_warped" should be used). Intermediate files go to a temporary folder and are removed.
         overwrite (bool, optional): Whether to allow overwriting existing files or to automatically increment target filenames to avoid overwriting. Defaults to True.
 
     Returns:
-        MgVideo: A MgVideo as warp_audiovisual_beats for parent MgVideo
+        MgVideo: The warped video with the sound, also stored as `warp_video` on the parent MgVideo.
     """
 
     # COMPUTE DIRECTOGRAMS ------------------------------------------------------------------------------------------------------
 
+    # Intermediate files (the directogram figure, the extended sound, the silent warped
+    # video) go to a temporary folder, so nothing is left beside the inputs.
+    tmp = tempfile.TemporaryDirectory(prefix='mg_warp_')
+
     if data is None:
-        directogram = mg_directograms(self, title=None, filtertype=filtertype, threshold=threshold, kernel_size=kernel_size, target_name=target_name, overwrite=overwrite)
+        directogram = mg_directograms(self, title=None, filtertype=filtertype, threshold=threshold, kernel_size=kernel_size, convert=False,
+                                      target_name=os.path.join(tmp.name, 'directogram.png'), overwrite=True)
         directograms = directogram.data['directogram']
         fps = directogram.data['FPS']
 
@@ -64,6 +69,7 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
         directograms = data
         vidcap = cv2.VideoCapture(self.filename)
         fps = float(vidcap.get(cv2.CAP_PROP_FPS))
+        vidcap.release()
 
     # COMPUTE AUDIO AND VISUAL BEATS --------------------------------------------------------------------------------------------
 
@@ -75,7 +81,7 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
     pb.progress(5)
 
     # Compute onset and impact envelopes
-    onset_envelopes = librosa.onset.onset_strength(signal, sr=sr)
+    onset_envelopes = librosa.onset.onset_strength(y=signal, sr=sr)
     pb.progress(10)
     impact_envelopes = impact_envelope(directograms)
     pb.progress(15)
@@ -91,7 +97,9 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
     _ensure_numba()  # JIT-compile beats_diff on first use
     audio_differences = beats_diff(audio_beats[1], signal)
     pb.progress(30)
-    visual_differences = beats_diff(visual_beats[1], np.ndarray.flatten(directograms))
+    # One directogram row per frame: the end of the video is its row count, not the
+    # number of values in the flattened array.
+    visual_differences = beats_diff(visual_beats[1], np.asarray(directograms))
     pb.progress(35)
 
     # Asserting if the arrays have equal shape and elements
@@ -118,12 +126,14 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
 
         speed_change = visual_time / audio_time
 
-        # If the visual beat difference is too short, we check the next index
+        # If the visual beat difference is too short, merge it with the next one, as is
+        # done for the audio below. Replacing it instead would drop a stretch of video
+        # from the sum, and the cumulative visual beats would no longer be frames of it.
         if speed_change < speed[0]:
             visual_index += 1
             if visual_index == visual_differences.shape[0]:
                 break
-            visual_diff = visual_differences[visual_index]
+            visual_diff += visual_differences[visual_index]
 
         # If the audio beat difference is too short, we check the next index
         elif speed[1] < speed_change:   
@@ -159,27 +169,22 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
         target_name = generate_outfilename(target_name)
 
     pb.progress(70)
-    new_length = audio_beats_sync[-1] + 1
-    extended_file_name = f'{audio_file[:-4]}_{new_length}.wav'
+    new_length = int(audio_beats_sync[-1] + 1)
+    extended_file_name = os.path.join(tmp.name, 'extended.wav')
 
     pb.progress(75)
-    if not os.path.isfile(extended_file_name):
-        data, sample_rate = librosa.load(audio_source(audio_file), mono=True)
-        old_length = data.shape[0]
-        tail = new_length - old_length * (new_length // old_length)
-        extended_data = np.hstack(tuple([data] * (new_length // old_length) + [data[:tail]]))
-        sf.write(extended_file_name, extended_data, sample_rate)
-        
-    pb.progress(80)
-    if os.path.isfile(target_name):
-        os.remove(target_name)
+    # The sound, repeated as often as the warped beats need. `signal` is the same
+    # librosa.load of the same file at the same rate.
+    old_length = signal.shape[0]
+    tail = new_length - old_length * (new_length // old_length)
+    extended_data = np.hstack(tuple([signal] * (new_length // old_length) + [signal[:tail]]))
+    sf.write(extended_file_name, extended_data, sr)
 
-    pb.progress(85)        
-    temp_file_name = of + '_temp.avi'
-    filename = of + '.avi'
+    pb.progress(85)
+    temp_file_name = os.path.join(tmp.name, 'warped_silent.avi')
 
     pb.progress(90)
-    vidcap = cv2.VideoCapture(filename)
+    vidcap = cv2.VideoCapture(self.filename)
     ret, frame = vidcap.read()
     pb.progress(95)
     output_stream = cv2.VideoWriter(temp_file_name, cv2.VideoWriter_fourcc(*'mp4v'), fps, (frame.shape[1], frame.shape[0]))
@@ -224,15 +229,16 @@ def mg_warp_audiomotion_beats(self: "musicalgestures.MgVideo", audio_file: str, 
     pb.progress(110)
     vidcap.release()
 
-    audio_file = extended_file_name
-
     pb.progress(115)
-    cmd = f'ffmpeg -i {temp_file_name} -i {audio_file} -c:v copy -c:a aac -strict experimental -t {visual_beats_sync[-1] / fps} {wrap_str(target_name)}'
-    
+    duration = visual_beats_sync[-1] / fps
+    cmd = ['ffmpeg', '-y', '-i', temp_file_name, '-i', extended_file_name, '-c:v', 'copy', '-c:a', 'aac',
+           '-t', str(duration), target_name]
+
     pb.progress(120)
-    subprocess.check_call(cmd, shell=True) 
-    pb.progress(125)   
-    os.remove(temp_file_name)
+    try:
+        ffmpeg_cmd(cmd, duration, pb_prefix='Muxing warped video and sound:')
+    finally:
+        tmp.cleanup()
     pb.progress(130)
 
     # Save the warped video on the parent MgVideo. Use a distinct attribute name (not the method

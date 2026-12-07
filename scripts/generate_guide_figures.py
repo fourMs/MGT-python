@@ -528,7 +528,8 @@ def make_warp() -> None:
     from musicalgestures._utils import audio_source
     clip = dancer_clip(20, 40, "clip_warp.avi")
     audio = os.path.join(WORK, "pianist.wav")
-    shutil.copy(mg.examples.pianist + ".wav", audio)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mg.examples.pianist, "-vn",
+                    "-acodec", "pcm_s16le", audio], check=True)
     mv = mg.MgVideo(clip)
     warped = mv.warp_audiomotion_beats(audio, target_name=os.path.join(WORK, "warped.avi"))
     # Which source frame does each output frame show? Match small grey thumbnails.
