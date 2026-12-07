@@ -193,7 +193,7 @@ def pose_spatial_gram(landmarks, height, width, bins: int = 200,
     """A posegram on the image's own axes, directly comparable with a motiongram.
 
     The landmark-row posegram above says which body part moved. This says **at what
-    height** something moved, which is what a vertical motiongram says, so the two can be
+    height** something moved, which is what a y-motiongram says, so the two can be
     laid on top of each other: a body crossing the frame draws the same diagonal in both,
     and where they disagree one of them is wrong about the body.
 
@@ -202,7 +202,7 @@ def pose_spatial_gram(landmarks, height, width, bins: int = 200,
         height (int): Frame height, for scaling y onto the bins.
         width (int): Frame width, used when `axis='horizontal'`.
         bins (int, optional): Rows in the output. Defaults to 200.
-        axis (str, optional): `'vertical'` bins by y, matching a vertical motiongram;
+        axis (str, optional): `'vertical'` bins by y, matching a y-motiongram;
             `'horizontal'` bins by x. Defaults to `'vertical'`.
         weight (str, optional): `'speed'` brightens a bin by how fast the landmarks in it
             are moving, which is the motiongram's own quantity. `'presence'` brightens it
@@ -281,7 +281,7 @@ def mg_posegram_spatial(self: "musicalgestures.MgVideo", landmarks=None, times=N
             the largest y was 1529, four times the frame --- so inferring the frame from
             the data squeezes the whole body into a corner of the plot. Without it a high
             percentile is used, which is robust but still a guess.
-        axis (str, optional): `'vertical'` bins by y, to match a vertical motiongram;
+        axis (str, optional): `'vertical'` bins by y, to match a y-motiongram;
             `'horizontal'` bins by x. Defaults to `'vertical'`.
         weight (str, optional): `'speed'` for motion at each height, the motiongram's own
             quantity; `'presence'` for where the body is regardless of motion. Defaults

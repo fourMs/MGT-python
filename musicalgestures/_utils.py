@@ -1152,7 +1152,7 @@ def motiongrams_ffmpeg(
         target_name_y: str | None = None,
         overwrite: bool = True) -> tuple:
     """
-    Renders horizontal and vertical motiongrams using ffmpeg. 
+    Renders the x- and y-motiongram using ffmpeg.
 
     Args:
         filename (str): Path to the input video file.
@@ -1168,8 +1168,8 @@ def motiongrams_ffmpeg(
         overwrite (bool, optional): Whether to allow overwriting existing files or to automatically increment target filenames to avoid overwriting. Defaults to True.
 
     Returns:
-        str: Path to the output horizontal motiongram (_mgx).
-        str: Path to the output vertical motiongram (_mgy).
+        str: Path to the x-motiongram (_mgx_ffmpeg.png), which keeps horizontal position, time running down.
+        str: Path to the y-motiongram (_mgy_ffmpeg.png), which keeps vertical position, time running right.
     """
 
     import os
@@ -1209,8 +1209,8 @@ def motiongrams_ffmpeg(
     cmd_y = cmd + ['-filter_complex', cmd_filter_y] + cmd_end_y
     cmd_x = cmd + ['-filter_complex', cmd_filter_x] + cmd_end_x
 
-    ffmpeg_cmd(cmd_x, get_length(filename), pb_prefix='Rendering horizontal motiongram:', stream=False)
-    ffmpeg_cmd(cmd_y, get_length(filename), pb_prefix='Rendering vertical motiongram:', stream=False)
+    ffmpeg_cmd(cmd_x, get_length(filename), pb_prefix='Rendering x-motiongram:', stream=False)
+    ffmpeg_cmd(cmd_y, get_length(filename), pb_prefix='Rendering y-motiongram:', stream=False)
 
     return target_name_x, target_name_y
 

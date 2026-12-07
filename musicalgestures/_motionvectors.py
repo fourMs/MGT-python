@@ -508,18 +508,18 @@ def mg_motionvectorhistory(self: "musicalgestures.MgVideo", mode: str = "directi
 
 
 def motion_vector_motiongrams(filename, p_frames_only=True, deterministic=False, threshold=0.0):
-    """The two classic motiongrams from the vectors, named for the picture.
+    """The y- and x-motiongram from the vectors.
 
-    The HORIZONTAL motiongram is the wide picture: each frame's grid collapsed across
-    its columns to a y-profile, stacked so time runs rightward and vertical position
-    down. The VERTICAL motiongram is the tall picture: each frame collapsed down its
-    rows to an x-profile, stacked so time runs downward and horizontal position across.
-    A body crossing the room draws a diagonal in the vertical gram; a body rising or
-    falling draws one in the horizontal. The orientations and names are the ones
-    `motiongrams()` has always used.
+    The y-motiongram keeps vertical position and is the wide picture: each frame's grid
+    collapsed across its columns to a y-profile, stacked so time runs rightward and
+    vertical position down. The x-motiongram keeps horizontal position and is the tall
+    picture: each frame collapsed down its rows to an x-profile, stacked so time runs
+    downward and horizontal position across. A body crossing the room draws a diagonal
+    in the x-motiongram; a body rising or falling draws one in the y-motiongram. The
+    orientations are those of `motiongrams()`.
 
     Returns:
-        tuple: `(horizontal, vertical)`, shaped (rows, frames) and (frames, cols).
+        tuple: `(y_gram, x_gram)`, shaped (rows, frames) and (frames, cols).
     """
     import numpy as np
 
@@ -583,8 +583,8 @@ def mg_motionvectorgrams(self: "musicalgestures.MgVideo", colormap: str = "infer
     horizontal, vertical = motion_vector_motiongrams(self.filename)
     cmap = matplotlib.colormaps[colormap]
     images = []
-    #: Classic orientations, named for the picture: the horizontal gram is wide with
-    #: time rightward, the vertical gram is TALL with time downward. The time axis is
+    #: Classic orientations: the y-motiongram is wide with time rightward, the
+    #: x-motiongram is TALL with time downward. The time axis is
     #: axis 1 of the first and axis 0 of the second, so everything below works on
     #: (space, time) and transposes the vertical picture back at the end.
     for gram, suffix, span, tall in ((horizontal, "_y", self.height, False),
@@ -896,8 +896,8 @@ def mg_motionvectoroverview(self: "musicalgestures.MgVideo", colormap: str = "in
     ax.set_yticks([])
 
     minutes = (v.time[-1] / 60) if len(v.time) else 1
-    #: Classic orientations, named for the picture: the horizontal gram wide with time
-    #: rightward, the vertical gram with time running DOWNWARD in its panel.
+    #: Classic orientations: the y-motiongram wide with time rightward, the
+    #: x-motiongram with time running DOWNWARD in its panel.
     ax = fig.add_subplot(grid[2, 0])
     if v.motiongram_y.size:
         ax.imshow(shade(v.motiongram_y), cmap=colormap, aspect="auto",

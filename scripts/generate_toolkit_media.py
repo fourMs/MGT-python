@@ -3,7 +3,7 @@
 
 Companion to ``generate_example_media.py`` (which covers the video-producing
 ``MgVideo`` methods): this script builds the matplotlib-animated GIFs that
-illustrate the array-level toolkit — pulse/cycle segmentation, cross-modal
+illustrate the array-level toolkit: pulse/cycle segmentation, cross-modal
 alignment, grid QoM, the motiongram orientation option, posturography, and
 pose-landmark extraction. Real toolkit functions do the analysis; synthetic
 signals are seeded, so every run reproduces the same GIFs.
@@ -163,7 +163,7 @@ def make_pulse() -> None:
     def draw(fig, i):
         ax1, ax2 = fig.subplots(2, 1, height_ratios=[1.15, 1.0])
         fig.subplots_adjust(hspace=0.55, left=0.09, right=0.97, top=0.93, bottom=0.11)
-        _style(ax1, "segment_cycles() — accelerating stroke onsets")
+        _style(ax1, "segment_cycles(): accelerating stroke onsets")
         _style(ax2)
         ax1.set_xlim(0, dur)
         ax1.set_ylim(0, 1.35)
@@ -194,7 +194,7 @@ def make_pulse() -> None:
                      color=INK, fontsize=8)
 
         # Phase C (>=58): IOI panel — points, then the fitted accelerando.
-        _style(ax2, "fit_accelerando() — IOI per cycle")
+        _style(ax2, "fit_accelerando(): IOI per cycle")
         ax2.set_xlim(0, dur)
         ax2.set_ylim(0, ioi0_true * 1.25)
         ax2.set_xlabel("cycle start t (s)")
@@ -263,7 +263,7 @@ def make_alignment() -> None:
         ax1.legend(loc="upper right", fontsize=7.5, frameon=False,
                    labelcolor=[BLUE, AQUA], handlelength=1.4)
 
-        _style(ax2, "xcorr_lag() — correlation vs lag")
+        _style(ax2, "xcorr_lag(): correlation against lag")
         ax2.set_xlim(-1.5, 1.5)
         ax2.set_ylim(-0.4, 1.05)
         ax2.set_xlabel("lag of motion relative to audio (s)")
@@ -307,7 +307,7 @@ def make_grid() -> None:
     def draw(fig, i):
         ax = fig.add_axes([0.0, 0.0, 1.0, 0.92])
         ax.set_axis_off()
-        fig.suptitle("grid_qom() — per-cell quantity of motion (6×4 grid)",
+        fig.suptitle("grid_qom(): per-cell quantity of motion (6×4 grid)",
                      color=INK, fontsize=9, x=0.02, y=0.97, ha="left")
         ax.imshow(rgb[i + 1], extent=(0, W, H, 0))
         h = series[max(0, i - win):i + 1].mean(axis=0).reshape(4, 6)
@@ -404,7 +404,7 @@ def make_posture() -> None:
 
     def draw(fig, i):
         ax = fig.add_axes([0.14, 0.11, 0.55, 0.80])
-        _style(ax, "cop_sway_metrics() — centre-of-pressure sway")
+        _style(ax, "cop_sway_metrics(): centre-of-pressure sway")
         lim = np.abs(xy).max() * 1.15
         ax.set_xlim(-lim, lim)
         ax.set_ylim(-lim, lim)
