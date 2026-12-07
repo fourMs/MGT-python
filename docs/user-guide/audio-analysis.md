@@ -95,7 +95,9 @@ audio.beat_statistics().show()          # always the audio track
 mv.beat_statistics(source='audio')      # on MgVideo the default is source='motion'
 ```
 
-Circular statistics of beat-timing consistency (polar phase histogram, `R`, Rayleigh p-value). It needs at least four detected beats. On `MgVideo` the default `source='motion'` analyses onsets in the quantity of motion, not the audio.
+Circular statistics of beat-timing consistency (polar phase histogram, `R`, Rayleigh p-value). Each beat is measured against a local grid through the four beats on either side, so a slow change of tempo is not counted as timing deviation. It needs at least four detected beats. On `MgVideo` the default `source='motion'` analyses onsets in the quantity of motion, not the audio.
+
+![Beat statistics of the pianist example: beat phase and each beat's deviation from a local grid](../images/examples/audio_beat_statistics.png)
 
 ## Self-Similarity Matrix (SSM)
 

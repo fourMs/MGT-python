@@ -50,6 +50,10 @@ With `camera=`, each framing (a still run of at least ten seconds) gets the 75th
 its counts, the widest framing is the estimate and the tightest the `low` value. See
 [`_camera`](../musicalgestures/_camera.md).
 
+A fit counts as a camera move only when its matched features are spread over the frame: at least
+`min_spread` (5 by default) of the nine cells of a 3×3 grid, reported per window as `spread`. A
+performer moving in front of a fixed camera fills one to four cells, so the camera reads as still.
+
 ![A clip of the dancer cut to the pianist, with the features matched between frames and the cut detected at 4 s](../images/examples/camera_cuts.png)
 
 ## Lecture halls and long files
