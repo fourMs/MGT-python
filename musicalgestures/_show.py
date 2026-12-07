@@ -137,11 +137,14 @@ def mg_show(self, filename: str | None = None, key: str | None = None, mode: str
                              'mgx', 'mgy', 'vgx', 'vgy'):
             # Orientation keys for motiongrams/videograms. Canonical aliases: mgh/vgh
             # (horizontal), mgv/vgv (vertical); legacy mgx/mgy/vgx/vgy map to the same
-            # orientations they always did, since the x-axis collapse is the vertical
-            # gram and the y-axis collapse is the horizontal one.
+            # orientations they always did, since the x-gram (horizontal position kept)
+            # is the vertical picture and the y-gram the horizontal one. The results are
+            # stored as `*_x_image` and `*_y_image`; the orientation names are class-level
+            # aliases and never in the instance dictionary.
             k = key.lower()
             horizontal_keys = ('horizontal', 'mgh', 'vgh', 'mgy', 'vgy')
             orientation = 'horizontal' if k in horizontal_keys else 'vertical'
+            axis = 'y' if orientation == 'horizontal' else 'x'
             label = orientation.capitalize()
             kinds: tuple[str, ...]
             if k in ('mgh', 'mgv', 'mgx', 'mgy'):
@@ -152,7 +155,7 @@ def mg_show(self, filename: str | None = None, key: str | None = None, mode: str
                 kinds = ('motiongram', 'videogram')
             target = None
             for kind in kinds:
-                attr = f"{kind}_{orientation}_image"
+                attr = f"{kind}_{axis}_image"
                 if attr in keys:
                     target = (kind, getattr(self, attr).filename)
                     break
