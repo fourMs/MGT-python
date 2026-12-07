@@ -31,10 +31,16 @@ def _load(name, dur=40.0):
     path = os.path.join(EX, name)
     if not os.path.exists(path):
         pytest.skip(f"{name} not bundled")
-    from musicalgestures._utils import audio_source
-    #: through audio_source, as the library does: librosa reads a video's sound only through
-    #: audioread, which is not installed on Python 3.13 and later
-    y, sr = librosa.load(audio_source(path), sr=22050, mono=True, duration=dur)
+    import subprocess
+    import tempfile
+    #: extracted with ffmpeg into a temporary folder, as audio_source does beside the file:
+    #: librosa reads a video's sound only through audioread, which is not installed on
+    #: Python 3.13 and later, and nothing may be written into the package's examples
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "sound.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-vn",
+                        "-acodec", "pcm_s16le", wav], check=True)
+        y, sr = librosa.load(wav, sr=22050, mono=True, duration=dur)
     return y, sr
 
 

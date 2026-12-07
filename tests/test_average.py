@@ -1,5 +1,7 @@
 import musicalgestures
 import os
+import shutil
+
 import pytest
 
 
@@ -24,8 +26,9 @@ def testvideo_mp4(tmp_path_factory):
 
 
 class Test_Average:
-    def test_normal_case(self):
-        mg = musicalgestures.MgVideo(musicalgestures.examples.dance)
+    def test_normal_case(self, tmp_path):
+        #: a copy, so the average image is written beside it and not into the package
+        mg = musicalgestures.MgVideo(shutil.copy(musicalgestures.examples.dance, tmp_path))
         result = mg.average()
         assert type(result) == musicalgestures._utils.MgImage
         assert os.path.isfile(result.filename) == True
@@ -38,9 +41,9 @@ class Test_Average:
         assert os.path.isfile(result.filename) == True
         assert os.path.splitext(result.filename)[1] == ".png"
 
-    def test_no_color(self):
+    def test_no_color(self, tmp_path):
         mg = musicalgestures.MgVideo(
-            musicalgestures.examples.dance, color=False)
+            shutil.copy(musicalgestures.examples.dance, tmp_path), color=False)
         result = mg.average()
         assert type(result) == musicalgestures._utils.MgImage
         assert os.path.isfile(result.filename) == True

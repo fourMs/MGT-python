@@ -9,6 +9,7 @@ a clear tempo that moves a little, and the motion keeps the tempo of the sound.
 Tested as ranges and qualities. Marked slow: each video is decoded in full.
 """
 import os
+import shutil
 import warnings
 
 import numpy as np
@@ -36,7 +37,9 @@ def measured(tmp_path_factory):
     out = {}
     folder = tmp_path_factory.mktemp("reference")
     for name in ("dance", "pianist"):
-        video = musicalgestures.MgVideo(getattr(musicalgestures.examples, name))
+        #: a copy, so the sound and data files written beside it stay out of the package
+        video = musicalgestures.MgVideo(shutil.copy(getattr(musicalgestures.examples, name),
+                                                    folder))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             tempo = video.motiontempo(autoshow=False, target_name=str(folder / f"{name}_t.png"))

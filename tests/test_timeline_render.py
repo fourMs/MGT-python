@@ -118,7 +118,7 @@ def test_the_qom_panel_is_a_band_when_decimated(analysis, hierarchy):
     assert meta["qom_style"] == "band"
 
 
-def test_the_waveform_panel_reads_the_sound_of_a_video(analysis, monkeypatch):
+def test_the_waveform_panel_reads_the_sound_of_a_video(analysis, monkeypatch, tmp_path):
     """A video's sound must reach the waveform panel without audioread.
 
     librosa opens a video only through audioread, which is not installed on Python 3.13 and
@@ -130,6 +130,8 @@ def test_the_waveform_panel_reads_the_sound_of_a_video(analysis, monkeypatch):
     video = os.path.join(os.path.dirname(__file__), "..", "musicalgestures", "examples", "pianist.avi")
     if not os.path.exists(video):
         pytest.skip("pianist.avi not bundled")
+    import shutil
+    video = shutil.copy(video, tmp_path)  # the extracted sound lands beside the copy
     def no_audioread(*args, **kwargs):
         raise RuntimeError("audioread is not available (as on Python 3.13 and later)")
     monkeypatch.setattr(librosa_audio, "__audioread_load", no_audioread, raising=False)
