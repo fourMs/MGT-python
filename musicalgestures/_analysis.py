@@ -117,6 +117,54 @@ def circular_stats(phases):
     return R, mean_angle
 
 
+def beat_grid_deviations(beat_times, neighbours=4):
+    """
+    Measures how far each beat lies from where its neighbours put it.
+
+    For each beat, a straight line is fitted to the times of the `neighbours` beats on
+    either side of it (the beat itself left out), and the beat's deviation is its time
+    minus that line's prediction. The local grid follows tempo drift (an accelerando, a
+    ritardando, a phrase-final slowing) and leaves the timing of single beats: a positive
+    deviation is a beat later than its neighbours lead one to expect, a negative one
+    earlier. Near the ends the window is shifted inwards so every beat has
+    `2 * neighbours` neighbours, or all the other beats when there are fewer.
+
+    A single straight grid over a whole recording would instead read any change of tempo
+    as a growing deviation, and its spread would measure the drift rather than the
+    timing.
+
+    Args:
+        beat_times (np.ndarray): Beat times in seconds, ascending.
+        neighbours (int, optional): Beats on each side that define the local grid. The
+            default of 4 spans about two bars of 4/4 around the beat, short enough to
+            follow expressive tempo changes and long enough that one displaced beat
+            hardly moves the line. Defaults to 4.
+
+    Returns:
+        dict: `deviations_s` (seconds), `local_period_s` (the local grid's beat period,
+            seconds) and `beat_phases` (deviation as a fraction of the local period, in
+            radians, 0 to 2 pi), one value per beat.
+
+    Raises:
+        ValueError: With fewer than four beats.
+    """
+    t = np.asarray(beat_times, dtype=float)
+    n = len(t)
+    if n < 4:
+        raise ValueError("beat_grid_deviations needs at least four beats.")
+    width = min(2 * neighbours + 1, n)
+    deviations = np.empty(n)
+    periods = np.empty(n)
+    for i in range(n):
+        lo = min(max(i - neighbours, 0), n - width)
+        idx = [j for j in range(lo, lo + width) if j != i]
+        slope, intercept = np.polyfit(idx, t[idx], 1)
+        deviations[i] = t[i] - (intercept + slope * i)
+        periods[i] = slope
+    phases = (deviations / periods) * 2 * np.pi % (2 * np.pi)
+    return {"deviations_s": deviations, "local_period_s": periods, "beat_phases": phases}
+
+
 def rayleigh_test(phases):
     """
     Rayleigh test for non-uniformity of circular data.

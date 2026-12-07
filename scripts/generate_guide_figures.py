@@ -178,8 +178,8 @@ def torso_px(lm) -> float:
 # 1-3. Audio: HPSS, self-similarity, beat statistics (the methods' own figures)
 # ---------------------------------------------------------------------------
 def pianist_copy() -> str:
-    """The pianist example copied into WORK: beat_statistics() also saves tempo()'s figure
-    beside its input, whatever target_name says, and that must not land in the package."""
+    """The pianist example copied into WORK: the audio functions extract the sound of a
+    video to a .wav beside it, and that must not land in the package."""
     import musicalgestures as mg
     dst = os.path.join(WORK, "pianist.avi")
     if not os.path.exists(dst):

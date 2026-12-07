@@ -981,9 +981,9 @@ class MgAudio:
 
         Uses librosa's beat tracker. In addition to the figure, the returned object's
         ``.data`` dictionary contains the estimated tempo, beat times, inter-beat
-        intervals, a beat-regularity measure, and circular beat statistics (phase
-        deviation of each beat from a fitted ideal grid, plus a Rayleigh test of
-        timing consistency).
+        intervals, a beat-regularity measure, and circular beat statistics (the
+        deviation of each beat from a local grid fitted to its neighbouring beats, see
+        `beat_grid_deviations()`, plus a Rayleigh test of timing consistency).
 
         Args:
             dpi (int, optional): Image quality of the rendered figure in DPI. Defaults to 300.
@@ -998,9 +998,12 @@ class MgAudio:
             MgFigure | None: An MgFigure object, or None when there is no audio track to
                 analyse. Access numeric results via ``.data``:
                 'tempo', 'beat_times', 'ibi', 'beat_regularity', 'beat_phases',
-                'deviations_s', 'R_beat', 'mu_beat', 'T_fit', 't0_fit', 'p_rayleigh'.
+                'deviations_s', 'local_period_s', 'R_beat', 'mu_beat', 'T_fit', 't0_fit',
+                'p_rayleigh'. 'deviations_s' and 'beat_phases' are relative to the local
+                grid, so tempo drift is not counted as deviation; 'T_fit' and 't0_fit'
+                are the period and start of one straight grid over the whole recording.
         """
-        from musicalgestures._analysis import circular_stats, rayleigh_test
+        from musicalgestures._analysis import beat_grid_deviations, circular_stats, rayleigh_test
 
         if not has_audio(self.filename):
             print('The video has no audio track.')
@@ -1022,16 +1025,20 @@ class MgAudio:
             ibi = np.array([0.0])
             beat_regularity = 0.0
 
-        # Circular beat statistics: fit an ideal grid and measure phase deviations
+        # Circular beat statistics: each beat's deviation from the grid its neighbours
+        # define, so a drifting tempo is not read as deviation; the straight grid over
+        # the whole recording is kept as T_fit and t0_fit.
         if len(beat_times) >= 4:
             k = np.arange(len(beat_times))
             T_fit, t0_fit = np.polyfit(k, beat_times, 1)
-            deviations_s = beat_times - (t0_fit + k * T_fit)
-            beat_phases = (deviations_s / T_fit) * 2 * np.pi % (2 * np.pi)
+            local = beat_grid_deviations(beat_times)
+            deviations_s = local["deviations_s"]
+            local_period_s = local["local_period_s"]
+            beat_phases = local["beat_phases"]
             R_beat, mu_beat = circular_stats(beat_phases)
             _, p_rayleigh = rayleigh_test(beat_phases)
         else:
-            beat_phases = deviations_s = np.array([])
+            beat_phases = deviations_s = local_period_s = np.array([])
             T_fit, t0_fit = (60.0 / tempo if tempo > 0 else 0.0), 0.0
             R_beat = mu_beat = 0.0
             p_rayleigh = 1.0
@@ -1076,6 +1083,7 @@ class MgAudio:
             "beat_regularity": beat_regularity,
             "beat_phases": beat_phases,
             "deviations_s": deviations_s,
+            "local_period_s": local_period_s,
             "R_beat": R_beat,
             "mu_beat": mu_beat,
             "T_fit": T_fit,
@@ -1096,10 +1104,16 @@ class MgAudio:
         """
         Renders circular statistics of beat-timing consistency.
 
-        Fits an ideal isochronous beat grid to the detected beats and visualises how
-        each beat deviates from it: a polar histogram of beat phases (with the mean
-        resultant vector) and a time series of millisecond deviations. This reveals
-        whether a performer rushes, drags, or keeps steady time.
+        Measures each detected beat against the grid its neighbouring beats define (a
+        straight line through the four beats on either side, see
+        `beat_grid_deviations()`) and draws a polar histogram of the beat phases, with
+        the mean resultant vector, and a time series of the deviations in milliseconds.
+        A positive deviation is a beat later than its neighbours lead one to expect, a
+        negative one earlier. Because the grid follows the local tempo, an accelerando or
+        ritardando is not counted as deviation; the spread (sigma in the title) is the
+        beat-to-beat timing variability around the local tempo, and the phase histogram
+        shows whether beats lean early or late of it. Only the figure is written, at
+        `target_name`.
 
         Args:
             n_bins (int, optional): Number of bins in the polar phase histogram. Defaults to 32.
@@ -1120,8 +1134,11 @@ class MgAudio:
             print('The video has no audio track.')
             return None
 
-        # Reuse tempo() for the beat analysis (without showing its figure)
-        beat_mgf = self.tempo(autoshow=False, overwrite=overwrite)
+        # Reuse tempo() for the beat analysis. Its own figure is not an output of this
+        # function, so it is drawn into a temporary folder and removed.
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='mg_beatstats_') as tmp:
+            beat_mgf = self.tempo(autoshow=False, target_name=os.path.join(tmp, 'tempo.png'))
         if beat_mgf is None:
             return None
         plt.close(beat_mgf.figure)
@@ -1165,7 +1182,7 @@ class MgAudio:
         ax_t.axhline(0, color='#888888', lw=1.0, ls='--', alpha=0.7)
         ax_t.axhline(float(deviations_ms.mean()), color='#1f77b4', lw=1.2, ls=':',
                      label=f'mean {float(deviations_ms.mean()):.1f} ms')
-        ax_t.set(xlabel='Time (s)', ylabel='Deviation from ideal grid (ms)', title='Beat timing deviation')
+        ax_t.set(xlabel='Time (s)', ylabel='Deviation from local grid (ms)', title='Beat timing deviation')
         ax_t.legend()
         cb = fig.colorbar(sc, ax=ax_t)
         cb.set_label('Time (s)')

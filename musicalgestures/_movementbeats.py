@@ -45,10 +45,11 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
     """
     Circular statistics of beat-timing consistency, from the **audio** or from the **motion**.
 
-    Fits an ideal isochronous beat grid to the detected beats and visualises how each beat
-    deviates from it (a polar phase histogram with the mean resultant vector, plus a
-    millisecond-deviation time series), revealing whether the timing rushes, drags, or stays
-    steady. Requires at least four detected beats.
+    Measures each detected beat against the grid its neighbouring beats define (see
+    `beat_grid_deviations()` in `_analysis`) and draws a polar phase histogram with the mean
+    resultant vector, plus a millisecond-deviation time series. Because the grid follows the
+    local rate, a drift in rate is not counted as deviation; the spread is the beat-to-beat
+    timing variability around it. Requires at least four detected beats.
 
     Args:
         source (str, optional): `'motion'` (default) detects onsets in the video's
@@ -90,7 +91,7 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
     if source != 'motion':
         raise ValueError("source must be 'audio' or 'motion'.")
 
-    from musicalgestures._analysis import circular_stats, rayleigh_test
+    from musicalgestures._analysis import beat_grid_deviations, circular_stats, rayleigh_test
     import librosa
 
     qom, fps = _movement_qom(self)
@@ -111,11 +112,13 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
         print('Not enough motion onsets detected for circular statistics (need at least 4).')
         return None
 
-    # Circular grid statistics (same model as the audio version)
+    # Circular grid statistics (same model as the audio version): deviations from the
+    # local grid; the straight grid over the whole recording gives the mean rate.
     k = np.arange(len(beat_times))
     T_fit, t0_fit = np.polyfit(k, beat_times, 1)
-    deviations_s = beat_times - (t0_fit + k * T_fit)
-    beat_phases = (deviations_s / T_fit) * 2 * np.pi % (2 * np.pi)
+    local = beat_grid_deviations(beat_times)
+    deviations_s = local['deviations_s']
+    beat_phases = local['beat_phases']
     R_beat, mu_beat = circular_stats(beat_phases)
     _, p_rayleigh = rayleigh_test(beat_phases)
     ibi = np.diff(beat_times)
@@ -133,6 +136,7 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
         'beat_regularity': beat_regularity,
         'beat_phases': beat_phases,
         'deviations_s': deviations_s,
+        'local_period_s': local['local_period_s'],
         'R_beat': R_beat,
         'mu_beat': mu_beat,
         'T_fit': T_fit,
@@ -172,7 +176,7 @@ def mg_beat_statistics(self, source: str = 'motion', n_bins: int = 32, cmap: str
     ax_t.axhline(0, color='#888888', lw=1.0, ls='--', alpha=0.7)
     ax_t.axhline(float(deviations_ms.mean()), color='#1f77b4', lw=1.2, ls=':',
                  label=f'mean {float(deviations_ms.mean()):.1f} ms')
-    ax_t.set(xlabel='Time (s)', ylabel='Deviation from ideal grid (ms)', title='Motion-beat timing deviation')
+    ax_t.set(xlabel='Time (s)', ylabel='Deviation from local grid (ms)', title='Motion-beat timing deviation')
     ax_t.legend()
     cb = fig.colorbar(sc, ax=ax_t)
     cb.set_label('Time (s)')
