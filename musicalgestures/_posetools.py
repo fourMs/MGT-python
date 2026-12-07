@@ -56,6 +56,20 @@ COCO_KEYPOINT_NAMES = (
     "left_knee", "right_knee", "left_ankle", "right_ankle")
 
 
+def detection_summary(rate: float, n_frames: int) -> str:
+    """How many frames a detector found a body in, for the extractors' summary line.
+
+    One decimal and the count of missing frames, so that 2 misses in 500 frames read as
+    99.6% rather than being rounded to all of them.
+    """
+    if n_frames <= 0:
+        return "in no frames (the video has none)"
+    missing = n_frames - int(round(rate * n_frames))
+    if missing == 0:
+        return f"in all {n_frames} frames"
+    return f"in {100.0 * rate:.1f}% of frames ({missing} of {n_frames} frames missing)"
+
+
 def extract_pose_landmarks(
         filename: str,
         fps: float | None = None,
@@ -354,8 +368,8 @@ def extract_pose_landmarks(
 
     if verbose:
         print(f"{os.path.basename(filename)}: {n_frames} frames at "
-              f"{sample_fps:g} fps ({w}x{h}), pose detected in "
-              f"{100.0 * result['detection_rate']:.0f}% of frames.")
+              f"{sample_fps:g} fps ({w}x{h}), pose detected "
+              f"{detection_summary(result['detection_rate'], n_frames)}.")
 
     if target_name is not None:
         _write_landmarks_csv(target_name, result)
@@ -631,8 +645,8 @@ def extract_pose_landmarks_yolo(
                   "height": data["height"], "names": list(COCO_KEYPOINT_NAMES)}
         if verbose:
             print(f"{os.path.basename(filename)}: {n} frames at "
-                  f"{data['fps']:g} fps, primary identity present in "
-                  f"{100.0 * result['detection_rate']:.0f}% of frames.")
+                  f"{data['fps']:g} fps, primary identity present "
+                  f"{detection_summary(result['detection_rate'], n)}.")
         if target_name is not None:
             _write_landmarks_csv(target_name, result)
         return result
@@ -748,8 +762,8 @@ def extract_pose_landmarks_yolo(
 
     if verbose:
         print(f"{os.path.basename(filename)}: {n_frames} frames at "
-              f"{sample_fps:g} fps ({w}x{h}), pose detected in "
-              f"{100.0 * result['detection_rate']:.0f}% of frames.")
+              f"{sample_fps:g} fps ({w}x{h}), pose detected "
+              f"{detection_summary(result['detection_rate'], n_frames)}.")
 
     if target_name is not None:
         _write_landmarks_csv(target_name, result)
@@ -1307,8 +1321,8 @@ def extract_pose_landmarks_rtmpose(
     }
     if verbose:
         print(f"{os.path.basename(filename)}: {n_frames} frames at "
-              f"{sample_fps:g} fps ({w}x{h}, {device}), pose detected in "
-              f"{100.0 * result['detection_rate']:.0f}% of frames.")
+              f"{sample_fps:g} fps ({w}x{h}, {device}), pose detected "
+              f"{detection_summary(result['detection_rate'], n_frames)}.")
     if target_name is not None:
         _write_landmarks_csv(target_name, result)
     return result

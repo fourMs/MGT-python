@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- The pose extractors' summary line gives the detection rate to one decimal with the number of frames missing (`detection_summary()` in `_posetools`), so 2 misses in 500 frames no longer print as 100% (2026-12-07).
 - The audio band of the zoomable page (`_zoomview`) reads a video's sound through `audio_source`, as the other audio readers do, instead of handing the video to librosa, which opens video only through audioread (2026-12-07).
 - `camera_motion()` counts a fit as a camera move only when its inlier features fall in at least `min_spread` (default 5) of the nine cells of a 3 x 3 grid over the frame, and reports the count as `spread`. On dancer.avi, a tripod shot on a plain backdrop whose only features are on the dancer, the share labelled moving falls from 39% to 0; the synthetic pan is still detected (2026-12-07).
 - Docstrings, comments, progress labels and figure titles in `motiongrams_ffmpeg()`, `_motionvectors`, `_posegram` and `_mglist` name the x- and y-motiongram as Concepts does. The toolkit GIF titles use a colon instead of a spaced dash; the four GIFs with such a title are regenerated (2026-12-07).
