@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `camera_motion()` counts a fit as a camera move only when its inlier features fall in at least `min_spread` (default 5) of the nine cells of a 3 x 3 grid over the frame, and reports the count as `spread`. On dancer.avi, a tripod shot on a plain backdrop whose only features are on the dancer, the share labelled moving falls from 39% to 0; the synthetic pan is still detected (2026-12-07).
 - Docstrings, comments, progress labels and figure titles in `motiongrams_ffmpeg()`, `_motionvectors`, `_posegram` and `_mglist` name the x- and y-motiongram as Concepts does. The toolkit GIF titles use a colon instead of a spaced dash; the four GIFs with such a title are regenerated (2026-12-07).
 - Documentation: Concepts has one table of motiongram names (position kept, motion shown, picture, file suffix, `show()` key), and the guide pages, captions and wiki chapters agree with it; the player-page, coherent-display and `motiongram_data` orientation figures say x- and y-motiongram (2026-12-07).
 - Documentation: removed 25 unused images from docs/images; the workshop presentation's image links point at docs/images (2026-12-07).

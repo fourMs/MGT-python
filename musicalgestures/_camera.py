@@ -5,7 +5,7 @@ inflate frame-difference measures (quantity of motion, motiongrams) and change w
 picture. This module labels each sample of a video as ``still``, ``moving`` or ``cut`` from the
 global geometry between consecutive frames: ORB features matched across the pair and a
 partial-affine (translation + scale) RANSAC fit. Consistent geometry with a shift or a scale
-change is a camera move; no consistent geometry together with a large change of the picture
+change, carried by features spread over most of the picture, is a camera move; no consistent geometry together with a large change of the picture
 is a cut; the rest is still. Shots are the spans between cuts; *framings* are the still runs
 between moves and cuts, which is the unit that matters when counting people or comparing
 motion, because the framing is constant inside one.
@@ -39,15 +39,23 @@ def make_proxy(filename: "str | Path", proxy_path: "str | Path", fps: float = 2.
 
 
 def camera_motion(filename: "str | Path", proxy_path: "str | Path | None" = None, fps: float = 2.0, height: int = 180, move_px: float = 1.0,
-                  zoom: float = 0.005, min_inliers: int = 15, cache=None, verbose: bool = True,
+                  zoom: float = 0.005, min_inliers: int = 15, min_spread: int = 5, cache=None, verbose: bool = True,
                   ffmpeg_input_args: list[str] | None = None) -> dict:
     """Per-sample camera state for a video.
 
     Returns a dict with ``hop_s``, ``t`` (sample times), ``state`` (``still`` / ``moving`` / ``cut``),
-    ``tx``, ``ty`` (pixels at proxy scale), ``scale``, ``inliers``, ``cuts`` (times), ``shots``
+    ``tx``, ``ty`` (pixels at proxy scale), ``scale``, ``inliers``, ``spread``, ``cuts`` (times), ``shots``
     (``{"start", "end"}`` between cuts) and ``summary`` (share of time in each state). `move_px` and
     `zoom` are the per-sample translation and scale change that count as a move; both were set on an
     operated concert camera and are conservative for a tripod. Pass `cache` (a JSON path) to reuse.
+
+    A camera move shifts the whole picture, a performer only part of it. So a fit counts as a
+    move only when its inlier features fall in at least `min_spread` of the nine cells of a
+    3 x 3 grid over the frame, more than half the picture by default. Without that, a fixed
+    camera on a plain backdrop, where the only features are on the performer, reads as moving
+    whenever the performer does (39% of dancer.avi). The rule assumes the scene has texture
+    over most of the frame; footage whose only texture is a small lit area needs a lower
+    `min_spread`. ``spread`` in the result is the number of cells per sample.
     """
     import cv2
     if cache and Path(cache).exists():
@@ -60,7 +68,7 @@ def camera_motion(filename: "str | Path", proxy_path: "str | Path | None" = None
     bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
     prev: tuple | None = None
     t: list[float] = []; state: list[str] = []; tx: list[float] = []; ty: list[float] = []
-    sc: list[float] = []; inl: list[int] = []
+    sc: list[float] = []; inl: list[int] = []; spr: list[int] = []
     i = 0
     while True:
         ok, frame = cap.read()
@@ -71,7 +79,7 @@ def camera_motion(filename: "str | Path", proxy_path: "str | Path | None" = None
         hist = cv2.calcHist([g], [0], None, [32], [0, 256]); cv2.normalize(hist, hist)
         if prev is not None:
             pg, pkp, pdes, phist = prev
-            n_in, dx, dy, s = 0, 0.0, 0.0, 1.0
+            n_in, dx, dy, s, spread = 0, 0.0, 0.0, 1.0, 0
             if des is not None and pdes is not None and len(kp) >= 8 and len(pkp) >= 8:
                 m = bf.match(pdes, des)
                 if len(m) >= 8:
@@ -80,16 +88,19 @@ def camera_motion(filename: "str | Path", proxy_path: "str | Path | None" = None
                     if A is not None:
                         n_in = int(mask.sum()); dx, dy = float(A[0, 2]), float(A[1, 2])
                         s = float(np.hypot(A[0, 0], A[0, 1]))
+                        h, w = g.shape
+                        kept = dst[mask.ravel().astype(bool)]
+                        spread = len({(min(int(3 * x / w), 2), min(int(3 * y / h), 2)) for x, y in kept})
             corr = float(cv2.compareHist(phist, hist, cv2.HISTCMP_CORREL))
             diff = float(np.abs(g.astype(np.int16) - pg.astype(np.int16)).mean())
             if n_in < min_inliers and (corr < 0.6 or diff > 30):
                 st = "cut"
-            elif n_in >= min_inliers and (abs(dx) > move_px or abs(dy) > move_px or abs(s - 1) > zoom):
+            elif n_in >= min_inliers and spread >= min_spread and (abs(dx) > move_px or abs(dy) > move_px or abs(s - 1) > zoom):
                 st = "moving"
             else:
                 st = "still"
             t.append(round(i / real_fps, 3)); state.append(st); tx.append(round(dx, 2)); ty.append(round(dy, 2))
-            sc.append(round(s, 4)); inl.append(n_in)
+            sc.append(round(s, 4)); inl.append(n_in); spr.append(spread)
         prev = (g, kp, des, hist)
         i += 1
         if verbose and i % 2000 == 0:
@@ -98,7 +109,7 @@ def camera_motion(filename: "str | Path", proxy_path: "str | Path | None" = None
     cuts = [t[k] for k in range(len(t)) if state[k] == "cut" and (k == 0 or state[k - 1] != "cut")]
     edges = [0.0] + cuts + [round(i / real_fps, 3)]
     out = {"hop_s": round(1 / real_fps, 4), "proxy": str(proxy), "t": t, "state": state, "tx": tx, "ty": ty,
-           "scale": sc, "inliers": inl, "cuts": cuts,
+           "scale": sc, "inliers": inl, "spread": spr, "cuts": cuts,
            "shots": [{"start": a, "end": b} for a, b in zip(edges, edges[1:]) if b - a > 0],
            "summary": {k: round(state.count(k) / max(1, len(state)), 3) for k in ("still", "moving", "cut")}}
     if cache:

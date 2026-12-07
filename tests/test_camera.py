@@ -54,3 +54,12 @@ def test_performer_count_per_framing_ignores_the_moving_camera():
         frames.append({"t": float(t), "boxes": [[0.1 * k, 0.2, 0.1 * k + 0.08, 0.7, 0.9] for k in range(n)]})
     c = performer_count({"fps": 1.0, "frames": frames}, 0, 40, camera=cam)
     assert c["method"] == "framings-widest" and c["estimate"] == 3 and c["low"] == 1
+
+
+def test_a_tripod_shot_reads_as_still(tmp_path):
+    """dancer.avi is a fixed camera on a plain backdrop: the only features are on the
+    dancer, so a fit to them follows her, and 31 to 39% of the samples read as moving."""
+    import musicalgestures as mg
+    cam = camera_motion(mg.examples.dance, proxy_path=tmp_path / "proxy.mp4", verbose=False)
+    assert cam["summary"]["moving"] < 0.02
+    assert cam["cuts"] == []
