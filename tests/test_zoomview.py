@@ -192,3 +192,26 @@ def test_a_start_offset_pages_a_slice_of_the_session(tmp_path):
     #: 2--7 s on the session clock crosses the page's start: clipped and shifted to
     #: page time. The 0.5--1 s span lies wholly outside and is dropped.
     assert p["tiers"][0]["spans"] == [[0.0, 2.0]]
+
+
+def test_audio_strips_read_the_sound_of_a_video(tmp_path, monkeypatch):
+    """A video's sound reaches the audio band through audio_source, without audioread.
+
+    librosa opens a video only through audioread, which is not installed on Python 3.13 and
+    later. Switching off its audioread fallback makes this fail on any Python if the page
+    hands the video to librosa directly.
+    """
+    import subprocess
+
+    import musicalgestures as mg
+    from musicalgestures._zoomview import _audio_strips
+    librosa_audio = pytest.importorskip("librosa.core.audio")
+
+    def no_audioread(*args, **kwargs):
+        raise RuntimeError("audioread is not available (as on Python 3.13 and later)")
+    monkeypatch.setattr(librosa_audio, "__audioread_load", no_audioread, raising=False)
+    clip = tmp_path / "pianist3.avi"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mg.examples.pianist, "-t", "3",
+                    "-q:v", "5", str(clip)], check=True)
+    strips = _audio_strips(clip, 200, 100)
+    assert len(strips["waveLo"]) > 100

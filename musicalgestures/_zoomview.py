@@ -114,7 +114,10 @@ def _audio_strips(audio, n_points, width):
     """
     import librosa
 
-    wave, sr = librosa.load(str(audio), sr=8000, mono=True)
+    from musicalgestures._utils import audio_source
+
+    # audio_source extracts the sound of a video with ffmpeg; librosa reads only audio.
+    wave, sr = librosa.load(audio_source(str(audio)), sr=8000, mono=True)
     lo, hi = decimate_minmax_pairs(wave, n_points)
     scale = max(float(np.abs(lo).max(initial=0.0)),
                 float(np.abs(hi).max(initial=0.0)), 1e-9)
