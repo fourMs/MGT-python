@@ -826,13 +826,13 @@ class Test_motionvideo_ffmpeg:
 
 
 class Test_motiongrams_ffmpeg:
-    def test_output(self, tmp_path):
+    def test_output(self, tmp_path, testvideo_avi):
         target_name_x = str(tmp_path).replace(
             "\\", "/") + "/testmotiongram_x.png"
         target_name_y = str(tmp_path).replace(
             "\\", "/") + "/testmotiongram_y.png"
         testmotiongram_x, testmotiongram_y = motiongrams_ffmpeg(
-            musicalgestures.examples.pianist, target_name_x=target_name_x, target_name_y=target_name_y)
+            testvideo_avi, target_name_x=target_name_x, target_name_y=target_name_y)
         assert os.path.isfile(testmotiongram_x) == True
         assert os.path.isfile(testmotiongram_y) == True
         assert os.path.splitext(testmotiongram_x)[1] == ".png"
