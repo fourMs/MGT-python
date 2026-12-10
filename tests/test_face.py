@@ -172,3 +172,15 @@ def test_face_expressions_rejects_crop_and_follow(tmp_path):
     import musicalgestures as mg
     with pytest.raises(ValueError):
         mg.face_expressions(tmp_path / "x.mp4", crop=(0, 0, 10, 10), follow=np.zeros((5, 2)))
+
+
+def test_face_events_of_one_kind_never_overlap():
+    import musicalgestures as mg
+    d = _face_table()
+    t = d.time_s.to_numpy()
+    d["head_pitch"] += -10 * np.exp(-0.5 * ((t - 13.0) / 0.15) ** 2) - 10 * np.exp(-0.5 * ((t - 13.45) / 0.15) ** 2)
+    ev = mg.face_events(d)
+    for kind, acts in ev.items():
+        for a, b in zip(acts, acts[1:]):
+            assert b.start >= a.end, kind
+    assert len(ev["head down"]) == 3                         # the one at 5 s and the close pair

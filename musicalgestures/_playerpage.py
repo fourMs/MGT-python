@@ -172,7 +172,7 @@ def _take_payload(tk, max_points):
 def player_page(out: str | Path, takes, title: str = "Recording", description: str = "",
                 sync=None, legend=None, max_points: int = 20000, pair=None,
                 trails: bool = True, labels: dict | None = None, description_label: str | None = None,
-                fold_over: int = 200):
+                fold_over: int = 200, kind_colours: dict | None = None):
     """Write a self-contained page that plays videos with synchronised views and notes.
 
     Args:
@@ -209,6 +209,8 @@ def player_page(out: str | Path, takes, title: str = "Recording", description: s
             the stretch between its first and last pair (one piece, say), so pieces played
             in a different order in two takes are given as one list each.
         legend (dict, optional): Annotation kind to the explanation shown in the key.
+        kind_colours (dict, optional): Annotation kind to a CSS colour, added to and overriding
+            `KIND_COLOURS`; kinds in neither are grey.
         max_points (int): Ceiling on samples per curve and keypoint track. Defaults to 20000.
         trails (bool): Whether the keypoint trails are drawn over the video when the page opens.
             A button turns them on and off either way. Defaults to True.
@@ -233,7 +235,7 @@ def player_page(out: str | Path, takes, title: str = "Recording", description: s
                    sync=[dict(a=int(s["a"]), b=int(s["b"]),
                               pairs=[[float(x), float(y)] for x, y in s["pairs"]])
                          for s in (sync or [])],
-                   colours=KIND_COLOURS, legend=dict(legend or {}),
+                   colours={**KIND_COLOURS, **(kind_colours or {})}, legend=dict(legend or {}),
                    pair=[int(i) for i in pair] if pair is not None else None,
                    trails=bool(trails), labels=dict(labels or {}),
                    description_label=str(description_label) if description_label else None,

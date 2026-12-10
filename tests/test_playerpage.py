@@ -145,3 +145,11 @@ def test_long_text_is_folded_closed_and_short_text_is_not(tmp_path):
     assert "'About this page'" in html and "'Summary'" in html
     short = player_page(tmp_path / "q.html", [_take()], description="Two takes.").read_text()
     assert _payload(short)["description_label"] is None and len(_payload(short)["description"]) < 200
+
+
+def test_kind_colours_add_to_and_override_the_defaults(tmp_path):
+    from musicalgestures._playerpage import KIND_COLOURS
+    d = _payload(player_page(tmp_path / "p.html", [_take()],
+                             kind_colours={"blink": "#123456", "note": "#000000"}).read_text())
+    assert d["colours"]["blink"] == "#123456" and d["colours"]["note"] == "#000000"
+    assert d["colours"]["error"] == KIND_COLOURS["error"]

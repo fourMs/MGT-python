@@ -375,6 +375,20 @@ def face_events(df, blink_threshold: float | None = None, max_blink_s: float = 0
         out[kind].append(Action(float(t[a]), float(t[min(b, len(t) - 1)]), source="face",
                                 labels={"face": kind}, features=feat))
 
+    signal: dict = {}          # kind -> (signal, peak frames), to part overlapping neighbours
+
+    def part(kind):
+        """Two peaks close together can have half-height spans that overlap; they are cut at the
+        lowest point of the signal between the peaks, so the events of one kind never overlap."""
+        v, peaks = signal.pop(kind, (None, []))
+        acts = out[kind]
+        for k in range(1, len(acts)):
+            prev, cur = acts[k - 1], acts[k]
+            if cur.start < prev.end:
+                a, b = sorted((peaks[k - 1], peaks[k]))
+                cut = a + int(np.argmin(v[a:b + 1])) if b > a else a
+                prev.end = cur.start = float(t[cut])
+
     # blinks: brief rises above the running baseline
     blink = df[["eyeBlinkLeft", "eyeBlinkRight"]].to_numpy(float).mean(axis=1)
     down = df[["eyeLookDownLeft", "eyeLookDownRight"]].to_numpy(float).mean(axis=1)
@@ -398,6 +412,8 @@ def face_events(df, blink_threshold: float | None = None, max_blink_s: float = 0
             if blink[i] - max(np.nanmedian(before), np.nanmedian(after)) < thr:
                 continue
             act("blink", a, b, peak=float(blink[i]), rise=float(rise[i]), gaze_down=float(down[i]))
+            signal.setdefault("blink", (r0, []))[1].append(int(i))
+        part("blink")
 
     # gaze down and smile: held spans
     def held(kind, v, threshold, min_s):
@@ -431,4 +447,6 @@ def face_events(df, blink_threshold: float | None = None, max_blink_s: float = 0
             for i, wi, a, b in zip(pk, w, left, right):
                 if wi / fps <= max_head_s:
                     act(kind, int(np.floor(a)), int(np.ceil(b)), peak_deg=float(sign * dev[i]))
+                    signal.setdefault(kind, (x, []))[1].append(int(i))
+            part(kind)
     return out
