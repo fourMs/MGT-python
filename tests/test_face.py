@@ -100,3 +100,48 @@ def test_timeseries_to_elan_audio_with_offset(tmp_path):
     assert wav.get("MIME_TYPE") == "audio/x-wav"
     assert wav.get("TIME_ORIGIN") == "33"
     assert wav.get("RELATIVE_MEDIA_URL") == "./../piano.wav"
+
+
+def _face_table(seconds=20, fps=30):
+    """A synthetic face_expressions() table: lids half open with a raised baseline (a glance down)
+    from 8 to 12 s, two brief blinks at 3 s and 10 s, a smile from 15 to 17 s, and the head
+    dipping 10 degrees for half a second at 5 s."""
+    import pandas as pd
+    t = np.arange(int(seconds * fps)) / fps
+    n = len(t)
+    down = np.where((t > 8) & (t < 12), 0.7, 0.1)
+    blink = 0.05 + 0.3 * ((t > 8) & (t < 12))
+    for c in (3.0, 10.0):
+        blink = blink + 0.6 * np.exp(-0.5 * ((t - c) / 0.04) ** 2)
+    smile = np.where((t > 15) & (t < 17), 0.7, 0.02)
+    pitch = -10 * np.exp(-0.5 * ((t - 5) / 0.12) ** 2)
+    return pd.DataFrame({"time_s": t, "face": np.ones(n), "eyeBlinkLeft": blink, "eyeBlinkRight": blink,
+                         "eyeLookDownLeft": down, "eyeLookDownRight": down, "smile": smile,
+                         "head_pitch": pitch, "head_yaw": np.zeros(n)})
+
+
+def test_face_events_finds_each_kind():
+    import musicalgestures as mg
+    ev = mg.face_events(_face_table())
+    assert [round((a.start + a.end) / 2) for a in ev["blink"]] == [3, 10]   # the glance is not a blink
+    assert len(ev["gaze down"]) == 1 and 7.5 < ev["gaze down"][0].start < 8.5
+    assert len(ev["smile"]) == 1 and abs(ev["smile"][0].start - 15) < 0.1
+    assert [round(a.start) for a in ev["head down"]] == [5] and ev["head up"] == []
+    assert ev["head left"] == [] and ev["head right"] == []
+
+
+def test_face_events_missing_face_starts_nothing():
+    import musicalgestures as mg
+    d = _face_table()
+    cols = [c for c in d.columns if c not in ("time_s", "face")]
+    d.loc[d.time_s.between(2, 4), cols] = np.nan        # the face is lost over the first blink
+    d.loc[d.time_s.between(2, 4), "face"] = 0
+    ev = mg.face_events(d)
+    assert [round((a.start + a.end) / 2) for a in ev["blink"]] == [10]
+
+
+def test_face_events_empty_table():
+    import pandas as pd
+    import musicalgestures as mg
+    ev = mg.face_events(pd.DataFrame({"time_s": [0.0, 0.1]}))
+    assert set(ev) >= {"blink", "gaze down", "smile"} and all(v == [] for v in ev.values())

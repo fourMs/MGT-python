@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `face_events()` (`_face`): the actions of the face with an onset and an end: blinks (brief closures above the blink score's running median that open again, so a glance down is not counted), gaze down, smiles, and head movements down, up, left and right; thresholds from the recording where not given (2026-12-10).
 - `face_expressions()` (`_face`): MediaPipe's face landmarker over a video, one row per frame with the 52 blendshape scores, head yaw, pitch and roll, and composites of related blendshapes (`FACE_COMPOSITES`: smile, brow raise, eye closure and others), named for the facial action rather than an emotion; frames without a face are NaN. `face_segments()` gives the spans where a channel stays above a threshold, `head_angles()` the angles from the transformation matrix, `get_face_model_path()` the model, downloaded on first use (2026-12-10).
 - `timeseries_to_elan()` (`_annotate`): curves as ELAN time-series tracks (a headerless CSV and a `_tsconf.xml`, linked from the `.eaf`) beside flat tiers of spans, with one or more videos linked relative to the `.eaf` (2026-12-10).
 

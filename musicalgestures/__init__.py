@@ -92,7 +92,7 @@ from musicalgestures._performers import detect_people, on_stage, people_track, p
 from musicalgestures._masks import MaskTrack, track_masks, mask_holding, mask_motion
 from musicalgestures._camera import camera_motion, camera_state_at, still_runs, make_proxy
 from musicalgestures._laughter import laughter_score, laughter_segments
-from musicalgestures._face import FACE_COMPOSITES, face_expressions, face_segments, head_angles, get_face_model_path
+from musicalgestures._face import FACE_COMPOSITES, face_expressions, face_segments, face_events, head_angles, get_face_model_path
 from musicalgestures._annotate import timeseries_to_elan
 from musicalgestures._coaccentuation import (
     co_accentuation,

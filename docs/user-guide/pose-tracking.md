@@ -240,10 +240,12 @@ import musicalgestures as mg
 from musicalgestures._hierarchy import Hierarchy
 
 face = mg.face_expressions("closeup.mp4", crop=(0, 110, 1280, 710), out="face.csv")
-blinks = mg.face_segments(face, "eye_closure", threshold=face.eye_closure.quantile(0.95))
+events = mg.face_events(face)          # blink, gaze down, smile, head down, up, left, right
 mg.timeseries_to_elan(face, "closeup.mp4", "elan/session", ["smile", "brow_raise", "eye_closure", "head_yaw"],
-                      hierarchy=Hierarchy(levels={"eyes closed": blinks, "notes": []}))
+                      hierarchy=Hierarchy(levels={**events, "notes": []}))
 ```
+
+`face_events()` turns the table into actions with an onset and an end. A blink is a brief closure that opens again, found against the blink score's running median, so that a glance down, which lowers the lids too, is not counted. Blinks need a close view of the eyes: on one recording they were found with about 60 pixels between the eyes and not with about 40. Head movements are excursions from the head's running posture that return within two seconds; they hold up across camera angles better than the other events. `face_segments()` gives spans for any single channel above a threshold.
 
 The scores describe movement of the face, not what the performer felt; a threshold is best taken from the recording's own distribution, since the range of a blendshape differs between faces and cameras. Angles are relative to the camera. A frame where the face is turned away is NaN, so a musician looking down at the keys is missing rather than expressionless. Expression data of an identifiable person is personal data.
 

@@ -20,8 +20,14 @@ Everything runs on the machine; no frame leaves it. Expression data of an identi
 person is personal data and is handled as such.
 
 `face_segments()` turns a channel into spans where it stays above a threshold, through
-`_voice.spans_from_probabilities`, and `_annotate.timeseries_to_elan` writes the table and
-the spans for ELAN.
+`_voice.spans_from_probabilities`. `face_events()` finds the actions of the face, each with an
+onset and an end: blinks, stretches of gaze down, smiles, and movements of the head up, down
+and to the sides. `_annotate.timeseries_to_elan` writes the table and the spans for ELAN.
+
+**Levels.** A score at one frame is a posture of the face; an event with an onset and an end
+is an action. Neither is a gesture or an emotion, which are the observer's readings: a blink
+is not tiredness, a head moving down and up is not a nod of agreement. The names say what
+moved.
 """
 from __future__ import annotations
 
@@ -36,7 +42,7 @@ from musicalgestures._exceptions import MgDependencyError
 from musicalgestures._voice import spans_from_probabilities
 
 __all__ = ["FACE_COMPOSITES", "get_face_model_path", "face_expressions", "face_segments",
-           "head_angles"]
+           "face_events", "head_angles"]
 
 logger = logging.getLogger("musicalgestures")
 
@@ -245,3 +251,133 @@ def face_segments(df, channel: str, threshold: float, min_dur_s: float = 0.3,
         if seg.size and np.isfinite(seg).any():
             a.features.update(peak=float(np.nanmax(seg)), mean=float(np.nanmean(seg)))
     return spans
+
+
+def _rolling(v, n, how):
+    import pandas as pd
+    return getattr(pd.Series(v).rolling(max(1, int(n)), center=True, min_periods=1), how)().to_numpy()
+
+
+def _mad(v):
+    v = v[np.isfinite(v)]
+    return float(np.median(np.abs(v - np.median(v)))) * 1.4826 if v.size else float("nan")
+
+
+def face_events(df, blink_threshold: float | None = None, max_blink_s: float = 0.5,
+                gaze_threshold: float | None = None, min_gaze_s: float = 0.4,
+                smile_threshold: float = 0.3, min_smile_s: float = 0.3,
+                head_threshold_deg: float = 6.0, max_head_s: float = 2.0) -> dict:
+    """The actions of the face in a `face_expressions()` table, each with an onset and an end.
+
+    Five kinds, each named for what moved rather than for what it might mean:
+
+    - ``blink``: the eyelids close and open again within `max_blink_s`. A camera above the
+      eyes sees a glance down as lowered lids too, so the blink score is taken against its
+      own running median over one second: a glance down raises the baseline and is not
+      counted, a brief closure on top of it is. The threshold is the rise above that
+      baseline, and the peak must also stand that far above the level just before and just
+      after it: the lids close and open again, which a step down onto a glance does not.
+    - ``gaze down``: the eyes look down, held for at least `min_gaze_s`; for a musician,
+      often a look at the instrument.
+    - ``smile``: the mouth corners pulled up (the ``smile`` composite) for at least
+      `min_smile_s`.
+    - ``head down`` and ``head up``: the head's pitch moves at least `head_threshold_deg`
+      from its running median over four seconds and comes back within `max_head_s`.
+    - ``head left`` and ``head right``: the same for yaw, from the camera's view.
+
+    Thresholds that are None are taken from the recording, since blendshape scores differ
+    between faces and cameras: the blink threshold is eight robust standard deviations
+    (1.4826 times the median absolute deviation) of the blink score above its baseline, and
+    at least 0.1; the gaze threshold is midway between the 10th and 90th percentiles of the
+    look-down score. Frames without a face end an event and never start one.
+
+    Args:
+        df: The table from `face_expressions()`.
+        blink_threshold (float, optional): Rise of the blink score above its running median.
+        max_blink_s (float): Longest closure counted as a blink. Defaults to 0.5.
+        gaze_threshold (float, optional): Look-down score for ``gaze down``.
+        min_gaze_s (float): Shortest gaze down kept. Defaults to 0.4.
+        smile_threshold (float): Smile composite for ``smile``. Defaults to 0.3, which
+            separated smiles from the rest on the two faces it was checked on; check it
+            against the video.
+        min_smile_s (float): Shortest smile kept. Defaults to 0.3.
+        head_threshold_deg (float): Smallest head movement counted. Defaults to 6 degrees.
+        max_head_s (float): Longest excursion counted as a movement rather than a change of
+            posture. Defaults to 2.
+
+    Returns:
+        dict: Event kind to a list of Actions (`labels['face']` the kind, `features` its
+        peak, and for blinks the look-down score at the peak), for every kind, empty where
+        none was found. Pass it as `Hierarchy(levels=...)` to `timeseries_to_elan`.
+    """
+    from scipy.signal import find_peaks, peak_widths
+
+    t = df["time_s"].to_numpy(float)
+    out: dict = {k: [] for k in ("blink", "gaze down", "smile", "head down", "head up",
+                                 "head left", "head right")}
+    if len(t) < 3 or "eyeBlinkLeft" not in df:
+        return out
+    fps = 1.0 / float(np.median(np.diff(t)))
+    seen = np.isfinite(df["eyeBlinkLeft"].to_numpy(float))
+
+    def act(kind, a, b, **feat):
+        out[kind].append(Action(float(t[a]), float(t[min(b, len(t) - 1)]), source="face",
+                                labels={"face": kind}, features=feat))
+
+    # blinks: brief rises above the running baseline
+    blink = df[["eyeBlinkLeft", "eyeBlinkRight"]].to_numpy(float).mean(axis=1)
+    down = df[["eyeLookDownLeft", "eyeLookDownRight"]].to_numpy(float).mean(axis=1)
+    rise = blink - _rolling(blink, fps, "median")
+    thr = blink_threshold if blink_threshold is not None else max(0.1, 8 * _mad(rise))
+    r0 = np.where(seen, rise, 0.0)
+    pk, _ = find_peaks(r0, height=thr, distance=max(1, int(0.3 * fps)))   # one blink, one peak
+    if pk.size:
+        w, _, left, right = peak_widths(r0, pk, rel_height=0.5)
+        gap, look = max(1, int(round(0.1 * fps))), max(2, int(round(0.3 * fps)))
+        for i, wi, a, b in zip(pk, w, left, right):
+            if wi / fps > max_blink_s:
+                continue
+            # closed and open again: the peak stands above the level on both sides, which a
+            # step of the lids onto a glance down does not
+            a, b = int(np.floor(a)), int(np.ceil(b))
+            before = blink[max(0, a - gap - look):max(0, a - gap)]
+            after = blink[b + gap:b + gap + look]
+            if not (np.isfinite(before).any() and np.isfinite(after).any()):
+                continue
+            if blink[i] - max(np.nanmedian(before), np.nanmedian(after)) < thr:
+                continue
+            act("blink", a, b, peak=float(blink[i]), rise=float(rise[i]), gaze_down=float(down[i]))
+
+    # gaze down and smile: held spans
+    def held(kind, v, threshold, min_s):
+        on = np.where(seen, v, -1.0) >= threshold
+        edges = np.flatnonzero(np.diff(np.r_[0, on.astype(int), 0]))
+        for a, b in zip(edges[::2], edges[1::2]):
+            if (b - a) / fps >= min_s:
+                act(kind, a, b, peak=float(np.nanmax(v[a:b])), mean=float(np.nanmean(v[a:b])))
+
+    gthr = gaze_threshold
+    if gthr is None:
+        lo, hi = np.nanpercentile(down[seen], [10, 90]) if seen.any() else (np.nan, np.nan)
+        gthr = float((lo + hi) / 2)
+    held("gaze down", _rolling(down, 0.1 * fps, "mean"), gthr, min_gaze_s)
+    if "smile" in df:
+        held("smile", df["smile"].to_numpy(float), smile_threshold, min_smile_s)
+
+    # head movements: brief excursions from the running posture
+    for col, (pos, neg) in (("head_pitch", ("head up", "head down")),
+                            ("head_yaw", ("head left", "head right"))):
+        if col not in df:
+            continue
+        v = df[col].to_numpy(float)
+        dev = v - _rolling(v, 4 * fps, "median")
+        for sign, kind in ((1, pos), (-1, neg)):
+            x = np.where(seen, sign * dev, 0.0)
+            pk, _ = find_peaks(x, height=head_threshold_deg, distance=max(1, int(0.3 * fps)))
+            if not pk.size:
+                continue
+            w, _, left, right = peak_widths(x, pk, rel_height=0.5)
+            for i, wi, a, b in zip(pk, w, left, right):
+                if wi / fps <= max_head_s:
+                    act(kind, int(np.floor(a)), int(np.ceil(b)), peak_deg=float(sign * dev[i]))
+    return out
