@@ -186,6 +186,8 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
         MgDependencyError: If mediapipe is not installed.
         RuntimeError: If the video cannot be opened.
     """
+    if crop is not None and follow is not None:
+        raise ValueError("give crop or follow, not both")
     try:
         import mediapipe as mp
         from mediapipe.tasks.python import BaseOptions, vision
@@ -195,8 +197,6 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
     import cv2
     import pandas as pd
 
-    if crop is not None and follow is not None:
-        raise ValueError("give crop or follow, not both")
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open {video}")
