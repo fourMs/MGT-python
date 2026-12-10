@@ -34,6 +34,7 @@ Each page is rendered from the source docstrings by
 - [Enums](musicalgestures/_enums.md)
 - [Eulerian](musicalgestures/_eulerian.md)
 - [Exceptions](musicalgestures/_exceptions.md)
+- [Face](musicalgestures/_face.md)
 - [Features](musicalgestures/_features.md)
 - [Filter](musicalgestures/_filter.md)
 - [Flow](musicalgestures/_flow.md)

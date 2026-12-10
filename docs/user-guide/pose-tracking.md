@@ -231,6 +231,22 @@ has a worked example. `read_qtm_tsv()` lives in
 deprecated name for `compare_envelopes()`, removed in 2.0. Micromotion's `dominant_frequency()` is not re-exported at the top level,
 where `musicalgestures.dominant_frequency` is a different function.
 
+## Facial expression
+
+`face_expressions()` reads MediaPipe's face landmarker over a video and returns one row per frame: whether a face was found, the 52 blendshape scores (facial actions such as `mouthSmileLeft` or `browInnerUp`, 0 to 1), head yaw, pitch and roll in degrees, and composites of related blendshapes (`smile`, `brow_raise`, `brow_lower`, `eye_closure`, `eye_squint`, `jaw_open`, `mouth_press`, `lip_pucker`, `mouth_frown`, `cheek_puff`). The model (about 4 MB) is downloaded on first use and runs locally.
+
+```python
+import musicalgestures as mg
+from musicalgestures._hierarchy import Hierarchy
+
+face = mg.face_expressions("closeup.mp4", crop=(0, 110, 1280, 710), out="face.csv")
+blinks = mg.face_segments(face, "eye_closure", threshold=face.eye_closure.quantile(0.95))
+mg.timeseries_to_elan(face, "closeup.mp4", "elan/session", ["smile", "brow_raise", "eye_closure", "head_yaw"],
+                      hierarchy=Hierarchy(levels={"eyes closed": blinks, "notes": []}))
+```
+
+The scores describe movement of the face, not what the performer felt; a threshold is best taken from the recording's own distribution, since the range of a blendshape differs between faces and cameras. Angles are relative to the camera. A frame where the face is turned away is NaN, so a musician looking down at the keys is missing rather than expressionless. Expression data of an identifiable person is personal data.
+
 ## Further
 
 - [Chapter 10 of the wiki](https://github.com/fourMs/MGT-python/wiki/10-%E2%80%90-Pose-and-Motion-Capture): the course chapter on pose and motion capture
@@ -240,6 +256,7 @@ where `musicalgestures.dominant_frequency` is a different function.
 - [`_trajectories`](../musicalgestures/_trajectories.md) · [`_rodtrack`](../musicalgestures/_rodtrack.md): keypoint paths and instrument tips
 - [`_pose`](../musicalgestures/_pose.md) · [`_pose_visualize`](../musicalgestures/_pose_visualize.md): the `MgVideo.pose()` pipeline
 - [`_mocap`](../musicalgestures/_mocap.md): mocap I/O re-exports
+- [`_face`](../musicalgestures/_face.md): facial actions and head angles
 
 ## References
 

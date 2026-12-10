@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `face_expressions()` (`_face`): MediaPipe's face landmarker over a video, one row per frame with the 52 blendshape scores, head yaw, pitch and roll, and composites of related blendshapes (`FACE_COMPOSITES`: smile, brow raise, eye closure and others), named for the facial action rather than an emotion; frames without a face are NaN. `face_segments()` gives the spans where a channel stays above a threshold, `head_angles()` the angles from the transformation matrix, `get_face_model_path()` the model, downloaded on first use (2026-12-10).
+- `timeseries_to_elan()` (`_annotate`): curves as ELAN time-series tracks (a headerless CSV and a `_tsconf.xml`, linked from the `.eaf`) beside flat tiers of spans, with one or more videos linked relative to the `.eaf` (2026-12-10).
+
 ### Fixed
 - Tests no longer write into `musicalgestures/examples/`: `test_average`, `test_coherent`, `test_timeline_render` and `test_reference_examples` work on copies or extracts in a temporary folder, and the ignored by-products of earlier runs there are deleted (2026-12-07).
 - The pose extractors' summary line gives the detection rate to one decimal with the number of frames missing (`detection_summary()` in `_posetools`), so 2 misses in 500 frames no longer print as 100% (2026-12-07).

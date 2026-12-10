@@ -1,0 +1,247 @@
+"""Facial expression over time, from video alone.
+
+MediaPipe's Face Landmarker (open model, runs locally on CPU) gives, per frame, 52
+blendshape scores between 0 and 1 (the ARKit set: ``mouthSmileLeft``, ``browInnerUp``,
+``eyeBlinkRight`` and so on) and a transformation matrix from which the head's yaw, pitch
+and roll follow. `face_expressions()` reads them into one table per video.
+
+**Blendshapes are facial actions, not emotions.** A score says how far a part of the face
+has moved from the model's neutral face: the corners of the mouth pulled up, the inner
+brows raised. Whether that is joy, concentration or a habit of the player is an
+interpretation for the researcher, so nothing here names an emotion. The composites in
+`FACE_COMPOSITES` are sums of related blendshapes on the same 0 to 1 scale, named for the
+action (``smile`` is the mouth corners pulled up), as a short list to look at first.
+
+**A face turned away is missing, not neutral.** Frames where no face is found carry
+``face = 0`` and NaN scores, so that a musician looking down at the keys does not read as
+an expressionless stretch.
+
+Everything runs on the machine; no frame leaves it. Expression data of an identifiable
+person is personal data and is handled as such.
+
+`face_segments()` turns a channel into spans where it stays above a threshold, through
+`_voice.spans_from_probabilities`, and `_annotate.timeseries_to_elan` writes the table and
+the spans for ELAN.
+"""
+from __future__ import annotations
+
+import logging
+import math
+from pathlib import Path
+
+import numpy as np
+
+from musicalgestures._actions import Action
+from musicalgestures._exceptions import MgDependencyError
+from musicalgestures._voice import spans_from_probabilities
+
+__all__ = ["FACE_COMPOSITES", "get_face_model_path", "face_expressions", "face_segments",
+           "head_angles"]
+
+logger = logging.getLogger("musicalgestures")
+
+_FACE_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/face_landmarker/"
+                   "face_landmarker/float16/1/face_landmarker.task")
+_FACE_MODEL_NAME = "face_landmarker.task"
+
+#: Composite channels: the mean of related blendshapes, so each stays on the 0 to 1 scale
+#: of its parts. Named for the facial action, never for an emotion.
+FACE_COMPOSITES = {
+    "smile": ("mouthSmileLeft", "mouthSmileRight"),
+    "brow_raise": ("browInnerUp", "browOuterUpLeft", "browOuterUpRight"),
+    "brow_lower": ("browDownLeft", "browDownRight"),
+    "eye_closure": ("eyeBlinkLeft", "eyeBlinkRight"),
+    "eye_squint": ("eyeSquintLeft", "eyeSquintRight"),
+    "jaw_open": ("jawOpen",),
+    "mouth_press": ("mouthPressLeft", "mouthPressRight"),
+    "lip_pucker": ("mouthPucker",),
+    "mouth_frown": ("mouthFrownLeft", "mouthFrownRight"),
+    "cheek_puff": ("cheekPuff",),
+}
+
+
+def get_face_model_path(models_dir: Path | str | None = None) -> Path:
+    """The local MediaPipe face landmarker model, downloaded on first use (about 4 MB).
+
+    Args:
+        models_dir (Path or str, optional): Where to keep it. Defaults to None (the
+            ``musicalgestures/models/`` folder of the installed package).
+
+    Returns:
+        Path: The model file.
+
+    Raises:
+        MgDependencyError: If the file is missing and cannot be downloaded.
+    """
+    if models_dir is None:
+        import musicalgestures as mg
+        models_dir = Path(mg.__file__).parent / "models"
+    models_dir = Path(models_dir)
+    models_dir.mkdir(parents=True, exist_ok=True)
+    path = models_dir / _FACE_MODEL_NAME
+    if path.exists():
+        return path
+    print(f"Downloading MediaPipe face model ({_FACE_MODEL_NAME}) …")
+    try:
+        import urllib.request
+        urllib.request.urlretrieve(_FACE_MODEL_URL, path)
+    except Exception as exc:  # network, permissions
+        if path.exists():
+            path.unlink()
+        raise MgDependencyError(f"Could not download {_FACE_MODEL_URL}: {exc}") from exc
+    return path
+
+
+def head_angles(matrix) -> tuple[float, float, float]:
+    """Yaw, pitch and roll in degrees from MediaPipe's 4 x 4 facial transformation matrix.
+
+    Yaw is turning left and right (positive towards the camera's left), pitch nodding
+    (positive chin up) and roll tilting the head towards a shoulder. Angles are relative to
+    the camera, not to the room: the same head posture reads differently from another view.
+    """
+    r = np.asarray(matrix, float)[:3, :3]
+    sy = math.hypot(r[0, 0], r[1, 0])
+    if sy > 1e-6:
+        pitch = math.atan2(r[2, 1], r[2, 2])
+        yaw = math.atan2(-r[2, 0], sy)
+        roll = math.atan2(r[1, 0], r[0, 0])
+    else:  # gimbal lock, not reached by a human head facing a camera
+        pitch = math.atan2(-r[1, 2], r[1, 1])
+        yaw = math.atan2(-r[2, 0], sy)
+        roll = 0.0
+    return math.degrees(yaw), math.degrees(pitch), math.degrees(roll)
+
+
+def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0.5,
+                     models_dir=None, out=None):
+    """Blendshape scores, head angles and composites for every frame of a video.
+
+    One face is followed: the first the model returns, which for a solo performer is the
+    performer. A video with several people should be cropped to one first.
+
+    Args:
+        video: Path to the video. Sound is not read.
+        crop (tuple, optional): ``(x, y, w, h)`` in pixels to analyse instead of the whole
+            frame, for instance to leave out a burned-in timecode band or a second person.
+            Defaults to None.
+        every (int): Analyse every n-th frame. Defaults to 1, every frame.
+        min_confidence (float): Face detection and presence confidence for MediaPipe.
+            Defaults to 0.5, the model's own default.
+        models_dir (optional): Where the model is kept, see `get_face_model_path`.
+        out (optional): Path of a CSV file to write the table to as well.
+
+    Returns:
+        pandas.DataFrame: One row per analysed frame: ``time_s``, ``face`` (1 found, 0 not),
+        the 52 blendshapes, ``head_yaw``, ``head_pitch``, ``head_roll`` (degrees) and the
+        composites of `FACE_COMPOSITES`. Scores are NaN where no face was found.
+
+    Raises:
+        MgDependencyError: If mediapipe is not installed.
+        RuntimeError: If the video cannot be opened.
+    """
+    try:
+        import mediapipe as mp
+        from mediapipe.tasks.python import BaseOptions, vision
+    except ImportError as exc:
+        raise MgDependencyError("face_expressions() needs mediapipe: pip install "
+                                "'musicalgestures[pose]' or pip install mediapipe") from exc
+    import cv2
+    import pandas as pd
+
+    cap = cv2.VideoCapture(str(video))
+    if not cap.isOpened():
+        raise RuntimeError(f"Cannot open {video}")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    options = vision.FaceLandmarkerOptions(
+        base_options=BaseOptions(model_asset_path=str(get_face_model_path(models_dir))),
+        running_mode=vision.RunningMode.VIDEO, num_faces=1,
+        min_face_detection_confidence=min_confidence,
+        min_face_presence_confidence=min_confidence,
+        min_tracking_confidence=min_confidence,
+        output_face_blendshapes=True, output_facial_transformation_matrixes=True)
+    rows, names = [], None
+    with vision.FaceLandmarker.create_from_options(options) as landmarker:
+        i = -1
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            i += 1
+            if i % every:
+                continue
+            if crop is not None:
+                x, y, w, h = crop
+                frame = frame[y:y + h, x:x + w]
+            image = mp.Image(image_format=mp.ImageFormat.SRGB,
+                             data=np.ascontiguousarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)))
+            t = i / fps
+            res = landmarker.detect_for_video(image, int(round(t * 1000)))
+            row = {"time_s": round(t, 4)}
+            if res.face_blendshapes:
+                cats = res.face_blendshapes[0]
+                if names is None:
+                    names = [c.category_name for c in cats]
+                row["face"] = 1
+                row.update({c.category_name: float(c.score) for c in cats})
+                yaw, pitch, roll = head_angles(res.facial_transformation_matrixes[0])
+                row.update(head_yaw=yaw, head_pitch=pitch, head_roll=roll)
+            else:
+                row["face"] = 0
+            rows.append(row)
+    cap.release()
+    df = pd.DataFrame(rows)
+    names = [n for n in (names or []) if n != "_neutral"]
+    for col in names + ["head_yaw", "head_pitch", "head_roll"]:
+        if col not in df:
+            df[col] = np.nan
+    for comp, parts in FACE_COMPOSITES.items():
+        present = [p for p in parts if p in df]
+        df[comp] = df[present].mean(axis=1, skipna=False) if present else np.nan
+    df = df[["time_s", "face"] + names + ["head_yaw", "head_pitch", "head_roll"]
+            + list(FACE_COMPOSITES)]
+    found = int(df["face"].sum())
+    print(f"face_expressions: face found in {found} of {len(df)} frames "
+          f"({100 * found / max(len(df), 1):.1f}%), {total} frames in the video")
+    if out is not None:
+        df.to_csv(out, index=False, float_format="%.4f")
+    return df
+
+
+def face_segments(df, channel: str, threshold: float, min_dur_s: float = 0.3,
+                  min_gap_s: float = 0.3, label: str | None = None) -> list[Action]:
+    """Spans where a channel of `face_expressions()` stays at or above a threshold.
+
+    Gaps shorter than `min_gap_s` are closed before spans shorter than `min_dur_s` are
+    dropped, so a smile interrupted by a blink stays one smile. Frames without a face count
+    as below the threshold.
+
+    Args:
+        df: The table from `face_expressions()`.
+        channel (str): A column, such as ``smile`` or ``browInnerUp``.
+        threshold (float): The level a frame must reach. Blendshape scores differ in range
+            from face to face and camera to camera; choose it from the distribution of the
+            recording, for instance a high percentile, not from a fixed value.
+        min_dur_s (float): Shortest span kept. Defaults to 0.3.
+        min_gap_s (float): Shortest gap kept. Defaults to 0.3.
+        label (str, optional): The label written on each span. Defaults to the channel.
+
+    Returns:
+        list: Actions with ``labels[channel]`` set and the span's peak and mean in
+        ``features``. Empty if the channel never reaches the threshold.
+    """
+    t = df["time_s"].to_numpy(float)
+    if len(t) < 2:
+        return []
+    hop = float(np.median(np.diff(t)))
+    v = df[channel].to_numpy(float)
+    spans: list[Action] = spans_from_probabilities(np.nan_to_num(v, nan=-1.0), hop, threshold=threshold,
+                                     min_speech_s=min_dur_s, min_silence_s=min_gap_s,
+                                     source="face")
+    for a in spans:
+        m = (t >= a.start) & (t < a.end)
+        seg = v[m]
+        a.labels[channel] = label or channel
+        if seg.size and np.isfinite(seg).any():
+            a.features.update(peak=float(np.nanmax(seg)), mean=float(np.nanmean(seg)))
+    return spans

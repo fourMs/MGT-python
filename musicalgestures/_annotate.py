@@ -23,7 +23,7 @@ from xml.dom import minidom
 from musicalgestures._actions import Action
 from musicalgestures._hierarchy import Hierarchy
 
-__all__ = ["to_elan", "from_elan", "to_textgrid", "to_tsv"]
+__all__ = ["to_elan", "from_elan", "to_textgrid", "to_tsv", "timeseries_to_elan"]
 
 #: Coarse to fine. ELAN needs a parent before its child, and so does a reader.
 _ORDER = ("part", "phrase", "action")
@@ -275,3 +275,114 @@ def to_tsv(hierarchy: Hierarchy, out, levels=None) -> Path:
                 str(a.features.get("agreement", "")), f"{a.duration:.3f}"]))
     out_path.write_text("\n".join(rows) + "\n")
     return out_path
+
+
+#: ELAN's colours for time-series tracks, cycled: the RITMO petrol, red and turquoise first.
+_TRACK_COLOURS = ("0,77,97", "255,80,47", "91,209,215", "120,120,120", "160,90,160", "60,140,60")
+
+
+def timeseries_to_elan(table, video, out, columns, hierarchy: Hierarchy | None = None,
+                       vocabularies=None, ranges=None, units=None, extra_media=()) -> Path:
+    """Write curves and spans for ELAN: an `.eaf` with tiers, linked to the curves.
+
+    Three files are written beside each other, named from `out`:
+
+    - ``<out>.eaf``: the video, one flat tier per level of `hierarchy` (layers, not
+      nested, see `to_elan`), and a link to the time-series configuration;
+    - ``<out>_timeseries.csv``: time in seconds in the first column, then one column per
+      curve, no header, which is the form ELAN's CSV reader takes;
+    - ``<out>_tsconf.xml``: ELAN's description of the tracks in that file, with a range
+      and a colour each, so they appear in a time-series viewer under the video.
+
+    In ELAN the tracks are shown with View > Time Series Viewer (or the viewer's menu,
+    "Add track"). If ELAN does not pick up the configuration, the same CSV can be added
+    by hand in Edit > Linked Files, with the first column as time.
+
+    Args:
+        table: A pandas DataFrame with a ``time_s`` column, such as `face_expressions()`
+            returns, or any table of curves on the video's clock.
+        video: The video the times refer to.
+        out: Path without or with the `.eaf` suffix.
+        columns: The curves to write, in order.
+        hierarchy (Hierarchy, optional): Spans to write as tiers. Defaults to None, curves
+            only.
+        vocabularies (dict, optional): Passed to `to_elan`.
+        ranges (dict, optional): Column to ``(min, max)`` for ELAN's vertical axis. Defaults
+            to the column's own minimum and maximum.
+        units (dict, optional): Column to a unit written in the track description.
+        extra_media (sequence, optional): Further videos on the same clock, such as a
+            second camera, shown in ELAN beside the first. Defaults to none.
+
+    Returns:
+        Path: The `.eaf` file.
+    """
+    import numpy as np
+
+    if hierarchy is not None:
+        #: `to_elan` writes the label stored under the level's own name. A span labelled
+        #: under another key (`face_segments` uses the channel) keeps that label.
+        for name, spans in hierarchy.levels.items():
+            for a in spans:
+                if name not in a.labels and a.labels:
+                    a.labels[name] = next(iter(a.labels.values()))
+
+    out = Path(out)
+    stem = out.with_suffix("") if out.suffix == ".eaf" else out
+    eaf: Path = Path(f"{stem}.eaf")
+    csv_path, conf = Path(f"{stem}_timeseries.csv"), Path(f"{stem}_tsconf.xml")
+    eaf.parent.mkdir(parents=True, exist_ok=True)
+    cols = list(columns)
+    data = table[["time_s"] + cols].to_numpy(float)
+    #: ELAN's reader takes numbers only; a missing value is written as an empty field.
+    with open(csv_path, "w") as fh:
+        for row in data:
+            fh.write(f"{row[0]:.3f}," + ",".join("" if not np.isfinite(v) else f"{v:.4f}"
+                                                  for v in row[1:]) + "\n")
+
+    ranges, units = dict(ranges or {}), dict(units or {})
+    ts = ET.Element("timeseries", {"date": "1970-01-01T00:00:00+00:00", "version": "1.0"})
+    src = ET.SubElement(ts, "tracksource", {"sample-type": "Continuous Rate",
+                                            "source-url": csv_path.resolve().as_uri(),
+                                            "time-column": "0"})
+    ET.SubElement(src, "property", {
+        "key": "provider",
+        "value": "mpi.eudico.client.annotator.timeseries.csv.CSVServiceProvider"})
+    for i, col in enumerate(cols):
+        vals = data[:, i + 1]
+        lo, hi = ranges.get(col, (float(np.nanmin(vals)) if np.isfinite(vals).any() else 0.0,
+                                  float(np.nanmax(vals)) if np.isfinite(vals).any() else 1.0))
+        tr = ET.SubElement(src, "track", {"derivative": "0", "name": col})
+        ET.SubElement(tr, "property", {"key": "detect-range", "value": "false"})
+        pos = ET.SubElement(tr, "sample-position")
+        ET.SubElement(pos, "pos", {"col": str(i + 1), "row": "0"})
+        ET.SubElement(tr, "description").text = col
+        ET.SubElement(tr, "units").text = units.get(col, "")
+        ET.SubElement(tr, "range", {"min": f"{lo:.4f}", "max": f"{hi:.4f}"})
+        ET.SubElement(tr, "color").text = _TRACK_COLOURS[i % len(_TRACK_COLOURS)]
+    conf.write_text(minidom.parseString(ET.tostring(ts)).toprettyxml(indent=" "))
+
+    to_elan(hierarchy or Hierarchy(levels={}), Path(video).resolve(), eaf, nest=False,
+            vocabularies=vocabularies)
+    #: The link sits in the header, after the media descriptor, as ELAN writes it itself.
+    tree = ET.parse(eaf)
+    header = tree.getroot().find("HEADER")
+    assert header is not None
+    for extra in extra_media:
+        ep = Path(extra).resolve()
+        ET.SubElement(header, "MEDIA_DESCRIPTOR", {
+            "MEDIA_URL": ep.as_uri(), "RELATIVE_MEDIA_URL": f"./{ep.name}",
+            "MIME_TYPE": "video/mp4"})
+    ET.SubElement(header, "LINKED_FILE_DESCRIPTOR", {
+        "LINK_URL": conf.resolve().as_uri(), "RELATIVE_LINK_URL": f"./{conf.name}",
+        "MIME_TYPE": "text/xml"})
+    #: Relative links from the folder of the .eaf, so the set opens on another machine when
+    #: the folder is copied with the videos in their place.
+    import os
+    for md in header.findall("MEDIA_DESCRIPTOR"):
+        from urllib.parse import unquote, urlparse
+        target = Path(unquote(urlparse(md.get("MEDIA_URL", "")).path))
+        if target.is_absolute():
+            md.set("RELATIVE_MEDIA_URL", "./" + Path(os.path.relpath(target, eaf.resolve().parent)).as_posix())
+    xml = minidom.parseString(ET.tostring(tree.getroot())).toprettyxml(indent=" ")
+    eaf.write_text("\n".join(l for l in xml.splitlines() if l.strip()) + "\n")
+    return eaf

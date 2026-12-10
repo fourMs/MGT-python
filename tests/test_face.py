@@ -1,0 +1,85 @@
+"""Facial expression: the parts with a right answer, without the model.
+
+`face_expressions()` itself needs MediaPipe and its model, so it is run on real video by
+hand; what is tested here is the arithmetic around it and the ELAN export.
+"""
+import math
+import xml.etree.ElementTree as ET
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import musicalgestures as mg
+from musicalgestures._hierarchy import Hierarchy
+
+
+def rot(yaw=0.0, pitch=0.0, roll=0.0):
+    """A 4 x 4 transform from angles in degrees, in the order head_angles() undoes."""
+    y, p, r = (math.radians(a) for a in (yaw, pitch, roll))
+    rx = np.array([[1, 0, 0], [0, math.cos(p), -math.sin(p)], [0, math.sin(p), math.cos(p)]])
+    ry = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
+    rz = np.array([[math.cos(r), -math.sin(r), 0], [math.sin(r), math.cos(r), 0], [0, 0, 1]])
+    m = np.eye(4)
+    m[:3, :3] = rz @ ry @ rx
+    return m
+
+
+@pytest.mark.parametrize("yaw,pitch,roll", [(0, 0, 0), (20, 0, 0), (0, -15, 0), (0, 0, 10), (25, 10, -5)])
+def test_head_angles_recover_the_rotation(yaw, pitch, roll):
+    got = mg.head_angles(rot(yaw, pitch, roll))
+    assert got == pytest.approx((yaw, pitch, roll), abs=1e-6)
+
+
+def table(values, fps=30.0, face=None):
+    t = np.arange(len(values)) / fps
+    return pd.DataFrame({"time_s": t, "face": face if face is not None else 1, "smile": values})
+
+
+def test_face_segments_finds_the_span_and_closes_a_blink():
+    v = np.zeros(300)
+    v[60:150] = 0.8
+    v[100:103] = 0.0          # a three-frame dip inside, shorter than min_gap_s
+    spans = mg.face_segments(table(v), "smile", threshold=0.5)
+    assert len(spans) == 1
+    assert spans[0].start == pytest.approx(2.0, abs=0.05)
+    assert spans[0].end == pytest.approx(5.0, abs=0.05)
+    assert spans[0].labels["smile"] == "smile"
+    assert spans[0].features["peak"] == pytest.approx(0.8)
+
+
+def test_face_segments_missing_face_is_not_a_span_and_nothing_is_nothing():
+    v = np.full(200, np.nan)
+    assert mg.face_segments(table(v, face=0), "smile", threshold=0.1) == []
+    assert mg.face_segments(table(np.zeros(200)), "smile", threshold=0.5) == []
+
+
+def test_timeseries_to_elan_writes_tiers_tracks_and_links(tmp_path):
+    video = tmp_path / "a video.mp4"
+    video.write_bytes(b"")
+    second = tmp_path / "b.mp4"
+    second.write_bytes(b"")
+    v = np.zeros(300)
+    v[60:150] = 0.8
+    df = table(v)
+    df.loc[10, "smile"] = np.nan
+    spans = mg.face_segments(df, "smile", threshold=0.5)
+    eaf = mg.timeseries_to_elan(df, video, tmp_path / "out" / "set", ["smile"],
+                                hierarchy=Hierarchy(levels={"smiling": spans, "notes": []}),
+                                ranges={"smile": (0, 1)}, extra_media=[second])
+    root = ET.parse(eaf).getroot()
+    media = root.findall("HEADER/MEDIA_DESCRIPTOR")
+    assert [m.get("RELATIVE_MEDIA_URL") for m in media] == ["./../a video.mp4", "./../b.mp4"]
+    link = root.find("HEADER/LINKED_FILE_DESCRIPTOR")
+    assert link.get("RELATIVE_LINK_URL") == "./set_tsconf.xml"
+    tiers = {t.get("TIER_ID"): t for t in root.findall("TIER")}
+    assert set(tiers) == {"smiling", "notes"}
+    values = [a.text for a in tiers["smiling"].iter("ANNOTATION_VALUE")]
+    assert values == ["smile"]
+    rows = (tmp_path / "out" / "set_timeseries.csv").read_text().splitlines()
+    assert len(rows) == 300 and rows[0] == "0.000,0.0000" and rows[10].endswith(",")
+    conf = ET.parse(tmp_path / "out" / "set_tsconf.xml").getroot()
+    track = conf.find("tracksource/track")
+    assert track.get("name") == "smile"
+    assert track.find("range").get("max") == "1.0000"
+    assert conf.find("tracksource").get("time-column") == "0"

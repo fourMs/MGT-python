@@ -93,6 +93,7 @@ nav:
           - Select: musicalgestures/_select.md
           - Voice: musicalgestures/_voice.md
           - Laughter: musicalgestures/_laughter.md
+          - Face: musicalgestures/_face.md
           - Correlate: musicalgestures/_correlate.md
           - Co-accentuation: musicalgestures/_coaccentuation.md
           - Co-occurrence: musicalgestures/_cooccurrence.md
