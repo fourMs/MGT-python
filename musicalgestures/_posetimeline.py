@@ -70,6 +70,16 @@ REGION_BONES: dict[str, list[tuple[int, int]]] = {
     "legs": [(23, 25), (24, 26), (25, 27), (26, 28)],
 }
 
+#: The same regions in the 17-point COCO skeleton of YOLO and RTMPose. It has wrists but
+#: no hand points, so its hands row is empty (NaN) rather than borrowed from the arms.
+REGION_BONES_COCO: dict[str, list[tuple[int, int]]] = {
+    "head": [(5, 0), (6, 0)],
+    "torso": [(5, 11), (6, 12)],
+    "arms": [(5, 7), (6, 8), (7, 9), (8, 10)],
+    "hands": [],
+    "legs": [(11, 13), (12, 14), (13, 15), (14, 16)],
+}
+
 
 #: Hip and shoulder index pairs per landmark topology, keyed by landmark count, covering
 #: every skeleton the toolbox's extractors emit: MediaPipe's 33-point set, the 17-point
@@ -84,6 +94,14 @@ ANCHORS_BY_TOPOLOGY: dict[int, tuple[tuple[int, int], tuple[int, int]]] = {
     17: ((11, 12), (5, 6)),      # COCO / YOLO
     15: ((8, 11), (2, 5)),       # OpenPose MPI
 }
+
+
+def _pelvis(landmarks) -> tuple[int, int]:
+    """The hip pair of this skeleton's topology, recognised by its landmark count."""
+    n = np.shape(landmarks)[1]
+    if n not in ANCHORS_BY_TOPOLOGY:
+        raise ValueError(f"no known skeleton has {n} landmarks; known: {sorted(ANCHORS_BY_TOPOLOGY)}")
+    return ANCHORS_BY_TOPOLOGY[n][0]
 
 
 def normalise_poses(landmarks, min_visibility: float = 0.0, anchors=None):
@@ -144,14 +162,15 @@ def region_angles(normalised) -> dict[str, np.ndarray]:
     reads a held limb as nothing.
 
     Args:
-        normalised: `(frames, 33, 2)` from `normalise_poses`.
+        normalised: `(frames, 33, 2)` or `(frames, 17, 2)` from `normalise_poses`.
 
     Returns:
         dict: region name to `(frames,)`, NaN where the region could not be measured.
     """
     xy = np.asarray(normalised, dtype=float)
     out = {}
-    for region, bones in REGION_BONES.items():
+    regions = REGION_BONES_COCO if xy.shape[1] == 17 else REGION_BONES
+    for region, bones in regions.items():
         angles = np.full((xy.shape[0], len(bones)), np.nan)
         for i, (a, b) in enumerate(bones):
             vector = xy[:, b, :] - xy[:, a, :]
@@ -169,7 +188,7 @@ def region_angles(normalised) -> dict[str, np.ndarray]:
                 row[measured] = np.nanmean(angles[measured], axis=1)
             out[region] = row
         else:
-            out[region] = angles
+            out[region] = np.full(xy.shape[0], np.nan)
     return out
 
 
@@ -183,7 +202,7 @@ def detection_gaps(landmarks, min_visibility: float = 0.5) -> list[tuple[int, in
         list: `(start, end)` pairs, end exclusive.
     """
     normalised = normalise_poses(landmarks, min_visibility)
-    missing = np.isnan(normalised[:, list(PELVIS), 0]).any(axis=1)
+    missing = np.isnan(normalised[:, list(_pelvis(normalised)), 0]).any(axis=1)
     gaps, start = [], None
     for i, absent in enumerate(missing):
         if absent and start is None:
@@ -204,15 +223,16 @@ def pose_timeline_data(landmarks, min_visibility: float = 0.5):
             happened" rather than as "nobody was found", and those are different answers.
     """
     normalised = normalise_poses(landmarks, min_visibility)
-    if np.isnan(normalised[:, list(PELVIS), 0]).all():
+    pelvis = _pelvis(normalised)
+    if np.isnan(normalised[:, list(pelvis), 0]).all():
         raise ValueError(
             "no pose was detected in any frame at "
             f"min_visibility={min_visibility}. The detector finds nothing on a small or "
             "dark figure against a dark background; lower min_visibility, or accept that "
             "this recording has no skeleton to draw.")
     raw = np.asarray(landmarks, dtype=float)
-    path = raw[:, list(PELVIS), :2].mean(axis=1)
-    path[np.isnan(normalised[:, PELVIS[0], 0])] = np.nan
+    path = raw[:, list(pelvis), :2].mean(axis=1)
+    path[np.isnan(normalised[:, pelvis[0], 0])] = np.nan
     return {"normalised": normalised, "angles": region_angles(normalised),
             "path": path, "gaps": detection_gaps(landmarks, min_visibility)}
 
@@ -412,7 +432,7 @@ def posture_traces(normalised, picks, n_ghosts: int = 6, reach: float = 0.5):
         previous = picks[i - 1] if i else max(0, frame - (picks[1] - picks[0]) if len(picks) > 1 else 0)
         span = max(1, int((frame - previous) * reach))
         candidates = [f for f in range(max(0, frame - span), frame + 1)
-                      if not np.isnan(xy[f, PELVIS[0], 0])]
+                      if not np.isnan(xy[f, _pelvis(xy)[0], 0])]
         if not candidates:
             out.append(([], []))
             continue
@@ -608,13 +628,15 @@ def _render_marey(normalised, raw, times, dpi, step: float, every: int, segments
 
 
 def _usable_frames(normalised) -> np.ndarray:
-    return np.flatnonzero(~np.isnan(normalised[:, PELVIS[0], 0]))
+    return np.flatnonzero(~np.isnan(normalised[:, _pelvis(normalised)[0], 0]))
 
 
 def _draw_skeleton(ax, xy, colour, linewidth=1.0, alpha=1.0):
     """One posture, as bones. Silently skips bones with a missing end."""
     from musicalgestures._pose import MEDIAPIPE_POSE_CONNECTIONS
-    for a, b in MEDIAPIPE_POSE_CONNECTIONS:
+    from musicalgestures._posetools import COCO_SKELETON
+    bones = COCO_SKELETON if len(xy) == 17 else MEDIAPIPE_POSE_CONNECTIONS
+    for a, b in bones:
         if a < len(xy) and b < len(xy) and not (np.isnan(xy[a]).any() or np.isnan(xy[b]).any()):
             ax.plot([xy[a, 0], xy[b, 0]], [xy[a, 1], xy[b, 1]],
                     color=colour, linewidth=linewidth, alpha=alpha, solid_capstyle="round")

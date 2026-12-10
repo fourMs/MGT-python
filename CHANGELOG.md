@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `timeseries_to_elan()` (`_annotate`): curves as ELAN time-series tracks (a headerless CSV and a `_tsconf.xml`, linked from the `.eaf`) beside flat tiers of spans, with one or more videos linked relative to the `.eaf` (2026-12-10).
 
 ### Fixed
+- `pose_timeline` views take the 17-point COCO skeleton of the YOLO and RTMPose extractors, as the docstring said: the hips, the bands view's regions and the skeleton bones follow the topology (the COCO hands row is empty, since COCO has wrists but no hand points).
 - Tests no longer write into `musicalgestures/examples/`: `test_average`, `test_coherent`, `test_timeline_render` and `test_reference_examples` work on copies or extracts in a temporary folder, and the ignored by-products of earlier runs there are deleted (2026-12-07).
 - The pose extractors' summary line gives the detection rate to one decimal with the number of frames missing (`detection_summary()` in `_posetools`), so 2 misses in 500 frames no longer print as 100% (2026-12-07).
 - The audio band of the zoomable page (`_zoomview`) reads a video's sound through `audio_source`, as the other audio readers do, instead of handing the video to librosa, which opens video only through audioread (2026-12-07).
