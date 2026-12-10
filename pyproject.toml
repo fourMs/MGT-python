@@ -60,6 +60,10 @@ yolo = ["ultralytics>=8"]
 # runtime; Apache-licensed end to end. onnxruntime-gpu is the user's swap when
 # they want the CUDA execution provider.
 rtmpose = ["rtmlib>=0.3", "onnxruntime>=1.17"]
+# Valence and arousal from the face, face_expressions(affect=True): HSEmotion's model through
+# EmotiEffLib over ONNX runtime, Apache-licensed code; the weights were trained on AffectNet,
+# whose licence covers non-commercial research.
+affect = ["emotiefflib>=1.1", "onnxruntime>=1.17"]
 # The pure-Python `c3d` package writes pose exports (pose(data_format='c3d'));
 # `ezc3d` reads C3D files (read_c3d). One extra covers both directions of the format.
 c3d = ["c3d>=0.5", "ezc3d>=1.5"]

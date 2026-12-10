@@ -259,6 +259,8 @@ mg.timeseries_to_elan(face, "closeup.mp4", "elan/session", ["smile", "brow_raise
 
 `face_events()` turns the table into actions with an onset and an end. A blink is a brief closure that opens again, found against the blink score's running median, so that a glance down, which lowers the lids too, is not counted. Blinks need a close view of the eyes: on one recording they were found with about 60 pixels between the eyes and not with about 40. Head movements are excursions from the head's running posture that return within two seconds; they hold up across camera angles better than the other events. `face_segments()` gives spans for any single channel above a threshold.
 
+`affect=True` adds `valence` and `arousal` (-1 to 1), estimated by HSEmotion's `enet_b0_8_va_mtl` model on the face the landmarker found (`pip install 'musicalgestures[affect]'`). These are a model's reading of the face, learnt from people's judgements of photographs, not movements of the face: an observer's attribution, a rung above the blendshapes, to be reported as one. The model was trained on AffectNet, whose licence covers non-commercial research. Categorical emotion labels are left out on purpose: four recognisers run on the same musician agreed little on them.
+
 A face that is small in the frame and moves about, as in a whole-body recording, is read through a crop that follows the head: `follow` takes the pose of the same video and crops around the nose in every frame, enlarged before the face landmarker sees it.
 
 ```python

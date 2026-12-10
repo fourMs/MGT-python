@@ -184,3 +184,26 @@ def test_face_events_of_one_kind_never_overlap():
         for a, b in zip(acts, acts[1:]):
             assert b.start >= a.end, kind
     assert len(ev["head down"]) == 3                         # the one at 5 s and the close pair
+
+
+def test_face_box_is_square_with_margin_and_inside_the_frame():
+    from types import SimpleNamespace as P
+    from musicalgestures._face import face_box
+    lm = [P(x=0.4, y=0.4), P(x=0.6, y=0.5)]                 # 40 x 20 px in a 200 x 200 frame
+    x0, y0, x1, y1 = face_box(lm, 200, 200)
+    assert (x1 - x0, y1 - y0) == (52, 52)                    # the longer side, times 1.3
+    assert face_box([P(x=0.0, y=0.0), P(x=0.1, y=0.1)], 200, 200)[:2] == (0, 0)
+
+
+def test_affect_reads_valence_and_arousal_from_the_logits():
+    from types import SimpleNamespace as P
+    from musicalgestures._face import _affect
+
+    class Fake:
+        def predict_emotions(self, faces, logits=True):
+            assert faces[0].shape == (224, 224, 3)
+            return ["x"], np.array([[0] * 8 + [0.4, -0.2]])
+    frame = np.zeros((100, 100, 3), np.uint8)
+    out = _affect(Fake(), frame, [P(x=0.3, y=0.3), P(x=0.7, y=0.7)])
+    assert out == {"valence": 0.4, "arousal": -0.2}
+    assert _affect(Fake(), frame, [P(x=0.5, y=0.5), P(x=0.51, y=0.51)]) == {}   # too small

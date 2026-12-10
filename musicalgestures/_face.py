@@ -42,7 +42,7 @@ from musicalgestures._exceptions import MgDependencyError
 from musicalgestures._voice import spans_from_probabilities
 
 __all__ = ["FACE_COMPOSITES", "get_face_model_path", "face_expressions", "face_segments",
-           "face_events", "head_angles"]
+           "face_events", "face_box", "head_angles"]
 
 logger = logging.getLogger("musicalgestures")
 
@@ -149,9 +149,42 @@ def _follow_boxes(follow, n_frames: int, width: int, height: int, size=None):
     return np.column_stack([x0, y0, np.full(n_frames, side)])
 
 
+def _affect_model():
+    """HSEmotion's valence-arousal model through EmotiEffLib, or a clear error without it."""
+    try:
+        from emotiefflib.facial_analysis import EmotiEffLibRecognizer
+    except ImportError as exc:
+        raise MgDependencyError("face_expressions(affect=True) needs EmotiEffLib: pip install "
+                                "'musicalgestures[affect]' or pip install emotiefflib") from exc
+    return EmotiEffLibRecognizer(engine="onnx", model_name="enet_b0_8_va_mtl", device="cpu")
+
+
+def face_box(landmarks, width: int, height: int, margin: float = 1.3):
+    """The square box ``(x0, y0, x1, y1)`` around a face, from MediaPipe's normalised face
+    landmarks: the landmarks' extent, enlarged by `margin`, kept inside the frame."""
+    pts = np.array([[q.x, q.y] for q in landmarks]) * [width, height]
+    lo, hi = pts.min(0), pts.max(0)
+    c, half = (lo + hi) / 2, max(hi - lo) * margin / 2
+    a = np.maximum(c - half, 0).astype(int)
+    b = np.minimum(c + half, [width, height]).astype(int)
+    return int(a[0]), int(a[1]), int(b[0]), int(b[1])
+
+
+def _affect(recognizer, frame, landmarks) -> dict:
+    """Valence and arousal of the face in one BGR frame, from a 224-pixel square crop."""
+    import cv2
+    x0, y0, x1, y1 = face_box(landmarks, frame.shape[1], frame.shape[0])
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        return {}
+    face = cv2.cvtColor(cv2.resize(frame[y0:y1, x0:x1], (224, 224)), cv2.COLOR_BGR2RGB)
+    _, scores = recognizer.predict_emotions([face], logits=True)
+    s = np.asarray(scores, float).reshape(-1)
+    return {"valence": float(s[8]), "arousal": float(s[9])} if s.size >= 10 else {}
+
+
 def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0.5,
                      models_dir=None, out=None, follow=None, follow_size=None,
-                     enlarge_to: int = 360):
+                     enlarge_to: int = 360, affect: bool = False):
     """Blendshape scores, head angles and composites for every frame of a video.
 
     One face is followed: the first the model returns, which for a solo performer is the
@@ -171,6 +204,13 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
             times the median distance between the ears of the pose, or 96.
         enlarge_to (int): Side the crop is enlarged to, for `follow`. Defaults to 360. The face
             landmarker misses faces a few tens of pixels across, which enlarged it finds.
+        affect (bool): Also estimate ``valence`` and ``arousal`` (-1 to 1) from the face with
+            HSEmotion's ``enet_b0_8_va_mtl`` model (EmotiEffLib, ONNX on CPU; ``pip install
+            'musicalgestures[affect]'``; the model, about 16 MB, is downloaded on first use).
+            Unlike the blendshapes these are not movements but a model's reading of the face,
+            learnt from people's judgements of photographs (AffectNet, whose licence covers
+            non-commercial research only): an observer's attribution, one rung up from what
+            moved, to be reported as such. Defaults to False.
         every (int): Analyse every n-th frame. Defaults to 1, every frame.
         min_confidence (float): Face detection and presence confidence for MediaPipe.
             Defaults to 0.5, the model's own default.
@@ -180,7 +220,8 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
     Returns:
         pandas.DataFrame: One row per analysed frame: ``time_s``, ``face`` (1 found, 0 not),
         the 52 blendshapes, ``head_yaw``, ``head_pitch``, ``head_roll`` (degrees) and the
-        composites of `FACE_COMPOSITES`. Scores are NaN where no face was found.
+        composites of `FACE_COMPOSITES`, and with `affect` ``valence`` and ``arousal``. Scores
+        are NaN where no face was found.
 
     Raises:
         MgDependencyError: If mediapipe is not installed.
@@ -197,6 +238,7 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
     import cv2
     import pandas as pd
 
+    recognizer = _affect_model() if affect else None
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open {video}")
@@ -243,6 +285,8 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
                 row.update({c.category_name: float(c.score) for c in cats})
                 yaw, pitch, roll = head_angles(res.facial_transformation_matrixes[0])
                 row.update(head_yaw=yaw, head_pitch=pitch, head_roll=roll)
+                if recognizer is not None:
+                    row.update(_affect(recognizer, frame, res.face_landmarks[0]))
             else:
                 row["face"] = 0
             rows.append(row)
@@ -255,8 +299,12 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
     for comp, parts in FACE_COMPOSITES.items():
         present = [p for p in parts if p in df]
         df[comp] = df[present].mean(axis=1, skipna=False) if present else np.nan
+    extra = ["valence", "arousal"] if affect else []
+    for col in extra:
+        if col not in df:
+            df[col] = np.nan
     df = df[["time_s", "face"] + names + ["head_yaw", "head_pitch", "head_roll"]
-            + list(FACE_COMPOSITES)]
+            + list(FACE_COMPOSITES) + extra]
     found = int(df["face"].sum())
     print(f"face_expressions: face found in {found} of {len(df)} frames "
           f"({100 * found / max(len(df), 1):.1f}%), {total} frames in the video")
