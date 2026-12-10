@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0] — 2026-12-10
+
 ### Added
 - `face_expressions(affect=True)`: valence and arousal from HSEmotion's model through EmotiEffLib (extra `affect`), documented as a model's attribution rather than a facial movement; `face_box()` gives the face's square box from the landmarks (2026-12-10).
 - `body_shape()` (`_bodyshape`): the shape of the upper body per frame from pose landmarks (33 or 17 points): arm extent, hand heights, hand spread, head offset and height, trunk and shoulder tilt, arm asymmetry, and shoulder width as a check on turning away; lengths in shoulder widths (2026-12-10).

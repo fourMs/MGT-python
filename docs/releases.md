@@ -1,6 +1,6 @@
 # Release Notes
 
-The current stable release is MGT-python 1.33.0.
+The current stable release is MGT-python 1.34.0.
 
 Install or upgrade from PyPI:
 
@@ -15,6 +15,12 @@ maintained in the [CHANGELOG](https://github.com/fourMs/MGT-python/blob/master/C
 which is the single source of truth for release notes.
 
 ## Recent highlights
+
+### 1.34.0
+
+The face, the shape of the body, and pages to read a performance on.
+
+`face_expressions()` reads facial actions and head angles from video, and `face_events()` turns them into blinks, glances down, smiles and head movements with an onset and an end; `follow=` reads a small, moving face through a crop that follows the head, and `affect=True` adds a model's valence and arousal, documented as an attribution rather than a movement. `body_shape()` measures the shape of the upper body per frame in shoulder widths. `player_page()` plays several takes side by side with strips, curves, keypoints and annotations, and `timeseries_to_elan()` writes curves, sound and annotation tiers for ELAN. New views include the pose mocapgram, keypoint trajectories, sway modes, the typical frame and the tip of an instrument tracked over time. Fixed: beat statistics measure each beat against its own grid, ELAN media links work on Windows, and the pose timeline takes 17-point skeletons. Every guide section and wiki chapter now shows what its functions produce.
 
 ### 1.33.0
 
