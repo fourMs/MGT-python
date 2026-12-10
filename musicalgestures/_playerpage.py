@@ -449,6 +449,20 @@ function draw(P){
   const dim = cs.getPropertyValue('--dim'), line = cs.getPropertyValue('--line');
   ctx.clearRect(0, 0, w, h); let y = 0;
   ctx.font = '11px system-ui, sans-serif';
+  // A line through samples a..b. Where several samples fall in one pixel column, the column
+  // draws their minimum and maximum, so no peak is skipped and the picture does not depend on
+  // the panel's width; with fewer samples than pixels every sample is drawn as it is.
+  function envelopeLine(ctx, cv, a, b, w, P, Y){
+    ctx.beginPath(); let pen = false, col = null, lo = 0, hi = 0, first = 0, last = 0;
+    const flush = () => { if (col === null) return;
+      if (pen) ctx.lineTo(col, Y(first)); else { ctx.moveTo(col, Y(first)); pen = true; }
+      ctx.lineTo(col, Y(lo)); ctx.lineTo(col, Y(hi)); ctx.lineTo(col, Y(last)); col = null; };
+    for (let i = a; i < b; i++){ const v = cv.y[i];
+      if (v === null){ flush(); pen = false; continue; }
+      const x = Math.round(t2x(P, cv.t[i], w));
+      if (x !== col){ flush(); col = x; lo = hi = first = v; }
+      if (v < lo) lo = v; if (v > hi) hi = v; last = v; }
+    flush(); ctx.stroke(); }
   T.strips.forEach((s, i) => { const im = P.imgs[i];
     if (!shown(s)) return;
     if (im.complete && im.naturalWidth){
@@ -460,12 +474,9 @@ function draw(P){
       ctx.strokeStyle = '#e6a700'; ctx.lineWidth = 1;
       (s.boxes || []).forEach(([b0, b1, v]) => { if (b1 < P.t0 || b0 > P.t1) return;
         const xa = t2x(P, b0, w), xb = t2x(P, b1, w); ctx.strokeRect(xa, Y(v + 0.5), Math.max(1, xb - xa), Y(v - 0.5) - Y(v + 0.5)); });
-      (s.overlays || []).forEach(cv => { ctx.strokeStyle = cv.colour; ctx.lineWidth = 1.4; ctx.beginPath(); let pen = false;
+      (s.overlays || []).forEach(cv => { ctx.strokeStyle = cv.colour; ctx.lineWidth = 1.4;
         const a = Math.max(0, lowerBound(cv.t, P.t0) - 1), b = Math.min(cv.t.length, lowerBound(cv.t, P.t1) + 1);
-        const step = Math.max(1, Math.floor((b - a) / (3 * w)));
-        for (let i = a; i < b; i += step){ const v = cv.y[i]; if (v === null){ pen = false; continue; }
-          const x = t2x(P, cv.t[i], w); if (pen) ctx.lineTo(x, Y(v)); else { ctx.moveTo(x, Y(v)); pen = true; } }
-        ctx.stroke(); });
+        envelopeLine(ctx, cv, a, b, w, P, Y); });
       ctx.lineWidth = 1; ctx.fillStyle = '#555';
       (s.ticks || []).forEach(([v, lab]) => { if (v >= s.ymin && v <= s.ymax) ctx.fillText(lab, w - 30, Y(v) + 3); });
     }
@@ -493,13 +504,7 @@ function draw(P){
       if (cv.kind === 'points'){
         for (let i = a; i < b; i += step){ if (cv.y[i] === null) continue;
           ctx.beginPath(); ctx.arc(t2x(P, cv.t[i], w), Y(cv.y[i]), 2.2, 0, 7); ctx.fill(); }
-      } else {
-        ctx.beginPath(); let pen = false;
-        for (let i = a; i < b; i += step){ const yy = cv.y[i];
-          if (yy === null){ pen = false; continue; }
-          const x = t2x(P, cv.t[i], w);
-          if (pen) ctx.lineTo(x, Y(yy)); else { ctx.moveTo(x, Y(yy)); pen = true; } }
-        ctx.stroke(); }
+      } else { envelopeLine(ctx, cv, a, b, w, P, Y); }
     });
     ctx.lineWidth = 1; label(ctx, g.name + (g.curves[0].unit ? ' (' + g.curves[0].unit + ')' : ''), y);
     y += g.height; });
