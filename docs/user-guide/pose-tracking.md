@@ -231,6 +231,18 @@ has a worked example. `read_qtm_tsv()` lives in
 deprecated name for `compare_envelopes()`, removed in 2.0. Micromotion's `dominant_frequency()` is not re-exported at the top level,
 where `musicalgestures.dominant_frequency` is a different function.
 
+## Body shape
+
+`body_shape()` turns landmarks into the shape of the upper body per frame: `arm_extent` (how far elbows and wrists reach from the middle of the shoulders), the height of each hand above its shoulder, `hand_spread`, the head's offset and height against the shoulders, trunk and shoulder tilt, `arm_asymmetry` (0 when the arms mirror each other) and `shoulder_width`. Lengths are in shoulder widths, the median over the recording, so a near and a far camera give the same values; only the upper body is used, so a seated musician is measured like a standing one.
+
+```python
+pose = mg._posetools.extract_pose_landmarks("dancer.avi", model_complexity=2)
+shape = mg.body_shape(pose)
+facing = shape[shape.shoulder_width > 0.5]      # leave out frames turned away from the camera
+```
+
+The values are positions and postures, a rung below anything expressive: a raised, open posture is measured, not read as joy. Turned away from the camera, the shoulder line is foreshortened, and the tilts and left-right measures are less reliable; `shoulder_width` says when.
+
 ## Facial expression
 
 `face_expressions()` reads MediaPipe's face landmarker over a video and returns one row per frame: whether a face was found, the 52 blendshape scores (facial actions such as `mouthSmileLeft` or `browInnerUp`, 0 to 1), head yaw, pitch and roll in degrees, and composites of related blendshapes (`smile`, `brow_raise`, `brow_lower`, `eye_closure`, `eye_squint`, `jaw_open`, `mouth_press`, `lip_pucker`, `mouth_frown`, `cheek_puff`). The model (about 4 MB) is downloaded on first use and runs locally.
@@ -266,6 +278,7 @@ The scores describe movement of the face, not what the performer felt; a thresho
 - [`_pose`](../musicalgestures/_pose.md) · [`_pose_visualize`](../musicalgestures/_pose_visualize.md): the `MgVideo.pose()` pipeline
 - [`_mocap`](../musicalgestures/_mocap.md): mocap I/O re-exports
 - [`_face`](../musicalgestures/_face.md): facial actions and head angles
+- [`_bodyshape`](../musicalgestures/_bodyshape.md): the shape of the upper body per frame
 
 ## References
 

@@ -385,7 +385,80 @@ def make_alignment() -> None:
     _save(fig, "wiki_alignment_measures.png")
 
 
-STEPS = {"face": make_face, "face_dancer": make_face_dancer, "sonomotiongram": make_sonomotiongram, "peaks": make_peaks,
+
+def make_body_shape() -> None:
+    """body_shape() on the dancer: four frames with the upper-body skeleton, chosen at the
+    widest and narrowest arm extent, the most asymmetric arms and both hands highest, above the
+    curves; frames turned away (shoulder_width below 0.5) are not picked."""
+    import cv2
+    import musicalgestures as mg
+    from musicalgestures._posetools import extract_pose_landmarks
+
+    dancer = copy_of("dancer")
+    pose = extract_pose_landmarks(dancer, model_complexity=2)
+    shape = mg.body_shape(pose)
+    t = shape["time_s"].to_numpy()
+    turned = shape["shoulder_width"].to_numpy() < 0.5
+    ok = ~turned
+    picks = [("widest arms", int(np.nanargmax(np.where(ok, shape.arm_extent, np.nan)))),
+             ("narrowest arms", int(np.nanargmin(np.where(ok, shape.arm_extent, np.nan)))),
+             ("arms most unlike", int(np.nanargmax(np.where(ok, shape.arm_asymmetry, np.nan)))),
+             ("both hands highest", int(np.nanargmax(np.where(
+                 ok, np.minimum(shape.hand_height_left, shape.hand_height_right), np.nan))))]
+    print("  turned away in %.1f%% of frames; picks %s" % (100 * turned.mean(), [(k, round(t[i], 1)) for k, i in picks]))
+    L = np.asarray(pose["landmarks"])
+    bones = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24), (23, 24), (0, 11), (0, 12)]
+    cap = cv2.VideoCapture(dancer)
+    tiles = []
+    for name, i in picks:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+        _, fr = cap.read()
+        fr = cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)
+        for a, b in bones:
+            pa, pb = L[i, a, :2], L[i, b, :2]
+            if np.isfinite(pa).all() and np.isfinite(pb).all():
+                cv2.line(fr, tuple(int(v) for v in pa), tuple(int(v) for v in pb), (255, 220, 60), 3)
+        tiles.append((name, i, fr[20:420, 60:460]))
+    cap.release()
+
+    plt = _plt()
+    fig = plt.figure(figsize=(10, 8.2), dpi=130)
+    fig.patch.set_facecolor(SURFACE)
+    gs = fig.add_gridspec(5, 4, height_ratios=[1.6, 1, 1, 1, 1], hspace=0.45, wspace=0.08)
+    for k, (name, i, img) in enumerate(tiles):
+        ax = fig.add_subplot(gs[0, k])
+        ax.imshow(img)
+        ax.set_axis_off()
+        ax.set_title("%s, %.1f s" % (name, t[i]), color=INK, fontsize=8, loc="left")
+    rows = [(["arm_extent", "hand_spread"], "shoulder widths", [BLUE, AQUA]),
+            (["hand_height_left", "hand_height_right"], "above shoulder", [RED, INK]),
+            (["arm_asymmetry"], "shoulder widths", [YELLOW]),
+            (["shoulder_tilt_deg", "trunk_tilt_deg"], "degrees", [RED, INK])]
+    axs = []
+    for r, (cols, unit, colours) in enumerate(rows, start=1):
+        ax = fig.add_subplot(gs[r, :])
+        for c, colour in zip(cols, colours):
+            ax.plot(t, shape[c], color=colour, lw=1, label=c)
+        ax.set_ylabel(unit, fontsize=8)
+        ax.legend(fontsize=7, frameon=False, loc="lower right", ncol=2, bbox_to_anchor=(1, 1.0),
+                  borderaxespad=0)
+        edges = np.flatnonzero(np.diff(np.r_[0, turned.astype(int), 0]))
+        for a, b in zip(edges[::2], edges[1::2]):
+            ax.axvspan(t[a], t[min(b, len(t) - 1)], color=GRID, alpha=0.7, lw=0, zorder=0)
+        for _, i, _ in tiles:
+            ax.axvline(t[i], color=INK, lw=0.6, ls=":")
+        ax.set_xlim(t[0], t[-1])
+        _style(ax)
+        axs.append(ax)
+    for ax in axs[:-1]:
+        ax.set_xticklabels([])
+    axs[-1].set_xlabel("time (s)")
+    fig.suptitle("body_shape() on dancer.avi: the shape of the upper body per frame "
+                 "(grey: turned away, shoulder_width below 0.5; dotted: the frames above)",
+                 color=INK, fontsize=10, x=0.08, ha="left")
+    _save(fig, "wiki_body_shape.png")
+
+STEPS = {"face": make_face, "body_shape": make_body_shape, "face_dancer": make_face_dancer, "sonomotiongram": make_sonomotiongram, "peaks": make_peaks,
          "alignment": make_alignment}
 
 

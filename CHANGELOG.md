@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `body_shape()` (`_bodyshape`): the shape of the upper body per frame from pose landmarks (33 or 17 points): arm extent, hand heights, hand spread, head offset and height, trunk and shoulder tilt, arm asymmetry, and shoulder width as a check on turning away; lengths in shoulder widths (2026-12-10).
 - `player_page(kind_colours=...)`: colours for a page's own annotation kinds, added to `KIND_COLOURS` (2026-12-10).
 - `face_expressions(follow=...)`: a crop that follows the head in every frame, from the pose of the same video or an array of positions, enlarged before the face landmarker sees it, for faces that are small and move about (2026-12-10).
 - `face_events()` (`_face`): the actions of the face with an onset and an end: blinks (brief closures above the blink score's running median that open again, so a glance down is not counted), gaze down, smiles, and head movements down, up, left and right; thresholds from the recording where not given (2026-12-10).
