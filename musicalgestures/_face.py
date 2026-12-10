@@ -118,8 +118,40 @@ def head_angles(matrix) -> tuple[float, float, float]:
     return math.degrees(yaw), math.degrees(pitch), math.degrees(roll)
 
 
+def _follow_boxes(follow, n_frames: int, width: int, height: int, size=None):
+    """Square boxes ``(x, y, side)`` around a moving head, one per frame.
+
+    `follow` is an array of ``(x, y)`` head centres in pixels, one per frame, or the dict
+    `extract_pose_landmarks()` returns, whose nose (landmark 0) is used. Gaps are filled by
+    interpolation and the path is smoothed over five frames, so that the crop does not shake.
+    The side is `size`, or four times the median distance between the ears of the pose, or
+    96 pixels; the box is kept inside the frame.
+    """
+    import pandas as pd
+    ears = None
+    if isinstance(follow, dict):
+        lm = np.asarray(follow["landmarks"], float)
+        centres = lm[:, 0, :2]
+        if lm.shape[1] > 8:
+            ears = np.linalg.norm(lm[:, 7, :2] - lm[:, 8, :2], axis=1)
+    else:
+        centres = np.asarray(follow, float).reshape(-1, 2)
+    if not np.isfinite(centres).any():
+        raise ValueError("follow holds no head position")
+    if size is None:
+        size = 4 * np.nanmedian(ears) if ears is not None and np.isfinite(ears).any() else 96
+    side = int(round(min(max(16, size), width, height)))
+    c = (pd.DataFrame(centres).interpolate(limit_direction="both")
+         .rolling(5, center=True, min_periods=1).mean().to_numpy())
+    idx = np.minimum(np.arange(n_frames), len(c) - 1)
+    x0 = np.clip(np.round(c[idx, 0] - side / 2), 0, width - side).astype(int)
+    y0 = np.clip(np.round(c[idx, 1] - side / 2), 0, height - side).astype(int)
+    return np.column_stack([x0, y0, np.full(n_frames, side)])
+
+
 def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0.5,
-                     models_dir=None, out=None):
+                     models_dir=None, out=None, follow=None, follow_size=None,
+                     enlarge_to: int = 360):
     """Blendshape scores, head angles and composites for every frame of a video.
 
     One face is followed: the first the model returns, which for a solo performer is the
@@ -130,6 +162,15 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
         crop (tuple, optional): ``(x, y, w, h)`` in pixels to analyse instead of the whole
             frame, for instance to leave out a burned-in timecode band or a second person.
             Defaults to None.
+        follow (optional): Head positions to crop around in every frame, for a face that is
+            small in the frame and moves about: the dict from `extract_pose_landmarks()` on
+            the same video (its nose is used), or an array of ``(x, y)`` pixels per frame. The
+            square crop is enlarged to `enlarge_to` pixels before the face landmarker sees it.
+            Not together with `crop`. Defaults to None.
+        follow_size (float, optional): Side of the square crop in pixels. Defaults to four
+            times the median distance between the ears of the pose, or 96.
+        enlarge_to (int): Side the crop is enlarged to, for `follow`. Defaults to 360. The face
+            landmarker misses faces a few tens of pixels across, which enlarged it finds.
         every (int): Analyse every n-th frame. Defaults to 1, every frame.
         min_confidence (float): Face detection and presence confidence for MediaPipe.
             Defaults to 0.5, the model's own default.
@@ -154,11 +195,17 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
     import cv2
     import pandas as pd
 
+    if crop is not None and follow is not None:
+        raise ValueError("give crop or follow, not both")
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open {video}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    boxes = None
+    if follow is not None:
+        boxes = _follow_boxes(follow, max(total, 1), int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+                              int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), follow_size)
     options = vision.FaceLandmarkerOptions(
         base_options=BaseOptions(model_asset_path=str(get_face_model_path(models_dir))),
         running_mode=vision.RunningMode.VIDEO, num_faces=1,
@@ -179,6 +226,10 @@ def face_expressions(video, crop=None, every: int = 1, min_confidence: float = 0
             if crop is not None:
                 x, y, w, h = crop
                 frame = frame[y:y + h, x:x + w]
+            elif boxes is not None:
+                x, y, side = boxes[min(i, len(boxes) - 1)]
+                frame = cv2.resize(frame[y:y + side, x:x + side], (enlarge_to, enlarge_to),
+                                   interpolation=cv2.INTER_CUBIC)
             image = mp.Image(image_format=mp.ImageFormat.SRGB,
                              data=np.ascontiguousarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)))
             t = i / fps

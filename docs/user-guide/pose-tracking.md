@@ -247,6 +247,13 @@ mg.timeseries_to_elan(face, "closeup.mp4", "elan/session", ["smile", "brow_raise
 
 `face_events()` turns the table into actions with an onset and an end. A blink is a brief closure that opens again, found against the blink score's running median, so that a glance down, which lowers the lids too, is not counted. Blinks need a close view of the eyes: on one recording they were found with about 60 pixels between the eyes and not with about 40. Head movements are excursions from the head's running posture that return within two seconds; they hold up across camera angles better than the other events. `face_segments()` gives spans for any single channel above a threshold.
 
+A face that is small in the frame and moves about, as in a whole-body recording, is read through a crop that follows the head: `follow` takes the pose of the same video and crops around the nose in every frame, enlarged before the face landmarker sees it.
+
+```python
+pose = mg._posetools.extract_pose_landmarks("stage.mp4", model_complexity=2)
+face = mg.face_expressions("stage.mp4", follow=pose)
+```
+
 The scores describe movement of the face, not what the performer felt; a threshold is best taken from the recording's own distribution, since the range of a blendshape differs between faces and cameras. Angles are relative to the camera. A frame where the face is turned away is NaN, so a musician looking down at the keys is missing rather than expressionless. Expression data of an identifiable person is personal data.
 
 ## Further

@@ -392,8 +392,10 @@ def timeseries_to_elan(table, video, out, columns, hierarchy: Hierarchy | None =
     #: the folder is copied with the videos in their place.
     import os
     for md in header.findall("MEDIA_DESCRIPTOR"):
-        from urllib.parse import unquote, urlparse
-        target = Path(unquote(urlparse(md.get("MEDIA_URL", "")).path))
+        from urllib.parse import urlparse
+        from urllib.request import url2pathname
+        # url2pathname, not the bare URL path: on Windows that is "/D:/..." and not absolute
+        target = Path(url2pathname(urlparse(md.get("MEDIA_URL", "")).path))
         if target.is_absolute():
             md.set("RELATIVE_MEDIA_URL", "./" + Path(os.path.relpath(target, eaf.resolve().parent)).as_posix())
     xml = minidom.parseString(ET.tostring(tree.getroot())).toprettyxml(indent=" ")

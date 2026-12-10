@@ -8,11 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `face_expressions(follow=...)`: a crop that follows the head in every frame, from the pose of the same video or an array of positions, enlarged before the face landmarker sees it, for faces that are small and move about (2026-12-10).
 - `face_events()` (`_face`): the actions of the face with an onset and an end: blinks (brief closures above the blink score's running median that open again, so a glance down is not counted), gaze down, smiles, and head movements down, up, left and right; thresholds from the recording where not given (2026-12-10).
 - `face_expressions()` (`_face`): MediaPipe's face landmarker over a video, one row per frame with the 52 blendshape scores, head yaw, pitch and roll, and composites of related blendshapes (`FACE_COMPOSITES`: smile, brow raise, eye closure and others), named for the facial action rather than an emotion; frames without a face are NaN. `face_segments()` gives the spans where a channel stays above a threshold, `head_angles()` the angles from the transformation matrix, `get_face_model_path()` the model, downloaded on first use (2026-12-10).
 - `timeseries_to_elan()` (`_annotate`): curves as ELAN time-series tracks (a headerless CSV and a `_tsconf.xml`, linked from the `.eaf`) beside flat tiers of spans, with one or more videos linked relative to the `.eaf` (2026-12-10).
 
 ### Fixed
+- `timeseries_to_elan()` writes the relative media links on Windows too; the path was read from the file URL as `/D:/...`, which Windows does not take as absolute (2026-12-10).
 - `player_page()` draws a curve with more samples than pixels as the range of the samples in each pixel column, rather than every n-th sample, so no peak is skipped and two panels of slightly different width show the same curve alike.
 - `timeseries_to_elan()` takes sound and other clocks in `extra_media`: an entry may be a `(path, offset_s)` pair, written as ELAN's `TIME_ORIGIN`, and audio files get an audio MIME type, so ELAN plays them and draws the waveform.
 - `pose_timeline` views take the 17-point COCO skeleton of the YOLO and RTMPose extractors, as the docstring said: the hips, the bands view's regions and the skeleton bones follow the topology (the COCO hands row is empty, since COCO has wrists but no hand points).

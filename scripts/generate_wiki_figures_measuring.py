@@ -208,8 +208,8 @@ def _face_figure(table, events, crop, first, title, name, pose_angles=None) -> N
 
 
 def make_face_dancer() -> None:
-    """The dancer's face is about 30 px across and moves about the stage, so the crop follows the
-    nose from the pose and is enlarged four times before the face landmarker sees it. The head
+    """The dancer's face is small and moves about the stage, so `face_expressions(follow=pose)`
+    crops around the nose from the pose in every frame and enlarges the crop. The head
     angles from the pose (nose against the ears, scaled to degrees by regression) are drawn
     dotted as a check that does not depend on the face model."""
     import cv2
@@ -220,26 +220,7 @@ def make_face_dancer() -> None:
     dancer = copy_of("dancer")
     pose = extract_pose_landmarks(dancer, model_complexity=2)
     L, W, H = np.asarray(pose["landmarks"]), pose["width"], pose["height"]
-    nose = pd.DataFrame(L[:, 0, :2]).interpolate().rolling(5, center=True, min_periods=1).mean().to_numpy()
-    size, scale = 90, 4
-    head = os.path.join(WORK, "dancer_head.mp4")
-    cap = cv2.VideoCapture(dancer)
-    out = cv2.VideoWriter(head, cv2.VideoWriter_fourcc(*"mp4v"), pose["fps"], (size * scale, size * scale))
-    i, shown = 0, None
-    while True:
-        ok, fr = cap.read()
-        if not ok:
-            break
-        x, y = nose[min(i, len(nose) - 1)]
-        x0 = int(np.clip(x - size / 2, 0, W - size))
-        y0 = int(np.clip(y - size / 2, 0, H - size))
-        out.write(cv2.resize(fr[y0:y0 + size, x0:x0 + size], (size * scale, size * scale),
-                             interpolation=cv2.INTER_CUBIC))
-        i += 1
-    cap.release()
-    out.release()
-
-    table = mg.face_expressions(head, out=os.path.join(WORK, "dancer_face.csv"))
+    table = mg.face_expressions(dancer, follow=pose, out=os.path.join(WORK, "dancer_face.csv"))
     events = mg.face_events(table)
     seen = table["face"].to_numpy() == 1
     n = min(len(table), len(L))
@@ -258,15 +239,18 @@ def make_face_dancer() -> None:
     print("  face found in %.1f%% of frames; events %s; Spearman with pose: pitch %.2f, yaw %.2f"
           % (100 * seen.mean(), {k: len(v) for k, v in events.items()}, rho["head_pitch"], rho["head_yaw"]))
 
-    cap = cv2.VideoCapture(head)
+    from musicalgestures._face import _follow_boxes
     first = int(np.flatnonzero(seen)[len(np.flatnonzero(seen)) // 3])
+    cap = cv2.VideoCapture(dancer)
     cap.set(cv2.CAP_PROP_POS_FRAMES, first)
     ok, frame = cap.read()
     cap.release()
+    x, y, side = _follow_boxes(pose, len(L), W, H)[first]
+    frame = frame[y:y + side, x:x + side]
     _face_figure(table, events, cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), first,
-                 "face_events() on the dancer, from a crop that follows the head, enlarged %dx\n"
+                 "face_expressions(follow=pose) and face_events() on the dancer: a crop that follows the head\n"
                  "(face found in %.0f%% of frames; head angles against pose, Spearman %.2f pitch, %.2f yaw)"
-                 % (scale, 100 * seen.mean(), rho["head_pitch"], rho["head_yaw"]),
+                 % (100 * seen.mean(), rho["head_pitch"], rho["head_yaw"]),
                  "wiki_face_dancer.png", pose_angles)
 
 

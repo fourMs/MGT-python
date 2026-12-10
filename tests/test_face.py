@@ -145,3 +145,30 @@ def test_face_events_empty_table():
     import musicalgestures as mg
     ev = mg.face_events(pd.DataFrame({"time_s": [0.0, 0.1]}))
     assert set(ev) >= {"blink", "gaze down", "smile"} and all(v == [] for v in ev.values())
+
+
+def test_follow_boxes_track_and_stay_inside():
+    from musicalgestures._face import _follow_boxes
+    centres = np.column_stack([np.linspace(10, 500, 50), np.full(50, 100.0)])
+    centres[20:25] = np.nan                                  # a gap in the pose is bridged
+    b = _follow_boxes(centres, 50, 518, 496, size=90)
+    assert (b[:, 2] == 90).all()
+    assert b[0, 0] == 0 and b[-1, 0] == 518 - 90             # kept inside the frame
+    assert (np.diff(b[:, 0]) >= 0).all()                     # follows the head
+
+
+def test_follow_boxes_size_from_pose_ears():
+    from musicalgestures._face import _follow_boxes
+    lm = np.full((10, 33, 3), np.nan)
+    lm[:, 0, :2] = [200, 150]
+    lm[:, 7, :2] = [190, 150]
+    lm[:, 8, :2] = [212, 150]                                # ears 22 px apart
+    b = _follow_boxes({"landmarks": lm}, 10, 518, 496)
+    assert (b[:, 2] == 88).all()
+
+
+def test_face_expressions_rejects_crop_and_follow(tmp_path):
+    import pytest
+    import musicalgestures as mg
+    with pytest.raises(ValueError):
+        mg.face_expressions(tmp_path / "x.mp4", crop=(0, 0, 10, 10), follow=np.zeros((5, 2)))
