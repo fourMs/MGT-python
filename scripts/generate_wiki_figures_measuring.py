@@ -142,6 +142,16 @@ def make_face() -> None:
     cap.release()
     x, y, w, h = FACE_CROP
     crop = cv2.cvtColor(frame[y:y + h, x:x + w], cv2.COLOR_BGR2RGB)
+    _face_figure(table, events, crop, first,
+                 "face_expressions() and face_events() on a crop around the pianist's head "
+                 "(face found in %.0f%% of frames)" % found, "wiki_face_pianist.png")
+
+
+def _face_figure(table, events, crop, first, title, name, pose_angles=None) -> None:
+    from matplotlib.patches import Patch
+    t = table["time_s"].to_numpy()
+    seen = table["face"].to_numpy() == 1
+    counts = {k: len(v) for k, v in events.items()}
 
     plt = _plt()
     fig = plt.figure(figsize=(10, 7.2), dpi=130)
@@ -162,8 +172,14 @@ def make_face() -> None:
         _style(ax)
     axs[3].plot(t, table["head_pitch"], color=RED, lw=1, label="head_pitch")
     axs[3].plot(t, table["head_yaw"], color=INK, lw=1, label="head_yaw")
+    if pose_angles is not None:
+        for col, colour in (("head_pitch", RED), ("head_yaw", INK)):
+            axs[3].plot(t[:len(pose_angles[col])], pose_angles[col], color=colour, lw=0.8, ls=":",
+                        label=col + " from pose")
+    lo, hi = np.nanpercentile(table[["head_pitch", "head_yaw"]].to_numpy(), [0.5, 99.5])
+    axs[3].set_ylim(lo - 10, hi + 10)   # a single runaway pose frame does not set the scale
     axs[3].set_ylabel("degrees")
-    axs[3].legend(fontsize=7, frameon=False, loc="upper right", ncol=2)
+    axs[3].legend(fontsize=7, frameon=False, loc="lower left", ncol=4, bbox_to_anchor=(0, 1.0), borderaxespad=0)
     _style(axs[3])
     ev = axs[4]
     kinds = ["blink", "gaze down", "smile", "head up", "head down", "head left", "head right"]
@@ -187,9 +203,71 @@ def make_face() -> None:
         ax.set_xticklabels([])
     axs[0].legend(handles=[Patch(color=GRID, alpha=0.7, label="no face found")], fontsize=7,
                   frameon=False, loc="upper right")
-    fig.suptitle("face_expressions() and face_events() on a crop around the pianist's head "
-                 "(face found in %.0f%% of frames)" % found, color=INK, fontsize=10, x=0.08, ha="left")
-    _save(fig, "wiki_face_pianist.png")
+    fig.suptitle(title, color=INK, fontsize=10, x=0.08, ha="left")
+    _save(fig, name)
+
+
+def make_face_dancer() -> None:
+    """The dancer's face is about 30 px across and moves about the stage, so the crop follows the
+    nose from the pose and is enlarged four times before the face landmarker sees it. The head
+    angles from the pose (nose against the ears, scaled to degrees by regression) are drawn
+    dotted as a check that does not depend on the face model."""
+    import cv2
+    import pandas as pd
+    import musicalgestures as mg
+    from musicalgestures._posetools import extract_pose_landmarks
+
+    dancer = copy_of("dancer")
+    pose = extract_pose_landmarks(dancer, model_complexity=2)
+    L, W, H = np.asarray(pose["landmarks"]), pose["width"], pose["height"]
+    nose = pd.DataFrame(L[:, 0, :2]).interpolate().rolling(5, center=True, min_periods=1).mean().to_numpy()
+    size, scale = 90, 4
+    head = os.path.join(WORK, "dancer_head.mp4")
+    cap = cv2.VideoCapture(dancer)
+    out = cv2.VideoWriter(head, cv2.VideoWriter_fourcc(*"mp4v"), pose["fps"], (size * scale, size * scale))
+    i, shown = 0, None
+    while True:
+        ok, fr = cap.read()
+        if not ok:
+            break
+        x, y = nose[min(i, len(nose) - 1)]
+        x0 = int(np.clip(x - size / 2, 0, W - size))
+        y0 = int(np.clip(y - size / 2, 0, H - size))
+        out.write(cv2.resize(fr[y0:y0 + size, x0:x0 + size], (size * scale, size * scale),
+                             interpolation=cv2.INTER_CUBIC))
+        i += 1
+    cap.release()
+    out.release()
+
+    table = mg.face_expressions(head, out=os.path.join(WORK, "dancer_face.csv"))
+    events = mg.face_events(table)
+    seen = table["face"].to_numpy() == 1
+    n = min(len(table), len(L))
+    nz, le, re, ls, rs = (L[:n, j, :2] for j in (0, 7, 8, 11, 12))
+    ear, shoulders = (le + re) / 2, np.linalg.norm(ls - rs, axis=1)
+    pose_angles, rho = {}, {}
+    for col, proxy in (("head_pitch", (nz[:, 1] - ear[:, 1]) / shoulders),
+                       ("head_yaw", (nz[:, 0] - ear[:, 0]) / shoulders)):
+        v = table[col].to_numpy()[:n]
+        m = np.isfinite(v)
+        a, b = np.polyfit(proxy[m], v[m], 1)
+        # drawn only where the face model also sees the face: turned sideways, the shoulders
+        # look narrow and the pose estimate runs away
+        pose_angles[col] = np.where(m, a * proxy + b, np.nan)
+        rho[col] = pd.Series(v[m]).corr(pd.Series(proxy[m]), method="spearman")
+    print("  face found in %.1f%% of frames; events %s; Spearman with pose: pitch %.2f, yaw %.2f"
+          % (100 * seen.mean(), {k: len(v) for k, v in events.items()}, rho["head_pitch"], rho["head_yaw"]))
+
+    cap = cv2.VideoCapture(head)
+    first = int(np.flatnonzero(seen)[len(np.flatnonzero(seen)) // 3])
+    cap.set(cv2.CAP_PROP_POS_FRAMES, first)
+    ok, frame = cap.read()
+    cap.release()
+    _face_figure(table, events, cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), first,
+                 "face_events() on the dancer, from a crop that follows the head, enlarged %dx\n"
+                 "(face found in %.0f%% of frames; head angles against pose, Spearman %.2f pitch, %.2f yaw)"
+                 % (scale, 100 * seen.mean(), rho["head_pitch"], rho["head_yaw"]),
+                 "wiki_face_dancer.png", pose_angles)
 
 
 # ---------------------------------------------------------------------------
@@ -323,7 +401,7 @@ def make_alignment() -> None:
     _save(fig, "wiki_alignment_measures.png")
 
 
-STEPS = {"face": make_face, "sonomotiongram": make_sonomotiongram, "peaks": make_peaks,
+STEPS = {"face": make_face, "face_dancer": make_face_dancer, "sonomotiongram": make_sonomotiongram, "peaks": make_peaks,
          "alignment": make_alignment}
 
 
