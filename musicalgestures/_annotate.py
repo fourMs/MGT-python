@@ -281,6 +281,12 @@ def to_tsv(hierarchy: Hierarchy, out, levels=None) -> Path:
 _TRACK_COLOURS = ("0,77,97", "255,80,47", "91,209,215", "120,120,120", "160,90,160", "60,140,60")
 
 
+#: The MIME types ELAN itself writes for media, by file extension; anything else is video.
+_ELAN_MIME = {".wav": "audio/x-wav", ".mp3": "audio/mpeg", ".flac": "audio/flac", ".m4a": "audio/mp4",
+              ".aif": "audio/x-aiff", ".aiff": "audio/x-aiff", ".mp4": "video/mp4", ".mov": "video/quicktime",
+              ".mpg": "video/mpeg", ".mpeg": "video/mpeg"}
+
+
 def timeseries_to_elan(table, video, out, columns, hierarchy: Hierarchy | None = None,
                        vocabularies=None, ranges=None, units=None, extra_media=()) -> Path:
     """Write curves and spans for ELAN: an `.eaf` with tiers, linked to the curves.
@@ -310,8 +316,12 @@ def timeseries_to_elan(table, video, out, columns, hierarchy: Hierarchy | None =
         ranges (dict, optional): Column to ``(min, max)`` for ELAN's vertical axis. Defaults
             to the column's own minimum and maximum.
         units (dict, optional): Column to a unit written in the track description.
-        extra_media (sequence, optional): Further videos on the same clock, such as a
-            second camera, shown in ELAN beside the first. Defaults to none.
+        extra_media (sequence, optional): Further media files, such as a second camera or
+            the sound recorded separately. Each is a path, or a `(path, offset_s)` pair for a
+            file on another clock: `offset_s` is the file's own time at the video's zero, so a
+            recorder started 0.033 s before the camera gives 0.033 (ELAN's `TIME_ORIGIN`).
+            Audio files are added as audio, which ELAN plays and draws as a waveform.
+            Defaults to none.
 
     Returns:
         Path: The `.eaf` file.
@@ -368,10 +378,13 @@ def timeseries_to_elan(table, video, out, columns, hierarchy: Hierarchy | None =
     header = tree.getroot().find("HEADER")
     assert header is not None
     for extra in extra_media:
-        ep = Path(extra).resolve()
-        ET.SubElement(header, "MEDIA_DESCRIPTOR", {
-            "MEDIA_URL": ep.as_uri(), "RELATIVE_MEDIA_URL": f"./{ep.name}",
-            "MIME_TYPE": "video/mp4"})
+        path, offset = (extra, 0.0) if isinstance(extra, (str, Path)) else extra
+        ep = Path(path).resolve()
+        attrs = {"MEDIA_URL": ep.as_uri(), "RELATIVE_MEDIA_URL": f"./{ep.name}",
+                 "MIME_TYPE": _ELAN_MIME.get(ep.suffix.lower(), "video/mp4")}
+        if offset:
+            attrs["TIME_ORIGIN"] = str(int(round(1000 * float(offset))))
+        ET.SubElement(header, "MEDIA_DESCRIPTOR", attrs)
     ET.SubElement(header, "LINKED_FILE_DESCRIPTOR", {
         "LINK_URL": conf.resolve().as_uri(), "RELATIVE_LINK_URL": f"./{conf.name}",
         "MIME_TYPE": "text/xml"})

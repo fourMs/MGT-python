@@ -83,3 +83,20 @@ def test_timeseries_to_elan_writes_tiers_tracks_and_links(tmp_path):
     assert track.get("name") == "smile"
     assert track.find("range").get("max") == "1.0000"
     assert conf.find("tracksource").get("time-column") == "0"
+
+
+def test_timeseries_to_elan_audio_with_offset(tmp_path):
+    import xml.etree.ElementTree as ET
+    import pandas as pd
+    import musicalgestures as mg
+    video, audio = tmp_path / "cam.mp4", tmp_path / "piano.wav"
+    video.write_bytes(b"")
+    audio.write_bytes(b"")
+    table = pd.DataFrame({"time_s": [0.0, 0.5, 1.0], "smile": [0.1, 0.5, 0.2]})
+    eaf = mg.timeseries_to_elan(table, video, tmp_path / "out" / "s", ["smile"],
+                                extra_media=[(audio, 0.033)])
+    md = ET.parse(eaf).getroot().find("HEADER").findall("MEDIA_DESCRIPTOR")
+    wav = [m for m in md if m.get("MEDIA_URL").endswith("piano.wav")][0]
+    assert wav.get("MIME_TYPE") == "audio/x-wav"
+    assert wav.get("TIME_ORIGIN") == "33"
+    assert wav.get("RELATIVE_MEDIA_URL") == "./../piano.wav"
