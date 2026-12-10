@@ -10,7 +10,7 @@
 
 The Musical Gestures Toolbox for Python (`musicalgestures`) turns video of people moving into pictures and numbers that show how they move, together with the sound of the same recording.
 
-![MGT python](https://raw.githubusercontent.com/fourMs/MGT-python/master/musicalgestures/documentation/figures/promo/ipython_example.gif)
+![Eight MGT visualisations of one dance video: pose skeleton, motion image, multishot, time-coloured composite, motiongram, videogram, slitscan and quantity of motion](https://raw.githubusercontent.com/fourMs/MGT-python/master/docs/images/mgt_readme_collage.png)
 
 ## Installation
 
