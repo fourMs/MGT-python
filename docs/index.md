@@ -5,6 +5,8 @@
 [![CI](https://github.com/fourMs/MGT-python/actions/workflows/ci.yml/badge.svg)](https://github.com/fourMs/MGT-python/actions/workflows/ci.yml)
 [![Documentation](https://github.com/fourMs/MGT-python/actions/workflows/docs.yml/badge.svg)](https://fourms.github.io/MGT-python/)
 
+![Eight MGT visualisations of one dance video: pose skeleton, motion image, multishot, time-coloured composite, motiongram, videogram, slitscan and quantity of motion](images/mgt_readme_collage.png)
+
 The Musical Gestures Toolbox for Python (`musicalgestures`) is a collection of tools for
 visualising and analysing motion in video recordings, together with the sound that
 accompanies them. It was developed for research on music-related body motion, but it
